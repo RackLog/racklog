@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, login } from './api'
+import { Button, Card, Notice, TextField } from './ui'
 
 export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [username, setUsername] = useState('')
@@ -27,44 +28,37 @@ export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
 
   return (
     <main className="login">
-      <form className="card" onSubmit={submit}>
-        <h1>RackLog</h1>
-        <p className="muted">PSA erfassen, prüfen und dokumentieren</p>
+      <Card>
+        <form className="stack" onSubmit={submit}>
+          <h1>RackLog</h1>
+          <p className="muted">PSA erfassen, prüfen und dokumentieren</p>
 
-        <label>
-          Benutzername
-          <input
+          <TextField
+            label="Benutzername"
             name="username"
             autoComplete="username"
             autoCapitalize="none"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={setUsername}
             required
           />
-        </label>
-
-        <label>
-          Passwort
-          <input
+          <TextField
+            label="Passwort"
             name="password"
             type="password"
             autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={setPassword}
             required
           />
-        </label>
 
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+          {error && <Notice variant="error">{error}</Notice>}
 
-        <button type="submit" disabled={busy}>
-          {busy ? 'Anmelden …' : 'Anmelden'}
-        </button>
-      </form>
+          <Button type="submit" busy={busy}>
+            {busy ? 'Anmelden …' : 'Anmelden'}
+          </Button>
+        </form>
+      </Card>
     </main>
   )
 }

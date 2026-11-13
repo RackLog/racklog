@@ -4,18 +4,7 @@
 // refresh-token cookie on login, which restoreSession() uses to get a new
 // access token after a reload or when the old one has expired.
 
-export interface Mandate {
-  id: number
-  name: string
-  is_default: boolean
-}
-
-export interface MaterialType {
-  id: number
-  name: string
-  check_interval_days?: number
-  mandate_id: number
-}
+import type { Mandate, MaterialType, MaterialTypeInput } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -106,8 +95,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) throw await toError(res)
 
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
+  // Several endpoints answer 200 or 204 with an empty body.
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 export const listMandates = async (): Promise<Mandate[]> =>
@@ -119,3 +109,17 @@ export const createMandate = (name: string): Promise<Mandate> =>
 
 export const listMaterialTypes = async (): Promise<MaterialType[]> =>
   (await api<MaterialType[] | null>('/material-types')) ?? []
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  body: JSON.stringify(body),
+})
+
+export const createMaterialType = (input: MaterialTypeInput): Promise<MaterialType> =>
+  api<MaterialType>('/material-types', json('POST', input))
+
+export const updateMaterialType = (id: number, input: MaterialTypeInput): Promise<void> =>
+  api<void>(`/material-types/${id}`, json('PUT', input))
+
+export const deleteMaterialType = (id: number): Promise<void> =>
+  api<void>(`/material-types/${id}`, { method: 'DELETE' })

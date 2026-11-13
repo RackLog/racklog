@@ -1,12 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import {
-  createMandate,
-  listMandates,
-  listMaterialTypes,
-  setMandate,
-  type Mandate,
-  type MaterialType,
-} from './api'
+import { createMandate, listMandates, setMandate } from './api'
+import { MaterialTypes } from './pages/MaterialTypes'
+import type { Mandate } from './types'
+import { Button, Card, Notice, SelectField, TextField } from './ui'
 
 const MANDATE_KEY = 'racklog.mandate'
 
@@ -38,8 +34,15 @@ function pickMandate(mandates: Mandate[]): number | null {
 export function Home({ onLogout }: { onLogout: () => void }) {
   const [mandates, setMandates] = useState<Mandate[] | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
-  const [loaded, setLoaded] = useState<{ mandate: number; types: MaterialType[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  // The API client must know the mandate before any page loads its data,
+  // so it is set here and not in an effect.
+  function select(id: number | null) {
+    setMandate(id)
+    if (id !== null) rememberMandate(id)
+    setSelected(id)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -47,7 +50,7 @@ export function Home({ onLogout }: { onLogout: () => void }) {
       .then((list) => {
         if (cancelled) return
         setMandates(list)
-        setSelected(pickMandate(list))
+        select(pickMandate(list))
       })
       .catch(() => !cancelled && setError('Die Bestände konnten nicht geladen werden.'))
     return () => {
@@ -55,26 +58,9 @@ export function Home({ onLogout }: { onLogout: () => void }) {
     }
   }, [])
 
-  useEffect(() => {
-    setMandate(selected)
-    if (selected === null) return
-
-    rememberMandate(selected)
-    let cancelled = false
-    listMaterialTypes()
-      .then((types) => !cancelled && setLoaded({ mandate: selected, types }))
-      .catch(() => !cancelled && setError('Die Materialtypen konnten nicht geladen werden.'))
-    return () => {
-      cancelled = true
-    }
-  }, [selected])
-
-  // Types loaded for another mandate count as "still loading".
-  const types = loaded?.mandate === selected ? loaded.types : null
-
   function mandateCreated(mandate: Mandate) {
     setMandates((list) => [...(list ?? []), mandate])
-    setSelected(mandate.id)
+    select(mandate.id)
   }
 
   return (
@@ -82,57 +68,24 @@ export function Home({ onLogout }: { onLogout: () => void }) {
       <header className="topbar">
         <strong>RackLog</strong>
         {mandates && mandates.length > 0 && (
-          <select
-            aria-label="Bestand"
-            value={selected ?? ''}
-            onChange={(e) => setSelected(Number(e.target.value))}
-          >
-            {mandates.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            label="Bestand"
+            hideLabel
+            options={mandates.map((m) => ({ value: m.id, label: m.name }))}
+            value={selected}
+            onChange={select}
+          />
         )}
-        <button type="button" className="quiet" onClick={onLogout}>
+        <Button variant="ghost" onClick={onLogout}>
           Abmelden
-        </button>
+        </Button>
       </header>
 
       <main className="page">
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-
+        {error && <Notice variant="error">{error}</Notice>}
         {mandates === null && !error && <p className="muted">Lädt …</p>}
-
         {mandates?.length === 0 && <FirstMandate onCreated={mandateCreated} />}
-
-        {selected !== null && (
-          <section className="card">
-            <h2>Materialtypen</h2>
-            {types === null && !error && <p className="muted">Lädt …</p>}
-            {types?.length === 0 && (
-              <p className="muted">In diesem Bestand gibt es noch keine Materialtypen.</p>
-            )}
-            {types && types.length > 0 && (
-              <ul className="list">
-                {types.map((t) => (
-                  <li key={t.id}>
-                    <span>{t.name}</span>
-                    <span className="muted">
-                      {t.check_interval_days
-                        ? `Prüfung alle ${t.check_interval_days} Tage`
-                        : 'kein Prüfintervall'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
+        {selected !== null && <MaterialTypes key={selected} />}
       </main>
     </>
   )
@@ -157,29 +110,24 @@ function FirstMandate({ onCreated }: { onCreated: (mandate: Mandate) => void }) 
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>Ersten Bestand anlegen</h2>
-      <p className="muted">
-        Ein Bestand ist ein getrenntes Inventar, zum Beispiel pro Verein oder Standort.
-      </p>
-      <label>
-        Name
-        <input
+    <Card title="Ersten Bestand anlegen">
+      <form className="stack" onSubmit={submit}>
+        <p className="muted">
+          Ein Bestand ist ein getrenntes Inventar, zum Beispiel pro Verein oder Standort.
+        </p>
+        <TextField
+          label="Name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={setName}
           minLength={2}
           maxLength={100}
           required
         />
-      </label>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="submit" disabled={busy}>
-        Anlegen
-      </button>
-    </form>
+        {error && <Notice variant="error">{error}</Notice>}
+        <Button type="submit" busy={busy}>
+          Anlegen
+        </Button>
+      </form>
+    </Card>
   )
 }

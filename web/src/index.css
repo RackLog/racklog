@@ -1,3 +1,6 @@
+/* Colors, base styles and page layout. The building blocks are styled in
+   src/ui/ui.css. */
+
 :root {
   color-scheme: light dark;
 
@@ -9,6 +12,7 @@
   --accent: #0f766e;
   --accent-text: #ffffff;
   --danger: #b42318;
+  --danger-text: #ffffff;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
@@ -27,6 +31,7 @@
     --accent: #2bb3a3;
     --accent-text: #06201d;
     --danger: #ff8a7a;
+    --danger-text: #2a0a06;
   }
 }
 
@@ -61,63 +66,10 @@ p {
   color: var(--muted);
 }
 
-.error {
-  color: var(--danger);
-}
-
-.card {
+/* Stacks form fields and buttons with even spacing. */
+.stack {
   display: grid;
   gap: 14px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-label {
-  display: grid;
-  gap: 6px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-input,
-select,
-button {
-  font: inherit;
-  color: var(--text);
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-input:focus-visible,
-select:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-button {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--accent-text);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-button.quiet {
-  font-weight: 400;
-  color: var(--text);
-  background: transparent;
-  border-color: var(--border);
 }
 
 .login {
@@ -134,6 +86,7 @@ button.quiet {
 .topbar {
   position: sticky;
   top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -143,18 +96,17 @@ button.quiet {
   border-bottom: 1px solid var(--border);
 }
 
-.topbar select {
+.topbar .field {
   flex: 1;
-  min-width: 0;
   max-width: 280px;
   margin-left: auto;
 }
 
-.topbar .quiet {
+.topbar .btn {
   margin-left: auto;
 }
 
-.topbar select + .quiet {
+.topbar .field + .btn {
   margin-left: 0;
 }
 
@@ -164,25 +116,4 @@ button.quiet {
   width: min(100%, 720px);
   margin: 0 auto;
   padding: 16px;
-}
-
-.list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.list li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.list li:first-child {
-  border-top: 0;
-  padding-top: 0;
 }
