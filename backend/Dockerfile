@@ -1,6 +1,18 @@
+# Builds one image with the API and the web app.
 # Build context is the repository root:
 #   docker build -f backend/Dockerfile .
-FROM golang:1.25-bookworm AS builder
+
+FROM node:24-bookworm-slim AS web
+
+WORKDIR /src
+
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+
+COPY web/ ./
+RUN npm run build
+
+FROM golang:1.25-bookworm AS api
 
 WORKDIR /src
 
@@ -19,7 +31,8 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /out/racklog ./racklog
+COPY --from=api /out/racklog ./racklog
+COPY --from=web /src/dist ./web
 
 RUN mkdir -p /app/data /app/export /app/input
 

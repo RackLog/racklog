@@ -5,7 +5,8 @@ Source-available, self-hostable management for personal protective equipment
 the inspection history of every item.
 
 > **Status: early rebuild.** The API is carried over from an earlier private
-> version. The web app is being rewritten and is not in this repository yet.
+> version. The web app is being rewritten: so far it has login and inventory
+> selection, nothing more.
 
 ## What it does
 
@@ -21,7 +22,7 @@ the inspection history of every item.
 |------------|-----------------------------------------------------|---------|
 | `backend/` | Go API (chi, PostgreSQL)                            | working |
 | `deploy/`  | Docker Compose setup and example configuration      | working |
-| `web/`     | Web app, installable as a PWA                       | planned |
+| `web/`     | Web app (React, TypeScript, Vite)                   | started |
 | `scanner/` | Camera scanning for small and inverted codes        | planned |
 | `mobile/`  | Native iOS and Android shell around the web app     | planned |
 
@@ -40,8 +41,22 @@ Fill in `POSTGRES_PASSWORD`, `ADMIN_PASS` and `JWT_SECRET` in `.env`, then:
 docker compose up -d --build
 ```
 
-The API listens on `http://localhost:8080/api`. The server refuses to start
-without `ADMIN_PASS` and a `JWT_SECRET` of at least 32 characters.
+Open `http://localhost:8080` and sign in with `ADMIN_USER` and `ADMIN_PASS`.
+The API is at `/api`. The server refuses to start without `ADMIN_PASS` and a
+`JWT_SECRET` of at least 32 characters.
+
+## Develop the web app
+
+With the Docker setup above running, start the dev server with hot reload:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+It forwards `/api` to `http://localhost:8080`. Set `RACKLOG_API_URL` to use a
+different backend.
 
 ## Configuration
 
