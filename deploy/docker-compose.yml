@@ -1,0 +1,64 @@
+# RackLog: API, PostgreSQL and a weekly database backup.
+#
+#   cp .env.example .env    # then fill in the secrets
+#   docker compose up -d
+#
+# All secrets come from .env. Nothing in this file is a usable default.
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-racklog}
+      POSTGRES_USER: ${POSTGRES_USER:-racklog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-racklog} -d ${POSTGRES_DB:-racklog}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  racklog:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      PORT: "8080"
+      DB_DRIVER: postgres
+      DB_SOURCE: "host=postgres user=${POSTGRES_USER:-racklog} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB:-racklog} port=5432 sslmode=disable"
+      EXPORT_DIR: /app/export
+      IMPORT_DIR: /app/input
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASS: ${ADMIN_PASS:?set ADMIN_PASS in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    ports:
+      - "${RACKLOG_PORT:-8080}:8080"
+    volumes:
+      - racklog_export:/app/export
+      - racklog_input:/app/input
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    build: ../backend/backup
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-racklog}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-racklog}
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  racklog_export:
+  racklog_input:
