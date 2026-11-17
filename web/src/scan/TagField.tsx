@@ -16,9 +16,15 @@ export interface TagFieldProps extends TextFieldProps {
 export function TagField({ onScan, ...field }: TagFieldProps) {
   return (
     <div className="tag-field">
-      <TextField autoCapitalize="characters" autoComplete="off" spellCheck={false} {...field} />
+      <TextField
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        icon="sell"
+        {...field}
+      />
       <div className="tag-field-buttons">
-        <TagScanButtons onTag={onScan ?? field.onChange} />
+        <TagScanButtons compact onTag={onScan ?? field.onChange} />
       </div>
     </div>
   )

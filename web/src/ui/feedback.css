@@ -1,0 +1,254 @@
+/* Loading indicator, progress, button spinner and snackbar. */
+
+/* The expressive loading indicator: one shape morphs through soft polygons
+   (circle, cookie, rounded square, blob) while it turns, each step with the
+   spatial spring. */
+
+.loading-indicator {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.loading-indicator.is-contained {
+  background: var(--md-primary-container);
+  border-radius: var(--md-shape-full);
+}
+
+.loading-indicator-shape {
+  width: 76%;
+  aspect-ratio: 1;
+  background: var(--md-primary);
+  animation: md-morph 2.8s infinite;
+  animation-timing-function: var(--md-motion-spatial-default-easing);
+}
+
+.loading-indicator.is-contained .loading-indicator-shape {
+  width: 58%;
+}
+
+.btn-spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  animation: md-morph 2.8s infinite;
+  animation-timing-function: var(--md-motion-spatial-default-easing);
+}
+
+@keyframes md-morph {
+  0% {
+    border-radius: 50%;
+    transform: rotate(0deg) scale(0.92);
+  }
+
+  20% {
+    border-radius: 42% 58% 38% 62% / 55% 38% 62% 45%;
+    transform: rotate(144deg) scale(1);
+  }
+
+  40% {
+    border-radius: 22%;
+    transform: rotate(288deg) scale(0.86);
+  }
+
+  60% {
+    border-radius: 62% 38% 55% 45% / 40% 60% 40% 60%;
+    transform: rotate(432deg) scale(1);
+  }
+
+  80% {
+    border-radius: 34% 66% 30% 70% / 30% 30% 70% 70%;
+    transform: rotate(576deg) scale(0.9);
+  }
+
+  100% {
+    border-radius: 50%;
+    transform: rotate(720deg) scale(0.92);
+  }
+}
+
+/* Linear progress */
+
+.progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 4px;
+}
+
+.progress-active {
+  width: var(--progress, 0%);
+  height: 4px;
+  background: var(--md-primary);
+  border-radius: var(--md-shape-full);
+  transition: width var(--md-motion-spatial-default);
+}
+
+.progress-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-full);
+}
+
+/* Stop indicator at the end of the track. */
+.progress:not(.is-indeterminate) .progress-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  background: var(--md-primary);
+  border-radius: var(--md-shape-full);
+}
+
+.progress.is-indeterminate .progress-active {
+  position: absolute;
+  z-index: 1;
+  width: 40%;
+  animation: progress-slide 1.6s infinite;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress.is-indeterminate {
+  overflow: hidden;
+}
+
+@keyframes progress-slide {
+  from {
+    left: -40%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+.progress.is-wavy {
+  height: 12px;
+}
+
+.progress.is-wavy .progress-active {
+  height: 12px;
+  background: var(--md-primary);
+  border-radius: 0;
+  /* The wave is one 24px tile repeated. Its path runs past both tile edges,
+     so the edges cut it straight and the tiles join without a notch. */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M-12 6 Q-6 1 0 6 T12 6 T24 6 T36 6' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") repeat-x 0 50% / 24px 12px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M-12 6 Q-6 1 0 6 T12 6 T24 6 T36 6' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") repeat-x 0 50% / 24px 12px;
+  animation: progress-wave 1s linear infinite;
+}
+
+.progress.is-wavy.is-indeterminate .progress-active {
+  animation:
+    progress-wave 1s linear infinite,
+    progress-slide 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes progress-wave {
+  to {
+    -webkit-mask-position: 24px 50%;
+    mask-position: 24px 50%;
+  }
+}
+
+/* Snackbar */
+
+.snackbar-region {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--snackbar-offset, 16px) + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.snackbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: min(100%, 560px);
+  min-height: 48px;
+  padding: 4px 4px 4px 16px;
+  color: var(--md-inverse-on-surface);
+  background: var(--md-inverse-surface);
+  border-radius: var(--md-shape-md);
+  box-shadow: var(--md-elevation-3);
+  pointer-events: auto;
+  animation: snackbar-in var(--md-motion-spatial-default-duration) var(--md-motion-spatial-default-easing) both;
+}
+
+@keyframes snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+
+.snackbar-text {
+  flex: 1;
+  padding: 10px 0;
+  font: var(--md-body-medium);
+}
+
+.snackbar-action {
+  position: relative;
+  min-height: 40px;
+  padding: 0 12px;
+  font: var(--md-label-large);
+  color: var(--md-inverse-primary);
+  background: none;
+  border: 0;
+  border-radius: var(--md-shape-full);
+  cursor: pointer;
+}
+
+.snackbar .snackbar-close {
+  color: var(--md-inverse-on-surface);
+}
+
+/* Reduced motion: no travel, no spin; a gentle pulse still signals work. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-indicator-shape,
+  .btn-spinner {
+    border-radius: 30%;
+    animation: md-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Indeterminate: a full bar that pulses instead of travelling. */
+  .progress.is-indeterminate .progress-active {
+    left: 0;
+    width: 100%;
+    animation: md-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* With a value, the wave keeps its length and just stands still. */
+  .progress.is-wavy:not(.is-indeterminate) .progress-active {
+    animation: none;
+  }
+
+  .skeleton {
+    animation: md-pulse 1.6s ease-in-out infinite;
+  }
+
+  .modal-panel,
+  .menu,
+  .fab,
+  .snackbar {
+    animation-name: md-fade-in;
+  }
+}
+
+@keyframes md-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

@@ -387,7 +387,7 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 				writeInvitationError(w, err)
 				return
 			}
-		} else if _, err := createOrganization(r.Context(), tx, req.OrganizationName, userID); err != nil {
+		} else if _, err := createOrganization(r.Context(), tx, req.OrganizationName, "", userID); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -414,24 +414,10 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		rows, err := db.QueryContext(r.Context(),
-			`SELECT o.id, o.name, m.role FROM memberships m
-			 JOIN organizations o ON o.id = m.organization_id
-			 WHERE m.user_id = $1 ORDER BY o.name, o.id`, user.ID)
+		organizations, err := userOrganizations(r.Context(), db, user.ID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
-		}
-		defer rows.Close()
-
-		organizations := []models.UserOrganization{}
-		for rows.Next() {
-			var o models.UserOrganization
-			if err := rows.Scan(&o.ID, &o.Name, &o.Role); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			organizations = append(organizations, o)
 		}
 
 		writeJSON(w, http.StatusOK, map[string]any{
@@ -440,6 +426,141 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 			// Whether this user may create further organizations.
 			"can_create_organization": allowRegistration || user.IsInstanceAdmin,
 		})
+	}
+}
+
+// userOrganizations returns the organizations a user belongs to, by name.
+func userOrganizations(ctx context.Context, db *sql.DB, userID int) ([]models.UserOrganization, error) {
+	rows, err := db.QueryContext(ctx,
+		`SELECT o.id, o.name, o.color, m.role FROM memberships m
+		 JOIN organizations o ON o.id = m.organization_id
+		 WHERE m.user_id = $1 ORDER BY o.name, o.id`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	organizations := []models.UserOrganization{}
+	for rows.Next() {
+		var o models.UserOrganization
+		if err := rows.Scan(&o.ID, &o.Name, &o.Color, &o.Role); err != nil {
+			return nil, err
+		}
+		organizations = append(organizations, o)
+	}
+	return organizations, rows.Err()
+}
+
+// Overview returns every organization of the signed-in user with its key
+// numbers.
+func Overview(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		db := getDB()
+		organizations, err := userOrganizations(r.Context(), db, currentUserID(r))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		ids := make([]int, len(organizations))
+		for i, o := range organizations {
+			ids[i] = o.ID
+		}
+		stats, err := organizationStats(r.Context(), db, ids)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		overview := make([]models.OrganizationOverview, len(organizations))
+		for i, o := range organizations {
+			overview[i] = models.OrganizationOverview{UserOrganization: o, Stats: *stats[o.ID]}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"organizations": overview})
+	}
+}
+
+// UpdateProfile changes the signed-in user's name.
+func UpdateProfile(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req validation.UpdateProfileRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		var user models.User
+		err := getDB().QueryRowContext(r.Context(),
+			`UPDATE users SET name = $1 WHERE id = $2 RETURNING id, email, name, is_instance_admin`,
+			strings.TrimSpace(req.Name), currentUserID(r),
+		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "user not found", http.StatusUnauthorized)
+			return
+		}
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, http.StatusOK, user)
+	}
+}
+
+// ChangePassword sets a new password after checking the current one, and
+// ends all other sessions of the user. The session of this request, named by
+// the refresh cookie, stays signed in.
+func ChangePassword(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req validation.ChangePasswordRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		newHash, err := hashPassword(req.NewPassword)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		tx, err := getDB().BeginTx(r.Context(), nil)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer tx.Rollback()
+
+		userID := currentUserID(r)
+		var hash string
+		err = tx.QueryRowContext(r.Context(), `SELECT password_hash FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&hash)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "user not found", http.StatusUnauthorized)
+			return
+		}
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.CurrentPassword)) != nil {
+			http.Error(w, "the current password is wrong", http.StatusForbidden)
+			return
+		}
+
+		if _, err := tx.ExecContext(r.Context(), `UPDATE users SET password_hash = $1 WHERE id = $2`, newHash, userID); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		// Without a cookie there is no session to keep, so all of them end.
+		keep := ""
+		if cookie, err := r.Cookie(refreshCookie); err == nil && cookie.Value != "" {
+			keep = hashToken(cookie.Value)
+		}
+		if _, err := tx.ExecContext(r.Context(), `DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2`, userID, keep); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 	}
 }
 

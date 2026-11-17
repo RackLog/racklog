@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { logout, restoreSession, setSessionLostHandler } from './api'
 import { Home } from './Home'
 import { Login } from './Login'
-import { useRoute } from './route'
+import { match, useRoute } from './route'
+import { ShellLoading } from './shell/AppRoutes'
+import { SnackbarProvider } from './ui'
+
+// The component gallery is for development and review only, so it is not
+// part of the main bundle.
+const Gallery = lazy(() => import('./pages/Gallery').then((m) => ({ default: m.Gallery })))
 
 type Status = 'checking' | 'signedOut' | 'signedIn'
 
-/** The token of an invitation link like "#/einladung/3f9a…", or null. */
-function invitationToken(route: string): string | null {
-  return /^\/einladung\/([0-9a-f]+)$/.exec(route)?.[1] ?? null
-}
-
 export default function App() {
   const [status, setStatus] = useState<Status>('checking')
-  const invitation = invitationToken(useRoute())
+  const route = useRoute()
+  // The token of an invitation link like "#/einladung/3f9a…", or null.
+  const invitation = match('/einladung/:token', route)?.token ?? null
 
   useEffect(() => {
     setSessionLostHandler(() => setStatus('signedOut'))
@@ -21,14 +24,25 @@ export default function App() {
     return () => setSessionLostHandler(null)
   }, [])
 
-  async function signOut() {
+  const signOut = useCallback(async () => {
     await logout()
     setStatus('signedOut')
+  }, [])
+
+  let content
+  if (route === '/_ui') {
+    content = (
+      <Suspense fallback={<ShellLoading />}>
+        <Gallery />
+      </Suspense>
+    )
+  } else if (status === 'checking') {
+    content = <ShellLoading />
+  } else if (status === 'signedOut') {
+    content = <Login invitation={invitation} onLoggedIn={() => setStatus('signedIn')} />
+  } else {
+    content = <Home invitation={invitation} onLogout={signOut} />
   }
 
-  if (status === 'checking') return null
-  if (status === 'signedOut') {
-    return <Login invitation={invitation} onLoggedIn={() => setStatus('signedIn')} />
-  }
-  return <Home invitation={invitation} onLogout={signOut} />
+  return <SnackbarProvider>{content}</SnackbarProvider>
 }

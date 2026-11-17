@@ -3,8 +3,10 @@ import { ApiError, createMaterial, updateMaterial } from '../api'
 import { today } from '../format'
 import { link } from '../route'
 import { TagField } from '../scan/TagField'
+import { useSession } from '../session'
 import type { MaterialDetail, MaterialSummary, MaterialType } from '../types'
-import { Button, Modal, Notice, SelectField, TextField } from '../ui'
+import { Button, EmptyState, Modal, Notice, SelectField, TextField } from '../ui'
+import { intervalLabel } from './gear/status'
 
 export interface MaterialFormProps {
   types: MaterialType[]
@@ -16,20 +18,25 @@ export interface MaterialFormProps {
   onSaved: (material: MaterialDetail) => void
 }
 
-/** Dialog to create a piece of gear or to edit its master data. */
+/** Dialog (a bottom sheet on phones) to create a piece of gear or edit its master data. */
 export function MaterialForm({ types, material, initialTag, onClose, onSaved }: MaterialFormProps) {
+  const { path, can } = useSession()
   const formId = useId()
-  const [uuid, setUuid] = useState(material?.uuid ?? initialTag ?? '')
+  const [tag, setTag] = useState(material?.tag_id ?? initialTag ?? '')
   const [name, setName] = useState(material?.alt_name ?? '')
-  const [typeId, setTypeId] = useState<number | null>(material?.material_type_id ?? null)
+  const [typeId, setTypeId] = useState<number | null>(
+    material?.material_type_id ?? (types.length === 1 ? types[0].id : null),
+  )
   const [production, setProduction] = useState(material?.production_date ?? '')
   const [info, setInfo] = useState(material?.info ?? '')
   const [firstCheck, setFirstCheck] = useState(today())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const tagId = uuid.trim()
-  const tagChanged = material !== null && tagId !== material.uuid
+  const tagId = tag.trim()
+  const tagChanged = material !== null && tagId !== material.tag_id
+  const tagSwapped = tagChanged && tagId !== ''
+  const type = types.find((t) => t.id === typeId)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -46,12 +53,12 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
     setError(null)
     try {
       const saved = material
-        ? // The server records a passed inspection whenever a tag ID is sent,
-          // so it is only sent when the tag was actually swapped.
-          await updateMaterial(material.id, { ...fields, uuid: tagChanged ? tagId : undefined })
+        ? // The server records a passed inspection whenever a new tag ID is
+          // sent, so it is only sent when the tag was actually changed.
+          await updateMaterial(material.id, { ...fields, tag_id: tagChanged ? tagId : undefined })
         : await createMaterial({
             ...fields,
-            uuid: tagId,
+            tag_id: tagId || undefined,
             // Today is left out so the server records the current time.
             initial_check_date: firstCheck === today() ? undefined : firstCheck,
           })
@@ -73,9 +80,23 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
   if (types.length === 0) {
     return (
       <Modal open title={title} onClose={onClose}>
-        <Notice>
-          Lege zuerst einen <a href={link('/typen')}>Materialtyp</a> an, zum Beispiel „Karabiner“.
-        </Notice>
+        <EmptyState
+          icon="category"
+          title="Erst einen Materialtyp anlegen"
+          action={
+            can('admin') && (
+              <Button icon="library-add" href={link(path('/typen'))} onClick={onClose}>
+                Zu den Materialtypen
+              </Button>
+            )
+          }
+        >
+          <p>
+            Jedes Teil gehört zu einem Materialtyp, zum Beispiel „HMS-Karabiner“. Der Typ legt fest,
+            wie oft geprüft wird.
+            {!can('admin') && ' Bitte eine Admin-Person, einen anzulegen.'}
+          </p>
+        </EmptyState>
       </Modal>
     )
   }
@@ -87,11 +108,11 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+          <Button variant="text" onClick={onClose} disabled={busy}>
             Abbrechen
           </Button>
-          <Button type="submit" form={formId} busy={busy}>
-            Speichern
+          <Button type="submit" form={formId} busy={busy} icon="check">
+            {material ? 'Speichern' : 'Anlegen'}
           </Button>
         </>
       }
@@ -100,44 +121,76 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
         <TagField
           label="Tag-ID"
           hint={
-            tagChanged
-              ? 'Beim Tausch des Tags wird eine bestandene Prüfung mit heutigem Datum eingetragen.'
-              : 'Die Kennung vom NFC-Tag, QR- oder Data-Matrix-Code.'
+            tagSwapped
+              ? undefined
+              : 'Vom NFC-Tag, QR- oder Data-Matrix-Code. Scannen oder eintippen. Leer lassen, wenn das Teil keinen Tag hat.'
           }
-          value={uuid}
-          onChange={setUuid}
+          value={tag}
+          onChange={setTag}
           minLength={5}
           maxLength={40}
-          required
         />
-        <TextField label="Bezeichnung" value={name} onChange={setName} maxLength={100} />
-        <SelectField
-          label="Materialtyp"
-          placeholder="Bitte wählen"
-          options={types.map((t) => ({ value: t.id, label: t.name }))}
-          value={typeId}
-          onChange={setTypeId}
-          required
-        />
+        {tagSwapped && (
+          <Notice variant="info">
+            Beim Tausch des Tags wird automatisch eine bestandene Prüfung mit heutigem Datum
+            eingetragen.
+          </Notice>
+        )}
         <TextField
-          label="Herstellungsdatum"
-          type="month"
-          max={today().slice(0, 7)}
-          value={production}
-          onChange={setProduction}
+          label="Bezeichnung"
+          placeholder="z. B. HMS 3 oder Gurt Kinder M"
+          hint="Optional. Ohne Bezeichnung wird die Tag-ID angezeigt."
+          value={name}
+          onChange={setName}
+          maxLength={100}
         />
-        <TextField label="Notiz" value={info} onChange={setInfo} maxLength={500} />
-        {!material && (
-          <TextField
-            label="Letzte Prüfung"
-            hint="Das Material wird mit einer bestandenen Prüfung an diesem Tag angelegt."
-            type="date"
-            max={today()}
-            value={firstCheck}
-            onChange={setFirstCheck}
+        <div className="stack gear-tight">
+          <SelectField
+            label="Materialtyp"
+            placeholder="Bitte wählen"
+            options={types.map((t) => ({ value: t.id, label: t.name }))}
+            value={typeId}
+            onChange={setTypeId}
             required
           />
+          {type && (
+            <p className="field-note">
+              {intervalLabel(type.check_interval_days)}
+              {type.lifespan_years ? ` · Lebensdauer ${type.lifespan_years} Jahre` : ''}
+            </p>
+          )}
+        </div>
+        <div className="gear-form-row">
+          <TextField
+            label="Hergestellt im"
+            type="month"
+            max={today().slice(0, 7)}
+            value={production}
+            onChange={setProduction}
+          />
+          {!material && (
+            <TextField
+              label="Letzte Prüfung"
+              type="date"
+              max={today()}
+              value={firstCheck}
+              onChange={setFirstCheck}
+              required
+            />
+          )}
+        </div>
+        {!material && (
+          <p className="field-note gear-form-note">
+            Das Teil wird mit einer bestandenen Prüfung an diesem Tag angelegt.
+          </p>
         )}
+        <TextField
+          label="Notiz"
+          placeholder="z. B. Lagerort"
+          value={info}
+          onChange={setInfo}
+          maxLength={500}
+        />
         {error && <Notice variant="error">{error}</Notice>}
       </form>
     </Modal>

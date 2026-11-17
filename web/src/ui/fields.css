@@ -1,0 +1,320 @@
+/* Text fields, selects, checkboxes and switches. Fields are filled tonal
+   containers; the focus shows as a primary ring. */
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  padding-inline-start: 4px;
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+  transition: color var(--md-motion-effects-fast);
+}
+
+.field:focus-within .field-label {
+  color: var(--md-primary);
+}
+
+.field-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-radius: var(--md-shape-lg);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition:
+    outline-color var(--md-motion-effects-fast),
+    border-radius var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast);
+}
+
+.field input::placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.8;
+}
+
+.field input:hover:not(:disabled, :focus),
+.field select:hover:not(:disabled, :focus) {
+  background: color-mix(in srgb, var(--md-on-surface) 6%, var(--md-surface-container-highest));
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--md-primary);
+  outline-offset: -2px;
+  border-radius: var(--md-shape-md);
+}
+
+.field [aria-invalid='true'] {
+  outline: 2px solid var(--md-error);
+  outline-offset: -2px;
+}
+
+.field input:disabled,
+.field select:disabled {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
+}
+
+.field input[readonly] {
+  background: var(--md-surface-container-high);
+}
+
+.field-control.has-icon input {
+  padding-inline-start: 48px;
+}
+
+.field-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+.field select {
+  padding-inline-end: 44px;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.field-chevron {
+  position: absolute;
+  inset-inline-end: 14px;
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+/* Inputs of type search bring their own clear button in some browsers. */
+.field input[type='search']::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.field input[type='file'] {
+  padding: 10px 12px;
+  font: var(--md-body-medium);
+}
+
+.field input[type='file']::file-selector-button {
+  height: 36px;
+  margin-inline-end: 12px;
+  padding: 0 16px;
+  font: var(--md-label-large);
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border: 0;
+  border-radius: var(--md-shape-full);
+  cursor: pointer;
+}
+
+.field-note {
+  padding-inline-start: 16px;
+  font: var(--md-body-small);
+  letter-spacing: 0.02em;
+  color: var(--md-on-surface-variant);
+}
+
+.field-error {
+  color: var(--md-error);
+}
+
+/* Checkbox */
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding-inline-end: 8px;
+  font: var(--md-body-large);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: -4px;
+  border-radius: var(--md-shape-full);
+}
+
+.checkbox-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-on-surface);
+  opacity: 0;
+  transition: opacity var(--md-motion-effects-fast);
+  pointer-events: none;
+}
+
+.checkbox:hover .checkbox-box::after {
+  opacity: var(--md-state-hover);
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--md-on-surface-variant);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background-color var(--md-motion-effects-fast),
+    border-color var(--md-motion-effects-fast),
+    border-radius var(--md-motion-spatial-fast);
+}
+
+.checkbox input:checked {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  border-radius: 4px;
+}
+
+.checkbox input:focus-visible {
+  outline: var(--md-focus-ring);
+  outline-offset: 4px;
+}
+
+.checkbox-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--md-on-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  pointer-events: none;
+  transition: stroke-dashoffset var(--md-motion-effects-default);
+}
+
+.checkbox input:checked + .checkbox-mark {
+  stroke-dashoffset: 0;
+}
+
+.checkbox input:disabled {
+  border-color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+}
+
+/* Switch */
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+
+.switch-row.is-disabled {
+  opacity: 0.5;
+}
+
+.switch-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font: var(--md-body-large);
+  cursor: pointer;
+}
+
+.switch-hint {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-radius: var(--md-shape-full);
+  box-shadow: inset 0 0 0 2px var(--md-outline);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--md-motion-effects-fast),
+    box-shadow var(--md-motion-effects-fast);
+}
+
+/* 48 px touch target around the 32 px track. */
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.switch-handle {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: transparent;
+  background: var(--md-outline);
+  border-radius: var(--md-shape-full);
+  transform: translateY(-50%);
+  transition:
+    left var(--md-motion-spatial-fast),
+    width var(--md-motion-spatial-fast),
+    height var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast),
+    color var(--md-motion-effects-fast);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--md-primary);
+  box-shadow: none;
+}
+
+.switch[aria-checked='true'] .switch-handle {
+  left: 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--md-on-primary-container);
+  background: var(--md-on-primary);
+}
+
+.switch:active:not(:disabled) .switch-handle {
+  width: 28px;
+  height: 28px;
+  left: 2px;
+}
+
+.switch[aria-checked='true']:active:not(:disabled) .switch-handle {
+  left: 22px;
+}
+
+.switch:disabled {
+  cursor: default;
+}

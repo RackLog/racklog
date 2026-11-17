@@ -1,0 +1,13 @@
+/* Overdue marker next to an organization in the switcher. */
+.org-switcher-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px 0 6px;
+  font: var(--md-label-medium-emphasized);
+  color: var(--md-on-error-container);
+  white-space: nowrap;
+  background: var(--md-error-container);
+  border-radius: var(--md-shape-full);
+}

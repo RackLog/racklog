@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { findMaterialByTag } from '../api'
+import { navigate } from '../route'
+import { NfcDialog } from '../scan/NfcDialog'
+import { ScanDialog } from '../scan/ScanDialog'
+import { nfcSupported } from '../scanner'
+import { useSession } from '../session'
+import { Fab, Menu, useSnackbar } from '../ui'
+
+export interface ScanActionProps {
+  /** extended: FAB with label for phones. compact: icon only, for the rail. */
+  variant: 'extended' | 'compact'
+}
+
+/**
+ * The "Scannen" FAB. It reads a code (or an NFC tag where the browser can)
+ * and opens that piece of gear. An unknown tag opens the form for new gear
+ * for those who may create it; everyone else gets a short note.
+ */
+export function ScanAction({ variant }: ScanActionProps) {
+  const { can, path } = useSession()
+  const snackbar = useSnackbar()
+  const [mode, setMode] = useState<'camera' | 'nfc' | null>(null)
+  const withNfc = nfcSupported()
+
+  async function open(tag: string) {
+    setMode(null)
+    try {
+      const match = await findMaterialByTag(tag)
+      if (match) navigate(path(`/material/${match.id}`))
+      else if (can('inspector')) navigate(`${path('/material')}?neu=${encodeURIComponent(tag)}`)
+      else snackbar.show(`Zu „${tag}“ gibt es in dieser Organisation kein Material.`)
+    } catch {
+      snackbar.show('Das Material konnte nicht gesucht werden.')
+    }
+  }
+
+  const fabProps = {
+    icon: 'qr-code-scanner' as const,
+    label: 'Scannen',
+    extended: variant === 'extended',
+    className: variant === 'extended' ? 'app-fab' : undefined,
+  }
+
+  return (
+    <>
+      {withNfc ? (
+        <Menu
+          label="Scannen"
+          align={variant === 'extended' ? 'end' : 'start'}
+          items={[
+            { key: 'code', label: 'Code scannen', icon: 'qr-code-scanner', onSelect: () => setMode('camera') },
+            { key: 'nfc', label: 'NFC-Tag lesen', icon: 'nfc', onSelect: () => setMode('nfc') },
+          ]}
+          trigger={(props) => <Fab {...fabProps} {...props} />}
+        />
+      ) : (
+        <Fab {...fabProps} onClick={() => setMode('camera')} />
+      )}
+      {mode === 'camera' &&
+        createPortal(
+          <ScanDialog onResult={(tag) => void open(tag)} onClose={() => setMode(null)} />,
+          document.body,
+        )}
+      {mode === 'nfc' &&
+        createPortal(
+          <NfcDialog onResult={(tag) => void open(tag)} onClose={() => setMode(null)} />,
+          document.body,
+        )}
+    </>
+  )
+}

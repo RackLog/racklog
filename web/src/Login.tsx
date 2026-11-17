@@ -3,7 +3,7 @@ import { ApiError, login, lookupInvitation, register, registrationEnabled } from
 import { roleLabel } from './format'
 import { navigate } from './route'
 import type { InvitationInfo } from './types'
-import { Button, Card, Notice, TextField } from './ui'
+import { Button, ButtonGroup, Icon, Notice, TextField } from './ui'
 
 export interface LoginProps {
   /** Token of an invitation link the user arrived with, or null. */
@@ -65,7 +65,7 @@ export function Login({ invitation, onLoggedIn }: LoginProps) {
             : { organization_name: organization.trim() }),
         })
         // Registering has used the invitation up, so leave its link.
-        if (invited) navigate('/material')
+        if (invited) navigate('/')
       } else {
         // An invitation is accepted after signing in, see Home.
         await login(email, password)
@@ -89,12 +89,42 @@ export function Login({ invitation, onLoggedIn }: LoginProps) {
     }
   }
 
+  const canSwitch = invited || canRegister
+
   return (
     <main className="login">
-      <Card>
-        <form className="stack" onSubmit={submit}>
-          <h1>RackLog</h1>
-          <p className="muted">PSA erfassen, prüfen und dokumentieren</p>
+      <section className="login-hero" aria-hidden="true">
+        <span className="login-mark">
+          <Icon name="verified" size={44} />
+        </span>
+        <p className="login-brand">RackLog</p>
+        <p className="login-tagline">PSA erfassen, prüfen und dokumentieren</p>
+      </section>
+
+      <section className="login-panel">
+        <form className="login-form" onSubmit={submit}>
+          <header className="login-header">
+            <h1>{registering ? 'Konto anlegen' : 'Anmelden'}</h1>
+            <p className="muted">
+              {registering ? 'Willkommen bei RackLog.' : 'Schön, dass du wieder da bist.'}
+            </p>
+          </header>
+
+          {canSwitch && (
+            <ButtonGroup
+              label="Anmelden oder Konto anlegen"
+              fullWidth
+              options={[
+                { value: 'login', label: 'Anmelden' },
+                { value: 'register', label: 'Neues Konto' },
+              ]}
+              value={registering ? 'register' : 'login'}
+              onChange={(next) => {
+                setMode(next)
+                setError(null)
+              }}
+            />
+          )}
 
           {invitation && invite === null && (
             <Notice variant="error">
@@ -160,23 +190,11 @@ export function Login({ invitation, onLoggedIn }: LoginProps) {
 
           {error && <Notice variant="error">{error}</Notice>}
 
-          <Button type="submit" busy={busy}>
+          <Button type="submit" size="lg" busy={busy} trailingIcon="arrow-forward">
             {registering ? 'Konto anlegen' : 'Anmelden'}
           </Button>
-
-          {(invited || canRegister) && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setMode(registering ? 'login' : 'register')
-                setError(null)
-              }}
-            >
-              {registering ? 'Ich habe schon ein Konto' : 'Neues Konto anlegen'}
-            </Button>
-          )}
         </form>
-      </Card>
+      </section>
     </main>
   )
 }

@@ -24,21 +24,34 @@ var (
 )
 
 // createOrganization creates an organization owned by the given user.
-func createOrganization(ctx context.Context, tx *sql.Tx, name string, ownerID int) (models.UserOrganization, error) {
-	org := models.UserOrganization{Name: strings.TrimSpace(name), Role: RoleOwner}
-	if err := tx.QueryRowContext(ctx, `INSERT INTO organizations (name) VALUES ($1) RETURNING id`, org.Name).Scan(&org.ID); err != nil {
+func createOrganization(ctx context.Context, tx *sql.Tx, name, color string, ownerID int) (models.UserOrganization, error) {
+	org := models.UserOrganization{Name: strings.TrimSpace(name), Role: RoleOwner, Color: strings.ToLower(color)}
+	if err := tx.QueryRowContext(ctx, `INSERT INTO organizations (name, color) VALUES ($1, $2) RETURNING id`, org.Name, org.Color).Scan(&org.ID); err != nil {
 		return org, err
 	}
 	_, err := tx.ExecContext(ctx, `INSERT INTO memberships (user_id, organization_id, role) VALUES ($1, $2, $3)`, ownerID, org.ID, RoleOwner)
 	return org, err
 }
 
+// decodeOrganizationRequest reads and validates an OrganizationRequest,
+// including its optional color.
+func decodeOrganizationRequest(r *http.Request) (validation.OrganizationRequest, error) {
+	var req validation.OrganizationRequest
+	if err := validation.DecodeAndValidate(r, &req); err != nil {
+		return req, err
+	}
+	if req.Color != nil && !validation.IsColor(*req.Color) {
+		return req, errors.New("color must be a #rrggbb color or empty")
+	}
+	return req, nil
+}
+
 // CreateOrganization creates a further organization for the signed-in user.
 // Where registration is disabled only instance admins may do this.
 func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req validation.OrganizationRequest
-		if err := validation.DecodeAndValidate(r, &req); err != nil {
+		req, err := decodeOrganizationRequest(r)
+		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -59,7 +72,11 @@ func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		defer tx.Rollback()
 
-		org, err := createOrganization(r.Context(), tx, req.Name, currentUserID(r))
+		color := ""
+		if req.Color != nil {
+			color = *req.Color
+		}
+		org, err := createOrganization(r.Context(), tx, req.Name, color, currentUserID(r))
 		if err == nil {
 			err = tx.Commit()
 		}
@@ -71,20 +88,139 @@ func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 	}
 }
 
-// UpdateOrganization renames the organization of the request.
-func UpdateOrganization(getDB func() *sql.DB) http.HandlerFunc {
+// GetOrganization returns the organization of the request with its key
+// numbers and newest inspections, for its dashboard.
+func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req validation.OrganizationRequest
-		if err := validation.DecodeAndValidate(r, &req); err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+		db := getDB()
+		org := models.OrganizationDetail{ID: currentOrganizationID(r), Role: currentRole(r), RecentChecks: []models.RecentCheck{}}
+		err := db.QueryRowContext(r.Context(), `SELECT name, color, created_at FROM organizations WHERE id = $1`, org.ID).
+			Scan(&org.Name, &org.Color, &org.CreatedAt)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		org := models.Organization{ID: currentOrganizationID(r), Name: strings.TrimSpace(req.Name)}
-		if _, err := getDB().ExecContext(r.Context(), `UPDATE organizations SET name = $1 WHERE id = $2`, org.Name, org.ID); err != nil {
+
+		stats, err := organizationStats(r.Context(), db, []int{org.ID})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		org.Stats = *stats[org.ID]
+
+		rows, err := db.QueryContext(r.Context(),
+			`SELECT c.id, c.date, c.result, m.id, COALESCE(NULLIF(m.alt_name, ''), m.tag_id, mt.name, ''), COALESCE(m.tag_id, ''), COALESCE(u.name, '')
+			 FROM checks c
+			 JOIN material m ON m.id = c.id_material
+			 LEFT JOIN material_type mt ON mt.id = m.material_type_id
+			 LEFT JOIN users u ON u.id = c.checked_by
+			 WHERE c.organization_id = $1
+			 ORDER BY c.date DESC, c.id DESC LIMIT 10`, org.ID)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var c models.RecentCheck
+			if err := rows.Scan(&c.ID, &c.Date, &c.Result, &c.MaterialID, &c.MaterialName, &c.TagID, &c.CheckedByName); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			org.RecentChecks = append(org.RecentChecks, c)
+		}
+		if err := rows.Err(); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 		writeJSON(w, http.StatusOK, org)
+	}
+}
+
+// UpdateOrganization renames the organization of the request and sets its
+// color. Without "color" in the request the color stays as it is.
+func UpdateOrganization(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		req, err := decodeOrganizationRequest(r)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		var color *string
+		if req.Color != nil {
+			lower := strings.ToLower(*req.Color)
+			color = &lower
+		}
+		org := models.Organization{ID: currentOrganizationID(r), Name: strings.TrimSpace(req.Name)}
+		err = getDB().QueryRowContext(r.Context(),
+			`UPDATE organizations SET name = $1, color = COALESCE($2, color) WHERE id = $3 RETURNING color`,
+			org.Name, color, org.ID,
+		).Scan(&org.Color)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, http.StatusOK, org)
+	}
+}
+
+// DeleteOrganization deletes the organization of the request with all its
+// gear, inspections, groups, types, invitations and memberships. The request
+// must repeat the organization's name exactly.
+func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req validation.DeleteOrganizationRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		tx, err := getDB().BeginTx(r.Context(), nil)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer tx.Rollback()
+
+		organizationID := currentOrganizationID(r)
+		var name string
+		// The lock keeps a concurrent rename from slipping past the check.
+		if err := tx.QueryRowContext(r.Context(), `SELECT name FROM organizations WHERE id = $1 FOR UPDATE`, organizationID).Scan(&name); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if req.ConfirmName != name {
+			http.Error(w, "confirm_name does not match the name of the organization", http.StatusBadRequest)
+			return
+		}
+
+		// Children first, because most foreign keys do not cascade.
+		tables := []string{"material_group_members", "material_groups", "checks", "material", "material_type", "invitations", "memberships"}
+		// Installations upgraded from before groups may still have the old
+		// link table, which also points at the organization.
+		var hasLinks bool
+		if err := tx.QueryRowContext(r.Context(), `SELECT to_regclass('material_links') IS NOT NULL`).Scan(&hasLinks); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if hasLinks {
+			tables = append([]string{"material_links"}, tables...)
+		}
+		for _, table := range tables {
+			if _, err := tx.ExecContext(r.Context(), `DELETE FROM `+table+` WHERE organization_id = $1`, organizationID); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+		}
+		if _, err := tx.ExecContext(r.Context(), `DELETE FROM organizations WHERE id = $1`, organizationID); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 	}
 }
 
@@ -353,11 +489,11 @@ func acceptInvitation(ctx context.Context, tx *sql.Tx, token string, userID int)
 	var org models.UserOrganization
 	var invitationID int
 	err := tx.QueryRowContext(ctx,
-		`SELECT i.id, o.id, o.name, i.role FROM invitations i
+		`SELECT i.id, o.id, o.name, o.color, i.role FROM invitations i
 		 JOIN organizations o ON o.id = i.organization_id
 		 WHERE i.token_hash = $1 AND i.accepted_at IS NULL AND i.expires_at > NOW()
 		 FOR UPDATE OF i`, hashToken(token),
-	).Scan(&invitationID, &org.ID, &org.Name, &org.Role)
+	).Scan(&invitationID, &org.ID, &org.Name, &org.Color, &org.Role)
 	if errors.Is(err, sql.ErrNoRows) {
 		return org, errInvitationInvalid
 	}

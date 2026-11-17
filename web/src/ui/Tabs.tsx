@@ -11,7 +11,7 @@ export interface TabsProps {
   items: TabItem[]
 }
 
-/** Navigation between the main areas of the app. */
+/** Navigation between sections of a page, as primary tabs with an indicator. */
 export function Tabs({ label, items }: TabsProps) {
   return (
     <nav className="tabs" aria-label={label}>
@@ -22,7 +22,10 @@ export function Tabs({ label, items }: TabsProps) {
           href={item.href}
           aria-current={item.current ? 'page' : undefined}
         >
-          {item.label}
+          <span className="tab-label">
+            {item.label}
+            <span className="tab-indicator" aria-hidden="true" />
+          </span>
         </a>
       ))}
     </nav>

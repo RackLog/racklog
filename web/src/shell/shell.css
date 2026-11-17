@@ -1,0 +1,530 @@
+/* The frame around the pages: layout with bar or rail, organization switcher,
+   account menu, "Mehr" sheet, and the pages that live outside organizations. */
+
+.app {
+  min-height: 100dvh;
+}
+
+.app-main {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: min(100%, 960px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+/* Room for the navigation bar and the FAB above it. */
+.app-phone.has-bar .app-main {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+.app-wide .app-main {
+  padding: 8px 24px 48px;
+}
+
+.app-wide.has-rail .app-body {
+  padding-inline-start: 96px;
+}
+
+@media (min-width: 1200px) {
+  .app-wide .app-main {
+    padding-inline: 40px;
+  }
+}
+
+.app-fab-slot {
+  position: fixed;
+  right: 16px;
+  bottom: calc(72px + 16px + env(safe-area-inset-bottom));
+  z-index: 19;
+}
+
+/* Snackbars float above the bar and the FAB on phones. */
+body:has(.app-phone.has-bar) {
+  --snackbar-offset: 88px;
+}
+
+body:has(.app-fab-slot) {
+  --snackbar-offset: 160px;
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+/* Organization switcher in the top app bar */
+
+.org-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 56px;
+  padding: 6px 12px 6px 6px;
+  color: var(--md-on-surface);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-shape-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-radius var(--md-motion-spatial-fast), background-color var(--md-motion-effects-fast);
+}
+
+.org-switcher::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-motion-effects-fast);
+  pointer-events: none;
+}
+
+.org-switcher:hover::after {
+  opacity: var(--md-state-hover);
+}
+
+.org-switcher:active::after {
+  opacity: var(--md-state-pressed);
+}
+
+.org-switcher[aria-expanded='true'] {
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-xl);
+}
+
+.org-switcher-brand {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  border-radius: var(--md-shape-md);
+}
+
+.org-switcher-text {
+  display: grid;
+  min-width: 0;
+}
+
+.org-switcher-name {
+  overflow: hidden;
+  font: var(--md-title-medium-emphasized);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-switcher-role {
+  font: var(--md-label-medium);
+  letter-spacing: 0.03em;
+  color: var(--md-on-surface-variant);
+}
+
+.org-switcher-chevron {
+  color: var(--md-on-surface-variant);
+  transition: transform var(--md-motion-spatial-fast);
+}
+
+.org-switcher[aria-expanded='true'] .org-switcher-chevron {
+  transform: rotate(180deg);
+}
+
+/* Account */
+
+.account-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--md-shape-full);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.account-button .avatar {
+  transition: border-radius var(--md-motion-spatial-fast), transform var(--md-motion-spatial-fast);
+}
+
+.account-button:hover .avatar {
+  transform: scale(1.06);
+}
+
+.account-button[aria-expanded='true'] .avatar,
+.account-button:active .avatar {
+  border-radius: var(--md-shape-md);
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-header-text {
+  display: grid;
+  min-width: 0;
+}
+
+.account-header-text strong {
+  overflow: hidden;
+  font: var(--md-title-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-header-text span {
+  overflow: hidden;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Mehr" sheet */
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.more-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  font: var(--md-label-large);
+  color: var(--md-on-surface);
+  text-align: center;
+  text-decoration: none;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg-inc);
+  transition: border-radius var(--md-motion-spatial-fast);
+}
+
+.more-tile:active {
+  border-radius: var(--md-shape-xl-inc);
+}
+
+.more-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-lg);
+}
+
+.more-tile.is-active {
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+}
+
+.more-tile.is-active .more-tile-icon {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+  border-radius: var(--md-shape-full);
+}
+
+.more-links {
+  display: grid;
+  gap: 2px;
+}
+
+.more-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 16px;
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+  text-decoration: none;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-xs);
+}
+
+.more-link:first-child {
+  border-radius: var(--md-shape-lg) var(--md-shape-lg) var(--md-shape-xs) var(--md-shape-xs);
+}
+
+.more-link:last-child {
+  border-radius: var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-lg) var(--md-shape-lg);
+}
+
+.more-link span {
+  flex: 1;
+}
+
+.more-link .md-icon {
+  color: var(--md-on-surface-variant);
+}
+
+/* Login */
+
+.login {
+  display: grid;
+  min-height: 100dvh;
+  background: var(--md-surface-container);
+}
+
+.login-hero {
+  display: grid;
+  justify-items: start;
+  align-content: end;
+  gap: 8px;
+  padding: calc(40px + env(safe-area-inset-top)) 24px 32px;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  border-radius: 0 0 var(--md-shape-xxl) var(--md-shape-xxl);
+}
+
+.login-mark {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+  border-radius: 42% 58% 54% 46% / 50% 44% 56% 50%;
+  animation: login-mark 900ms var(--md-motion-spatial-slow-easing) both;
+}
+
+@keyframes login-mark {
+  from {
+    transform: scale(0.4) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+.login-brand {
+  font: var(--md-display-medium-emphasized);
+  letter-spacing: -0.02em;
+}
+
+.login-tagline {
+  font: var(--md-title-medium);
+  opacity: 0.85;
+}
+
+.login-panel {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+.login-form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  padding: 24px 20px;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--md-shape-xl);
+}
+
+@media (prefers-color-scheme: dark) {
+  .login-form {
+    background: var(--md-surface-container-high);
+  }
+}
+
+.login-header {
+  display: grid;
+  gap: 4px;
+}
+
+.login-header h1 {
+  font: var(--md-headline-medium-emphasized);
+}
+
+.login-form .btn[type='submit'] {
+  margin-top: 8px;
+}
+
+@media (min-width: 840px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .login-hero {
+    padding: 48px;
+    border-radius: var(--md-shape-xxl);
+  }
+
+  .login-panel {
+    align-content: center;
+  }
+
+  .login-form {
+    padding: 32px;
+  }
+
+  .login-brand {
+    font: var(--md-display-large-emphasized);
+  }
+}
+
+/* Pages outside organizations */
+
+.narrow-page {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 560px);
+  margin: 16px auto 0;
+}
+
+.invitation-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.invitation-kicker {
+  font: var(--md-label-large);
+  color: var(--md-primary);
+}
+
+.invitation-title {
+  font: var(--md-headline-small-emphasized);
+  overflow-wrap: anywhere;
+}
+
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.org-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-xl);
+}
+
+.org-card-text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.org-card-name {
+  font: var(--md-title-large-emphasized);
+  overflow-wrap: anywhere;
+}
+
+.org-card .btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.account-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.account-hero-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-hero-name {
+  font: var(--md-headline-small-emphasized);
+  overflow-wrap: anywhere;
+}
+
+.account-hero-email {
+  color: var(--md-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* Organization overview shortcuts */
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+
+.shortcut {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 16px 8px 8px;
+  font: var(--md-title-small);
+  color: var(--md-on-surface);
+  text-decoration: none;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg);
+  transition: border-radius var(--md-motion-spatial-fast);
+}
+
+.shortcut:active {
+  border-radius: var(--md-shape-xl);
+}
+
+.shortcut::after,
+.more-tile::after,
+.more-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-motion-effects-fast);
+  pointer-events: none;
+}
+
+.more-link {
+  position: relative;
+}
+
+:is(.shortcut, .more-tile, .more-link):hover::after {
+  opacity: var(--md-state-hover);
+}
+
+:is(.shortcut, .more-tile, .more-link):active::after {
+  opacity: var(--md-state-pressed);
+}
+
+.shortcut-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-md);
+}

@@ -37,9 +37,9 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		args = append(args, organizationID)
 		argCount++
 
-		if uuid := strings.TrimSpace(queryParams.Get("uuid")); uuid != "" {
-			conditions = append(conditions, fmt.Sprintf("LOWER(m.uuid) = LOWER($%d)", argCount))
-			args = append(args, uuid)
+		if tagID := strings.TrimSpace(queryParams.Get("tag_id")); tagID != "" {
+			conditions = append(conditions, fmt.Sprintf("LOWER(m.tag_id) = LOWER($%d)", argCount))
+			args = append(args, tagID)
 			argCount++
 		}
 
@@ -51,7 +51,7 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 
 		if search := strings.TrimSpace(queryParams.Get("q")); search != "" {
 			like := "%" + strings.ToLower(search) + "%"
-			conditions = append(conditions, fmt.Sprintf("(LOWER(m.uuid) LIKE $%d OR LOWER(COALESCE(m.alt_name, '')) LIKE $%d)", argCount, argCount+1))
+			conditions = append(conditions, fmt.Sprintf("(LOWER(COALESCE(m.tag_id, '')) LIKE $%d OR LOWER(COALESCE(m.alt_name, '')) LIKE $%d)", argCount, argCount+1))
 			args = append(args, like, like)
 			argCount += 2
 		}
@@ -85,8 +85,19 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 				return
 			}
 			if overdue {
-				conditions = append(conditions, "mt.check_interval_days IS NOT NULL AND last_checks.last_check_date IS NOT NULL AND (last_checks.last_check_date + INTERVAL '1 day' * mt.check_interval_days) < NOW()")
+				conditions = append(conditions, overdueSQL)
 			}
+		}
+
+		if dueParam := strings.TrimSpace(queryParams.Get("due_within_days")); dueParam != "" {
+			days, err := strconv.Atoi(dueParam)
+			if err != nil || days < 1 || days > 365 {
+				http.Error(w, "due_within_days must be a number from 1 to 365", http.StatusBadRequest)
+				return
+			}
+			conditions = append(conditions, dueWithinSQL(argCount))
+			args = append(args, days)
+			argCount++
 		}
 
 		limit := 50
@@ -113,7 +124,7 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		query := `
-SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.created_at, m.active, mt.name,
        last_checks.last_check_date,
        m.info, m.production_date, mt.check_interval_days,
        EXISTS(
@@ -124,16 +135,12 @@ SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
 LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organization_id = m.organization_id
-LEFT JOIN (
-    SELECT id_material, MAX(date) as last_check_date
-    FROM checks
-    GROUP BY id_material
-) last_checks ON m.id = last_checks.id_material`
+` + lastChecksJoin("")
 		if len(conditions) > 0 {
 			query += " WHERE " + strings.Join(conditions, " AND ")
 		}
 		query += fmt.Sprintf(`
-GROUP BY m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days
+GROUP BY m.id, m.uuid, m.tag_id, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days
 ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 
 		args = append(args, limit, offset)
@@ -155,7 +162,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 			var productionDate sql.NullString
 			var checkIntervalDays sql.NullInt32
 			var groupID sql.NullInt32
-			if err := rows.Scan(&summary.ID, &summary.UUID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID); err != nil {
+			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -192,7 +199,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 					}
 				}
 			}
-			// Calculate overdue status
+			// Calculate overdue status; same rule as overdueSQL in stats.go.
 			summary.IsOverdue = false
 			if summary.LastCheckDate != nil && checkIntervalDays.Valid && summary.Active {
 				dueDate := summary.LastCheckDate.AddDate(0, 0, int(checkIntervalDays.Int32))
@@ -272,10 +279,14 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		var materialID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			req.UUID, req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID,
+			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID,
 		).Scan(&materialID)
 		if err != nil {
+			if isUniqueConstraint(err) {
+				http.Error(w, "material with this tag_id already exists", http.StatusConflict)
+				return
+			}
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -332,6 +343,13 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		if req.TagID != nil {
+			if n := len(strings.TrimSpace(*req.TagID)); n > 0 && n < 5 {
+				http.Error(w, "tag_id must be at least 5 characters", http.StatusBadRequest)
+				return
+			}
+		}
+
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -342,16 +360,16 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		query := "UPDATE material SET alt_name = $1, material_type_id = $2, info = $3, production_date = $4 WHERE id = $5 AND organization_id = $6"
 		args := []interface{}{req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
 
-		// If UUID is provided, include it in the update
-		if req.UUID != "" {
-			query = "UPDATE material SET uuid = $1, alt_name = $2, material_type_id = $3, info = $4, production_date = $5 WHERE id = $6 AND organization_id = $7"
-			args = []interface{}{req.UUID, req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
+		// A tag ID in the request swaps the tag, an empty one removes it.
+		if req.TagID != nil {
+			query = "UPDATE material SET tag_id = $1, alt_name = $2, material_type_id = $3, info = $4, production_date = $5 WHERE id = $6 AND organization_id = $7"
+			args = []interface{}{nullableTag(*req.TagID), req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
 		}
 
 		res, err := tx.ExecContext(r.Context(), query, args...)
 		if err != nil {
 			if isUniqueConstraint(err) {
-				http.Error(w, "material with this uuid already exists", http.StatusConflict)
+				http.Error(w, "material with this tag_id already exists", http.StatusConflict)
 				return
 			}
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -368,11 +386,11 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		// If UUID was updated (swapped), add a check
-		if req.UUID != "" {
+		// A new tag counts as an inspection of the gear.
+		if req.TagID != nil && strings.TrimSpace(*req.TagID) != "" {
 			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID)
 			if err != nil {
-				log.Printf("UpdateMaterial: failed to insert check after UUID swap: %v", err)
+				log.Printf("UpdateMaterial: failed to insert check after tag swap: %v", err)
 				// Don't fail the entire operation for check insertion failure
 			}
 		}
@@ -908,7 +926,7 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
-		query := fmt.Sprintf("UPDATE material SET %s WHERE uuid = ANY(ARRAY[%s]) AND organization_id = $%d",
+		query := fmt.Sprintf("UPDATE material SET %s WHERE uuid = ANY(ARRAY[%s]::uuid[]) AND organization_id = $%d",
 			strings.Join(setParts, ", "),
 			strings.Join(uuidPlaceholders, ","),
 			argCount) // organization_id
@@ -934,13 +952,20 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 	}
 }
 
+// nullableTag stores a missing tag as NULL, so that any number of pieces of
+// gear without a tag fit under the unique constraint.
+func nullableTag(tagID string) sql.NullString {
+	tagID = strings.TrimSpace(tagID)
+	return sql.NullString{String: tagID, Valid: tagID != ""}
+}
+
 func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.MaterialDetail, error) {
 	organizationID, ok := ctx.Value("organization_id").(int)
 	if !ok {
 		return models.MaterialDetail{}, fmt.Errorf("organization_id not found in context")
 	}
 	query := `
-SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
        mgm.group_id, mt.check_interval_days
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
@@ -957,7 +982,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	var materialTypeName sql.NullString
 	var groupID sql.NullInt32
 	var checkIntervalDays sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays); err != nil {
+	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays); err != nil {
 		return detail, err
 	}
 	if altName.Valid {
@@ -1004,7 +1029,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 		return detail, err
 	}
 
-	// The checks are sorted newest first. Same overdue rule as SearchMaterials.
+	// The checks are sorted newest first. Same overdue rule as overdueSQL in stats.go.
 	if len(detail.Checks) > 0 && !detail.Checks[0].Date.IsZero() {
 		lastCheck := detail.Checks[0].Date
 		detail.LastCheckDate = &lastCheck
@@ -1027,7 +1052,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 
 func fetchMaterialLinks(ctx context.Context, db *sql.DB, materialID int, organizationID int) ([]models.LinkedMaterial, error) {
 	query := `
-SELECT m.id, m.uuid, m.alt_name, mt.name as material_type_name, m.active,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, mt.name as material_type_name, m.active,
        last_checks.last_check_date, mg.name as group_name,
        mt.check_interval_days, mg.id as group_id
 FROM material_group_members mgm
@@ -1042,7 +1067,7 @@ LEFT JOIN (
 ) last_checks ON m.id = last_checks.id_material
 WHERE mgm.material_id != $1 AND mg.organization_id = $2
   AND mg.id = (SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2 LIMIT 1)
-ORDER BY m.uuid`
+ORDER BY m.tag_id`
 
 	rows, err := db.QueryContext(ctx, query, materialID, organizationID)
 	if err != nil {
@@ -1059,7 +1084,7 @@ ORDER BY m.uuid`
 		var checkIntervalDays sql.NullInt32
 		var materialTypeName sql.NullString
 
-		if err := rows.Scan(&lm.ID, &lm.UUID, &altName, &materialTypeName, &lm.Active,
+		if err := rows.Scan(&lm.ID, &lm.UUID, &lm.TagID, &altName, &materialTypeName, &lm.Active,
 			&lastCheckDateStr, &groupName, &checkIntervalDays, &lm.GroupID); err != nil {
 			return nil, err
 		}
@@ -1090,7 +1115,7 @@ ORDER BY m.uuid`
 			}
 		}
 
-		// Calculate overdue status
+		// Calculate overdue status; same rule as overdueSQL in stats.go.
 		lm.IsOverdue = false
 		if lm.LastCheckDate != nil && checkIntervalDays.Valid && lm.Active {
 			dueDate := lm.LastCheckDate.AddDate(0, 0, int(checkIntervalDays.Int32))
@@ -1192,14 +1217,14 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		headers[i] = strings.ToLower(strings.TrimSpace(h))
 	}
 
-	uuidIndex := -1
+	tagIndex := -1
 	altNameIndex := -1
 	dateIndex := -1
 
 	for i, header := range headers {
 		switch header {
-		case "uuid":
-			uuidIndex = i
+		case "tag_id", "uuid": // "uuid" is the old name of the column
+			tagIndex = i
 		case "alt_name":
 			altNameIndex = i
 		case "date":
@@ -1207,8 +1232,8 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		}
 	}
 
-	if uuidIndex == -1 || dateIndex == -1 {
-		return nil, fmt.Errorf("csv must have 'uuid' and 'date' columns")
+	if tagIndex == -1 || dateIndex == -1 {
+		return nil, fmt.Errorf("csv must have 'tag_id' and 'date' columns")
 	}
 
 	result := &importResult{
@@ -1232,7 +1257,7 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 			continue
 		}
 
-		uuid := strings.TrimSpace(record[uuidIndex])
+		tagID := strings.TrimSpace(record[tagIndex])
 		altName := ""
 		if altNameIndex != -1 && altNameIndex < len(record) {
 			altName = strings.TrimSpace(record[altNameIndex])
@@ -1242,36 +1267,36 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		checkDate, err := time.Parse("02.01.2006", checkDateStr)
 		if err != nil {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("invalid date format for uuid %s: %s", uuid, checkDateStr))
+			result.Errors = append(result.Errors, fmt.Sprintf("invalid date format for tag_id %s: %s", tagID, checkDateStr))
 			continue
 		}
 
 		var existingID int
-		err = tx.QueryRow("SELECT id FROM material WHERE uuid = $1 AND organization_id = $2", uuid, organizationID).Scan(&existingID)
+		err = tx.QueryRow("SELECT id FROM material WHERE tag_id = $1 AND organization_id = $2", tagID, organizationID).Scan(&existingID)
 		if err != nil && err != sql.ErrNoRows {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("db error checking uuid %s: %v", uuid, err))
+			result.Errors = append(result.Errors, fmt.Sprintf("db error checking tag_id %s: %v", tagID, err))
 			continue
 		}
 		if existingID > 0 {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("material with uuid %s already exists", uuid))
+			result.Errors = append(result.Errors, fmt.Sprintf("material with tag_id %s already exists", tagID))
 			continue
 		}
 
 		var materialID int64
-		err = tx.QueryRow(`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			uuid, altName, materialTypeID, createdAt, true, "", "", organizationID).Scan(&materialID)
+		err = tx.QueryRow(`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+			nullableTag(tagID), altName, materialTypeID, createdAt, true, "", "", organizationID).Scan(&materialID)
 		if err != nil {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert material with uuid %s: %v", uuid, err))
+			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert material with tag_id %s: %v", tagID, err))
 			continue
 		}
 
 		_, err = tx.Exec("INSERT INTO checks (date, result, id_material, organization_id) VALUES ($1, $2, $3, $4)", checkDate, "Passed", materialID, organizationID)
 		if err != nil {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert check for uuid %s: %v", uuid, err))
+			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert check for tag_id %s: %v", tagID, err))
 			continue
 		}
 
@@ -1293,7 +1318,7 @@ type statistic struct {
 
 type detailedCheck struct {
 	MaterialType string    `json:"material_type"`
-	UUID         string    `json:"uuid"`
+	TagID        string    `json:"tag_id"`
 	CheckDate    time.Time `json:"check_date"`
 	CheckResult  string    `json:"check_result"`
 }
@@ -1340,7 +1365,7 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	query := `
         SELECT 
             mt.name AS material_type,
-            m.uuid AS material_uuid,
+            COALESCE(m.tag_id, '') AS tag_id,
             latest_checks.date AS check_date,
             latest_checks.result AS check_result
         FROM (
@@ -1367,7 +1392,7 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	for rows.Next() {
 		var check detailedCheck
 		var checkDate sql.NullTime
-		if err := rows.Scan(&check.MaterialType, &check.UUID, &checkDate, &check.CheckResult); err != nil {
+		if err := rows.Scan(&check.MaterialType, &check.TagID, &checkDate, &check.CheckResult); err != nil {
 			return nil, fmt.Errorf("scanning detailed check row failed: %w", err)
 		}
 		if checkDate.Valid {
@@ -1384,7 +1409,7 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 
 func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int) ([]byte, error) {
 	query := `
-    SELECT m.uuid, m.alt_name, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
@@ -1395,7 +1420,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
           WHERE c2.id_material = m.id AND c2.organization_id = $6
             AND c2.date BETWEEN $7 AND $8
       )
-    ORDER BY c.result DESC, mt.name, m.uuid, m.alt_name
+    ORDER BY c.result DESC, mt.name, m.tag_id, m.alt_name
     `
 	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
 	if err != nil {
@@ -1405,9 +1430,9 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 
 	var data [][]string
 	for rows.Next() {
-		var uuid, altName, materialType, result string
+		var tagID, altName, materialType, result string
 		var checkDate sql.NullTime
-		if err := rows.Scan(&uuid, &altName, &materialType, &checkDate, &result); err != nil {
+		if err := rows.Scan(&tagID, &altName, &materialType, &checkDate, &result); err != nil {
 			return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
 		}
 
@@ -1422,14 +1447,14 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 			result = "Durchgefallen"
 		}
 
-		if len(uuid) > 30 {
-			uuid = uuid[:30]
+		if len(tagID) > 30 {
+			tagID = tagID[:30]
 		}
 		if len(altName) > 14 {
 			altName = ""
 		}
 
-		data = append(data, []string{uuid, altName, materialType, formattedDate, result})
+		data = append(data, []string{tagID, altName, materialType, formattedDate, result})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("error iterating over rows for PDF export: %w", err)
@@ -1486,7 +1511,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 	pdf.SetFont("Arial", "", tableFontSize)
 	rowHeight := 6.0
 
-	headers := []string{"UUID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}
+	headers := []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}
 
 	// Calculate column widths
 	colWidths := []float64{}

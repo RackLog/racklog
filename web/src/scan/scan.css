@@ -1,0 +1,350 @@
+/* Scan and NFC dialogs: full screen on phones, a centered dialog from 600 px. */
+
+.scanner {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--md-on-surface);
+  background: transparent;
+  border: 0;
+}
+
+.scanner::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  animation: md-fade-in var(--md-motion-effects-default) both;
+}
+
+.scanner-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: var(--md-surface-container-low);
+  animation: scanner-in var(--md-motion-spatial-default-duration) var(--md-motion-spatial-default-easing) both;
+}
+
+/* The camera surface stays dark in both themes, like a camera app. */
+.scanner.is-dark {
+  --md-focus-ring: 3px solid #fff;
+  color: #fff;
+}
+
+.scanner.is-dark .scanner-panel {
+  background: #050707;
+}
+
+.scanner.is-dark .scanner-bar .icon-btn,
+.scanner.is-dark .scanner-zoom .icon-btn {
+  color: #fff;
+}
+
+.scanner.is-dark .btn-tonal,
+.scanner.is-dark .icon-btn-tonal {
+  color: #fff;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.scanner.is-dark .icon-btn-tonal.is-selected {
+  color: #1b1b00;
+  background: #fff3a6;
+}
+
+.scanner.is-dark .btn-filled {
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+}
+
+.scanner-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 16px 0 4px;
+}
+
+.scanner-title {
+  font: var(--md-title-large-emphasized);
+}
+
+.scanner-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 0 0 8px;
+  overflow-y: auto;
+}
+
+.scanner-footer {
+  display: grid;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+
+/* The square shows the centered square of the camera image, the part that is decoded. */
+.scanner-view {
+  position: relative;
+  flex-shrink: 0;
+  width: min(100%, 72dvh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #000;
+}
+
+.scanner-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner-frame {
+  position: absolute;
+  border-radius: var(--md-shape-xl);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
+  transition: border-radius var(--md-motion-spatial-slow);
+}
+
+/* Corner brackets instead of a full outline: the code is easier to see. */
+.scanner-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #fff;
+  border-radius: inherit;
+  mask:
+    linear-gradient(#000 0 0) top left / 28% 28% no-repeat,
+    linear-gradient(#000 0 0) top right / 28% 28% no-repeat,
+    linear-gradient(#000 0 0) bottom left / 28% 28% no-repeat,
+    linear-gradient(#000 0 0) bottom right / 28% 28% no-repeat;
+}
+
+.scanner-frame.is-live {
+  border-radius: var(--md-shape-xl-inc);
+  animation: scanner-breathe 2.4s ease-in-out infinite;
+}
+
+.scanner-starting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.scanner-hint {
+  padding: 0 24px;
+  font: var(--md-body-medium);
+  text-align: center;
+  opacity: 0.85;
+}
+
+.scanner-zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scanner-zoom-slider {
+  display: flex;
+  flex: 1;
+}
+
+.scanner-zoom-slider input {
+  flex: 1;
+  height: 48px;
+  accent-color: var(--md-primary-container);
+}
+
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.scanner-actions > .btn {
+  flex: 1 1 auto;
+}
+
+.scanner-photo input:focus-visible {
+  outline: none;
+}
+
+label.scanner-photo:focus-within {
+  outline: var(--md-focus-ring);
+  outline-offset: var(--md-focus-offset);
+}
+
+label.scanner-photo.is-busy {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* Problems and the NFC wait: big shape, short title, one sentence. */
+.scanner-problem,
+.scanner-nfc {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 44ch;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.scanner-problem-icon {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 8px;
+  color: var(--md-on-tertiary-container);
+  background: var(--md-tertiary-container);
+  border-radius: 42% 58% 54% 46% / 50% 44% 56% 50%;
+}
+
+.scanner-problem-title {
+  font: var(--md-headline-small-emphasized);
+}
+
+.scanner-problem-text {
+  font: var(--md-body-large);
+  opacity: 0.85;
+}
+
+.scanner-nfc-waves {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 8px;
+}
+
+.scanner-nfc-waves > span:not(.scanner-nfc-icon) {
+  position: absolute;
+  inset: 40px;
+  border: 2px solid var(--md-primary);
+  border-radius: 50%;
+  opacity: 0;
+  animation: scanner-wave 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.scanner-nfc-waves > span:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.scanner-nfc-waves > span:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
+.scanner-nfc-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  border-radius: 38% 62% 55% 45% / 48% 40% 60% 52%;
+  animation: scanner-morph 4s ease-in-out infinite;
+}
+
+.scanner .notice {
+  text-align: start;
+}
+
+@keyframes scanner-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes scanner-breathe {
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes scanner-wave {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes scanner-morph {
+  50% {
+    border-radius: 55% 45% 40% 60% / 60% 52% 48% 40%;
+    transform: rotate(8deg);
+  }
+}
+
+@media (min-width: 600px) {
+  .scanner {
+    width: min(100vw - 48px, 520px);
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    border-radius: var(--md-shape-xl);
+  }
+
+  .scanner-panel {
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border-radius: var(--md-shape-xl);
+    box-shadow: var(--md-elevation-3);
+    animation-name: scanner-pop;
+  }
+
+  .scanner-view {
+    width: calc(100% - 48px);
+    border-radius: var(--md-shape-xl);
+  }
+
+  .scanner-footer {
+    padding: 12px 24px 24px;
+  }
+
+  @keyframes scanner-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner-panel {
+    animation: md-fade-in 150ms linear both;
+  }
+
+  .scanner-frame.is-live,
+  .scanner-nfc-icon,
+  .scanner-nfc-waves > span:not(.scanner-nfc-icon) {
+    animation: none;
+  }
+
+  .scanner-nfc-waves > span:first-child {
+    opacity: 0.4;
+    transform: scale(1.3);
+  }
+}

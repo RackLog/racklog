@@ -1,4 +1,6 @@
 import { useId, type InputHTMLAttributes } from 'react'
+import { Icon } from './Icon'
+import type { IconName } from './icons'
 
 export interface TextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
@@ -9,25 +11,45 @@ export interface TextFieldProps
   hint?: string
   /** Error text below the field. Marks the field as invalid. */
   error?: string
+  /** Icon inside the field, before the text (e.g. "search"). */
+  icon?: IconName
+  /** Hides the label visually. It stays available to screen readers. */
+  hideLabel?: boolean
 }
 
-export function TextField({ label, value, onChange, hint, error, id, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  icon,
+  hideLabel = false,
+  id,
+  className,
+  ...rest
+}: TextFieldProps) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
   const noteId = `${fieldId}-note`
   const note = error ?? hint
 
   return (
-    <div className="field">
-      <label htmlFor={fieldId}>{label}</label>
-      <input
-        id={fieldId}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? noteId : undefined}
-        {...rest}
-      />
+    <div className={['field', className].filter(Boolean).join(' ')}>
+      <label htmlFor={fieldId} className={hideLabel ? 'visually-hidden' : 'field-label'}>
+        {label}
+      </label>
+      <div className={icon ? 'field-control has-icon' : 'field-control'}>
+        {icon && <Icon name={icon} size={20} className="field-icon" />}
+        <input
+          id={fieldId}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={note ? noteId : undefined}
+          {...rest}
+        />
+      </div>
       {note && (
         <p id={noteId} className={error ? 'field-note field-error' : 'field-note'}>
           {note}

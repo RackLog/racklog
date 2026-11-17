@@ -6,6 +6,8 @@ import "time"
 type Organization struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
+	// Color is a "#rrggbb" seed for the app's theme, or empty for the default.
+	Color string `json:"color"`
 }
 
 // User is a person who can sign in.
@@ -18,9 +20,51 @@ type User struct {
 
 // UserOrganization is an organization as seen by one of its members.
 type UserOrganization struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID    int    `json:"id"`
+	Name  string `json:"name"`
+	Role  string `json:"role"`
+	Color string `json:"color"`
+}
+
+// OrgStats are the key numbers of an organization. "Overdue" and "due soon"
+// only count active gear; see handlers/stats.go for the exact rules.
+type OrgStats struct {
+	Active    int `json:"active"`
+	Inactive  int `json:"inactive"`
+	Overdue   int `json:"overdue"`
+	DueSoon   int `json:"due_soon"`
+	Checks30d int `json:"checks_30d"`
+	Members   int `json:"members"`
+}
+
+// OrganizationOverview is one entry of a user's overview across all their
+// organizations.
+type OrganizationOverview struct {
+	UserOrganization
+	Stats OrgStats `json:"stats"`
+}
+
+// OrganizationDetail is the dashboard of one organization.
+type OrganizationDetail struct {
+	ID           int           `json:"id"`
+	Name         string        `json:"name"`
+	Color        string        `json:"color"`
+	CreatedAt    time.Time     `json:"created_at"`
+	Role         string        `json:"role"`
+	Stats        OrgStats      `json:"stats"`
+	RecentChecks []RecentCheck `json:"recent_checks"`
+}
+
+// RecentCheck is an inspection as listed on the organization dashboard.
+type RecentCheck struct {
+	ID         int       `json:"id"`
+	Date       time.Time `json:"date"`
+	Result     string    `json:"result"`
+	MaterialID int       `json:"material_id"`
+	// MaterialName is the gear's alt_name, or its tag when it has none.
+	MaterialName  string `json:"material_name"`
+	TagID         string `json:"tag_id"`
+	CheckedByName string `json:"checked_by_name"`
 }
 
 // Member is a user as seen by the admins of an organization.
@@ -75,7 +119,8 @@ type MaterialType struct {
 
 type Material struct {
 	ID             int       `json:"id"`
-	UUID           string    `json:"uuid" validate:"required,alphanum,len=14"`
+	UUID           string    `json:"uuid"`
+	TagID          string    `json:"tag_id" validate:"omitempty,min=5,max=40"`
 	AltName        string    `json:"alt_name" validate:"max=100"`
 	MaterialTypeID int       `json:"material_type_id" validate:"required"`
 	CreatedAt      time.Time `json:"created_at" validate:"required"`
@@ -96,8 +141,11 @@ type Check struct {
 }
 
 type MaterialSummary struct {
-	ID               int        `json:"id"`
+	ID int `json:"id"`
+	// UUID identifies the gear for good. TagID is the tag currently on it
+	// and is empty for gear without a tag.
 	UUID             string     `json:"uuid"`
+	TagID            string     `json:"tag_id"`
 	AltName          string     `json:"alt_name"`
 	MaterialTypeID   int        `json:"material_type_id"`
 	MaterialTypeName string     `json:"material_type_name"`
@@ -130,8 +178,11 @@ type MaterialLink struct {
 }
 
 type LinkedMaterial struct {
-	ID               int        `json:"id"`
+	ID int `json:"id"`
+	// UUID identifies the gear for good. TagID is the tag currently on it
+	// and is empty for gear without a tag.
 	UUID             string     `json:"uuid"`
+	TagID            string     `json:"tag_id"`
 	AltName          string     `json:"alt_name"`
 	MaterialTypeName string     `json:"material_type_name"`
 	Active           bool       `json:"active"`

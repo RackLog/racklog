@@ -109,6 +109,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Use(handlers.AuthMiddleware)
 
 			r.Get("/me", handlers.Me(getDB))
+			r.Patch("/me", handlers.UpdateProfile(getDB))
+			r.Post("/me/password", handlers.ChangePassword(getDB))
+			r.Get("/me/overview", handlers.Overview(getDB))
 			r.Post("/organizations", handlers.CreateOrganization(getDB))
 			r.Post("/invitations/accept", handlers.AcceptInvitation(getDB))
 		})
@@ -120,6 +123,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Use(handlers.RequireOrganization(getDB))
 
 			// Every member, including viewers: read everything.
+			r.Get("/organization", handlers.GetOrganization(getDB))
 			r.Get("/material-types", handlers.GetMaterialTypes(getDB))
 			r.Get("/catalog", handlers.GetCatalog())
 			r.Get("/materials", handlers.SearchMaterials(getDB))
@@ -164,6 +168,13 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Get("/invitations", handlers.ListInvitations(getDB))
 				r.Post("/invitations", handlers.CreateInvitation(getDB))
 				r.Delete("/invitations/{id}", handlers.DeleteInvitation(getDB))
+			})
+
+			// Owners: deleting the organization.
+			r.Group(func(r chi.Router) {
+				r.Use(handlers.RequireRole(handlers.RoleOwner))
+
+				r.Delete("/organization", handlers.DeleteOrganization(getDB))
 			})
 		})
 	})

@@ -10,13 +10,18 @@ export interface CheckboxProps
 export function Checkbox({ label, checked, onChange, ...rest }: CheckboxProps) {
   return (
     <label className="checkbox">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        {...rest}
-      />
-      {label}
+      <span className="checkbox-box">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          {...rest}
+        />
+        <svg className="checkbox-mark" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M4 9.5l3.2 3.2L14 5.8" />
+        </svg>
+      </span>
+      <span>{label}</span>
     </label>
   )
 }

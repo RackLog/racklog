@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { IconButton } from './IconButton'
 
 export interface ModalProps {
   open: boolean
@@ -8,13 +9,16 @@ export interface ModalProps {
   children: ReactNode
   /** Buttons at the bottom, usually cancel and the main action. */
   footer?: ReactNode
+  /** A wider dialog for lists and long forms (wide screens only). */
+  wide?: boolean
 }
 
 /**
- * A dialog on top of the page. It uses the browser's own <dialog>, which
- * traps the focus, closes on Escape and returns the focus afterwards.
+ * A dialog on top of the page; on phones (< 600 px) a bottom sheet. It uses
+ * the browser's own <dialog>, which traps the focus, closes on Escape and
+ * returns the focus afterwards.
  */
-export function Modal({ open, title, onClose, children, footer }: ModalProps) {
+export function Modal({ open, title, onClose, children, footer, wide = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -33,7 +37,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={wide ? 'modal is-wide' : 'modal'}
       aria-labelledby={titleId}
       onClose={(e) => {
         // Ignore the closing of a dialog that is nested inside this one.
@@ -46,11 +50,10 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
     >
       {open && (
         <div className="modal-panel">
+          <span className="modal-handle" aria-hidden="true" />
           <header className="modal-header">
             <h2 id={titleId}>{title}</h2>
-            <button type="button" className="modal-close" aria-label="Schließen" onClick={onClose}>
-              ×
-            </button>
+            <IconButton icon="close" label="Schließen" className="modal-close" onClick={onClose} />
           </header>
           <div className="modal-content">{children}</div>
           {footer && <footer className="modal-footer">{footer}</footer>}

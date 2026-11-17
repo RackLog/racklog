@@ -1,20 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { nfcSupported, readNfcTag } from '../scanner'
-import { Button, Modal, Notice, type ButtonSize } from '../ui'
+import { nfcSupported } from '../scanner'
+import { Button, IconButton, type ButtonSize } from '../ui'
+import { NfcDialog } from './NfcDialog'
 import { ScanDialog } from './ScanDialog'
 
 export interface TagScanButtonsProps {
   /** Called with the tag ID that was scanned or read. */
   onTag: (tag: string) => void
   size?: ButtonSize
+  /** Icon-only buttons, e.g. next to a text field. */
+  compact?: boolean
 }
 
 /**
  * Buttons to get a tag ID without typing: "Scannen" for QR and Data Matrix
  * codes, and "NFC" on devices that can read NFC tags from the browser.
  */
-export function TagScanButtons({ onTag, size = 'md' }: TagScanButtonsProps) {
+export function TagScanButtons({ onTag, size = 'md', compact = false }: TagScanButtonsProps) {
   const [mode, setMode] = useState<'camera' | 'nfc' | null>(null)
 
   function finish(tag: string) {
@@ -24,14 +27,33 @@ export function TagScanButtons({ onTag, size = 'md' }: TagScanButtonsProps) {
 
   return (
     <>
-      <Button variant="secondary" size={size} onClick={() => setMode('camera')}>
-        Scannen
-      </Button>
-      {nfcSupported() && (
-        <Button variant="secondary" size={size} onClick={() => setMode('nfc')}>
-          NFC
+      {compact ? (
+        <IconButton
+          icon="qr-code-scanner"
+          label="Code scannen"
+          variant="tonal"
+          size="lg"
+          onClick={() => setMode('camera')}
+        />
+      ) : (
+        <Button variant="tonal" size={size} icon="qr-code-scanner" onClick={() => setMode('camera')}>
+          Scannen
         </Button>
       )}
+      {nfcSupported() &&
+        (compact ? (
+          <IconButton
+            icon="nfc"
+            label="NFC-Tag lesen"
+            variant="tonal"
+            size="lg"
+            onClick={() => setMode('nfc')}
+          />
+        ) : (
+          <Button variant="tonal" size={size} icon="nfc" onClick={() => setMode('nfc')}>
+            NFC
+          </Button>
+        ))}
 
       {/* Rendered at the top of the page so the dialogs are not nested inside
           a form that happens to contain these buttons. */}
@@ -43,50 +65,5 @@ export function TagScanButtons({ onTag, size = 'md' }: TagScanButtonsProps) {
       {mode === 'nfc' &&
         createPortal(<NfcDialog onResult={finish} onClose={() => setMode(null)} />, document.body)}
     </>
-  )
-}
-
-interface NfcDialogProps {
-  onResult: (tag: string) => void
-  onClose: () => void
-}
-
-function NfcDialog({ onResult, onClose }: NfcDialogProps) {
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    const abort = new AbortController()
-    readNfcTag(abort.signal).then(
-      (tag) => {
-        navigator.vibrate?.(60)
-        onResult(tag)
-      },
-      () => !abort.signal.aborted && setFailed(true),
-    )
-    return () => abort.abort()
-    // Start reading once when the dialog opens.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return (
-    <Modal
-      open
-      title="NFC-Tag lesen"
-      onClose={onClose}
-      footer={
-        <Button variant="secondary" onClick={onClose}>
-          Abbrechen
-        </Button>
-      }
-    >
-      {failed ? (
-        <Notice variant="error">
-          Der Tag konnte nicht gelesen werden. Ist NFC am Gerät eingeschaltet und für den Browser
-          erlaubt?
-        </Notice>
-      ) : (
-        <p>Halte die Rückseite des Geräts an den NFC-Tag.</p>
-      )}
-    </Modal>
   )
 }

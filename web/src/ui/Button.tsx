@@ -1,27 +1,63 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
+import { Icon } from './Icon'
+import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass'
+import type { IconName } from './icons'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
-export type ButtonSize = 'md' | 'sm'
+export type { ButtonSize, ButtonVariant }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary: the main action. secondary: other actions. danger: deletes. ghost: low-key. */
   variant?: ButtonVariant
   size?: ButtonSize
   /** Shows the button as working and blocks further clicks. */
   busy?: boolean
+  /** Icon before the label. */
+  icon?: IconName
+  /** Icon after the label, e.g. a chevron. */
+  trailingIcon?: IconName
+  /** Renders a link that looks like a button. */
+  href?: string
 }
 
 export function Button({
-  variant = 'primary',
+  variant = 'filled',
   size = 'md',
   busy = false,
+  icon,
+  trailingIcon,
+  href,
   type = 'button',
   disabled,
   className,
   children,
   ...rest
 }: ButtonProps) {
-  const classes = ['btn', `btn-${variant}`, `btn-${size}`, className].filter(Boolean).join(' ')
+  const classes = [buttonClass(variant, size), className].filter(Boolean).join(' ')
+  const iconSize = size === 'xl' ? 28 : size === 'lg' ? 24 : 20
+  const content = (
+    <>
+      {busy ? (
+        <span className="btn-spinner" aria-hidden="true" />
+      ) : (
+        icon && <Icon name={icon} size={iconSize} />
+      )}
+      {children !== undefined && children !== null && children !== false && (
+        <span className="btn-label">{children}</span>
+      )}
+      {trailingIcon && <Icon name={trailingIcon} size={iconSize} />}
+    </>
+  )
+
+  if (href !== undefined) {
+    return (
+      <a
+        href={href}
+        className={classes}
+        {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
+      >
+        {content}
+      </a>
+    )
+  }
 
   return (
     <button
@@ -31,7 +67,7 @@ export function Button({
       aria-busy={busy || undefined}
       {...rest}
     >
-      {children}
+      {content}
     </button>
   )
 }

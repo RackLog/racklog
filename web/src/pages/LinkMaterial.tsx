@@ -14,7 +14,8 @@ export interface LinkMaterialProps {
   /** The material the dialog was opened from. */
   material: MaterialDetail
   onClose: () => void
-  onLinked: () => void
+  /** Called with the name of the piece that was linked. */
+  onLinked: (otherName: string) => void
 }
 
 /**
@@ -49,7 +50,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
       await addMaterialToGroup(material.id, group.id)
       await addMaterialToGroup(other.id, group.id)
     }
-    onLinked()
+    onLinked(materialName(other))
   }
 
   async function run(action: () => Promise<void>) {
@@ -64,10 +65,9 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     }
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
+  function find(value: string) {
     void run(async () => {
-      const other = await findMaterialByTag(tag.trim())
+      const other = await findMaterialByTag(value.trim())
       if (!other) {
         setError('Zu dieser Tag-ID gibt es in dieser Organisation kein Material.')
       } else if (other.id === material.id) {
@@ -82,6 +82,11 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     })
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    find(tag)
+  }
+
   if (merge) {
     return (
       <Modal
@@ -90,7 +95,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
         onClose={onClose}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setMerge(null)} disabled={busy}>
+            <Button variant="text" onClick={() => setMerge(null)} disabled={busy}>
               Zurück
             </Button>
             <Button onClick={() => void run(() => link(merge, true))} busy={busy}>
@@ -99,7 +104,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
           </>
         }
       >
-        <p>
+        <p className="confirm-text">
           „{materialName(merge)}“ gehört schon zu einer anderen Gruppe. Beim Zusammenlegen kommen
           alle Teile dieser Gruppe zu „{materialName(material)}“ dazu.
         </p>
@@ -115,10 +120,10 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+          <Button variant="text" onClick={onClose} disabled={busy}>
             Abbrechen
           </Button>
-          <Button type="submit" form={formId} busy={busy}>
+          <Button type="submit" form={formId} busy={busy} icon="add-link">
             Verknüpfen
           </Button>
         </>
@@ -127,9 +132,14 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
       <form id={formId} className="stack" onSubmit={submit}>
         <TagField
           label="Tag-ID des anderen Materials"
-          hint={`Es wird mit „${materialName(material)}“ zu einer Gruppe verbunden.`}
+          hint={`Scanne den Tag oder gib die Tag-ID ein. Das Teil wird mit „${materialName(material)}“ zu einer Gruppe verbunden.`}
           value={tag}
           onChange={setTag}
+          // A scanned tag is looked up right away.
+          onScan={(scanned) => {
+            setTag(scanned)
+            find(scanned)
+          }}
           required
         />
         {error && <Notice variant="error">{error}</Notice>}

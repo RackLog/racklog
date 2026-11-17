@@ -3,6 +3,7 @@ package validation
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
 
 	"github.com/go-playground/validator/v10"
 )
@@ -18,4 +19,11 @@ func DecodeAndValidate(r *http.Request, v interface{}) error {
 		return err
 	}
 	return ValidateStruct(v)
+}
+
+var colorPattern = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+// IsColor reports whether s is a "#rrggbb" color or empty (the default theme).
+func IsColor(s string) bool {
+	return s == "" || colorPattern.MatchString(s)
 }

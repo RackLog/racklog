@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0f766e" />
+    <!-- Updated at runtime by applyTheme() to the surface color of the current theme. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4fbf8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1514" />
     <title>RackLog</title>
   </head>
   <body>

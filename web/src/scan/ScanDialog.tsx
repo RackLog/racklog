@@ -10,15 +10,30 @@ import {
   type CameraErrorKind,
   type Decoder,
 } from '../scanner'
-import { Button, Modal, Notice } from '../ui'
+import { Button, buttonClass, Icon, IconButton, LoadingIndicator, Notice } from '../ui'
+import { ScanSurface } from './ScanSurface'
 
-const cameraErrorText: Record<CameraErrorKind, string> = {
-  insecure:
-    'Die Kamera ist nur über eine sichere Verbindung (HTTPS) verfügbar. Du kannst stattdessen ein Foto des Codes aufnehmen.',
-  denied:
-    'Der Zugriff auf die Kamera wurde nicht erlaubt. Erlaube ihn in den Einstellungen des Browsers oder nimm ein Foto des Codes auf.',
-  missing: 'An diesem Gerät wurde keine Kamera gefunden. Du kannst ein Foto des Codes auswählen.',
-  failed: 'Die Kamera konnte nicht gestartet werden. Du kannst ein Foto des Codes aufnehmen.',
+const cameraProblem: Record<CameraErrorKind, { title: string; text: string; retry: boolean }> = {
+  insecure: {
+    title: 'Kamera nur über HTTPS',
+    text: 'Der Browser gibt die Kamera nur auf sicheren Seiten frei. Nimm stattdessen ein Foto des Codes auf.',
+    retry: false,
+  },
+  denied: {
+    title: 'Kamera nicht erlaubt',
+    text: 'Erlaube den Kamerazugriff in den Einstellungen des Browsers für diese Seite und versuch es noch einmal. Oder nimm ein Foto des Codes auf.',
+    retry: true,
+  },
+  missing: {
+    title: 'Keine Kamera gefunden',
+    text: 'An diesem Gerät gibt es keine Kamera. Du kannst ein Foto des Codes auswählen.',
+    retry: false,
+  },
+  failed: {
+    title: 'Kamera startet nicht',
+    text: 'Vielleicht nutzt eine andere App sie gerade. Versuch es noch einmal oder nimm ein Foto des Codes auf.',
+    retry: true,
+  },
 }
 
 export interface ScanDialogProps {
@@ -27,8 +42,8 @@ export interface ScanDialogProps {
 }
 
 /**
- * Dialog that reads a QR or Data Matrix code with the camera. Where the live
- * camera is not available, a photo of the code can be used instead.
+ * Reads a QR or Data Matrix code with the camera, full screen on phones.
+ * Where the live camera is not available, a photo of the code works too.
  */
 export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -36,6 +51,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
   const cameraRef = useRef<Camera | null>(null)
   const onResultRef = useRef(onResult)
 
+  const [attempt, setAttempt] = useState(0)
   const [camera, setCamera] = useState<Camera | null>(null)
   const [cameraError, setCameraError] = useState<CameraErrorKind | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -47,12 +63,20 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
     onResultRef.current = onResult
   }, [onResult])
 
+  // The decoder lives as long as the dialog; the photo fallback needs it too.
+  useEffect(() => {
+    const decoder = createDecoder()
+    decoderRef.current = decoder
+    return () => {
+      decoder.dispose()
+      decoderRef.current = null
+    }
+  }, [])
+
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
 
-    const decoder = createDecoder()
-    decoderRef.current = decoder
     let closed = false
     let stopScanning: (() => void) | null = null
 
@@ -65,6 +89,8 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
         cameraRef.current = opened
         setCamera(opened)
         if (opened.zoom) setZoom(opened.zoom.value)
+        const decoder = decoderRef.current
+        if (!decoder) return
         stopScanning = startScanning(video, decoder, (result) => {
           navigator.vibrate?.(60)
           onResultRef.current(result.text)
@@ -80,15 +106,20 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
       stopScanning?.()
       cameraRef.current?.stop()
       cameraRef.current = null
-      decoder.dispose()
-      decoderRef.current = null
     }
-  }, [])
+  }, [attempt])
 
-  function changeZoom(event: ChangeEvent<HTMLInputElement>) {
-    const value = Number(event.target.value)
-    setZoom(value)
-    void camera?.setZoom(value)
+  function retry() {
+    setCameraError(null)
+    setCamera(null)
+    setAttempt((a) => a + 1)
+  }
+
+  function changeZoom(value: number) {
+    if (!camera?.zoom) return
+    const next = Math.min(camera.zoom.max, Math.max(camera.zoom.min, value))
+    setZoom(next)
+    void camera.setZoom(next)
   }
 
   function toggleTorch() {
@@ -116,64 +147,117 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
     }
   }
 
+  const problem = cameraError ? cameraProblem[cameraError] : null
+  const zoomStep = camera?.zoom ? Math.max(camera.zoom.step, (camera.zoom.max - camera.zoom.min) / 10) : 0
+
+  const photoButton = (
+    <label
+      className={`${buttonClass(problem ? 'filled' : 'tonal', problem ? 'lg' : 'md')} scanner-photo${problem ? ' is-primary' : ''}${photoBusy ? ' is-busy' : ''}`}
+    >
+      {photoBusy ? (
+        <span className="btn-spinner" aria-hidden="true" />
+      ) : (
+        <Icon name={cameraError === 'missing' ? 'image' : 'photo-camera'} size={problem ? 24 : 20} />
+      )}
+      <span className="btn-label">
+        {photoBusy
+          ? 'Foto wird gelesen …'
+          : cameraError === 'missing'
+            ? 'Foto auswählen'
+            : 'Foto aufnehmen'}
+      </span>
+      <input
+        className="visually-hidden"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={readPhoto}
+        disabled={photoBusy}
+      />
+    </label>
+  )
+
   return (
-    <Modal open title="Code scannen" onClose={onClose}>
-      {cameraError ? (
-        <Notice variant="error">{cameraErrorText[cameraError]}</Notice>
+    <ScanSurface
+      title="Code scannen"
+      onClose={onClose}
+      dark
+      footer={
+        <>
+          {photoError && (
+            <Notice variant="error">
+              Auf dem Foto wurde kein QR- oder Data-Matrix-Code erkannt. Fotografiere den Code
+              näher und scharf.
+            </Notice>
+          )}
+          {camera?.zoom && (
+            <div className="scanner-zoom">
+              <IconButton icon="remove" label="Weniger zoomen" onClick={() => changeZoom(zoom - zoomStep)} />
+              <label className="scanner-zoom-slider">
+                <span className="visually-hidden">Zoom</span>
+                <input
+                  type="range"
+                  min={camera.zoom.min}
+                  max={camera.zoom.max}
+                  step={camera.zoom.step}
+                  value={zoom}
+                  onChange={(event) => changeZoom(Number(event.target.value))}
+                />
+              </label>
+              <IconButton icon="add" label="Mehr zoomen" onClick={() => changeZoom(zoom + zoomStep)} />
+            </div>
+          )}
+          <div className="scanner-actions">
+            {camera?.hasTorch && (
+              <IconButton
+                icon={torch ? 'flash-off' : 'flash-on'}
+                label={torch ? 'Licht aus' : 'Licht an'}
+                variant="tonal"
+                size="lg"
+                selected={torch}
+                onClick={toggleTorch}
+              />
+            )}
+            {problem?.retry && (
+              <Button variant="tonal" size="lg" icon="refresh" onClick={retry}>
+                Erneut versuchen
+              </Button>
+            )}
+            {photoButton}
+          </div>
+        </>
+      }
+    >
+      {problem ? (
+        <div className="scanner-problem" role="alert">
+          <span className="scanner-problem-icon" aria-hidden="true">
+            <Icon name={cameraError === 'denied' ? 'lock' : 'photo-camera'} size={40} />
+          </span>
+          <h3 className="scanner-problem-title">{problem.title}</h3>
+          <p className="scanner-problem-text">{problem.text}</p>
+        </div>
       ) : (
         <>
-          <div className="scan-view">
-            <video ref={videoRef} aria-label="Kamerabild" />
+          <div className="scanner-view">
+            <video ref={videoRef} aria-label="Kamerabild" muted playsInline />
             <div
-              className="scan-frame"
+              className={camera ? 'scanner-frame is-live' : 'scanner-frame'}
               style={{ inset: `${((1 - SCAN_AREA) / 2) * 100}%` }}
               aria-hidden="true"
             />
+            {!camera && (
+              <div className="scanner-starting">
+                <LoadingIndicator label="Kamera wird gestartet" contained />
+              </div>
+            )}
           </div>
-          <p className="muted">
+          <p className="scanner-hint" aria-live="polite">
             {camera
-              ? 'Halte den Code in den Rahmen. Bei kleinen Codes Abstand halten und zoomen, statt näher heranzugehen.'
+              ? 'Halte den Code in den Rahmen. Kleine Codes lieber zoomen als näher herangehen.'
               : 'Kamera wird gestartet …'}
           </p>
         </>
       )}
-
-      {camera?.zoom && (
-        <label className="scan-zoom">
-          Zoom
-          <input
-            type="range"
-            min={camera.zoom.min}
-            max={camera.zoom.max}
-            step={camera.zoom.step}
-            value={zoom}
-            onChange={changeZoom}
-          />
-        </label>
-      )}
-
-      {photoError && (
-        <Notice variant="error">Auf dem Foto wurde kein QR- oder Data-Matrix-Code erkannt.</Notice>
-      )}
-
-      <div className="actions">
-        {camera?.hasTorch && (
-          <Button variant="secondary" onClick={toggleTorch} aria-pressed={torch}>
-            {torch ? 'Licht aus' : 'Licht an'}
-          </Button>
-        )}
-        <label className={`btn btn-secondary btn-md${photoBusy ? ' is-busy' : ''}`}>
-          {photoBusy ? 'Foto wird gelesen …' : 'Foto verwenden'}
-          <input
-            className="visually-hidden"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={readPhoto}
-            disabled={photoBusy}
-          />
-        </label>
-      </div>
-    </Modal>
+    </ScanSurface>
   )
 }

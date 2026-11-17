@@ -180,12 +180,12 @@ func createType(t *testing.T, name string, intervalDays int) models.MaterialType
 	return created
 }
 
-func createMaterial(t *testing.T, uuid string, typeID int, checkDate string) models.MaterialDetail {
+func createMaterial(t *testing.T, tagID string, typeID int, checkDate string) models.MaterialDetail {
 	t.Helper()
 	var created models.MaterialDetail
 	code := call(t, http.MethodPost, "/materials", map[string]any{
-		"uuid":               uuid,
-		"alt_name":           "Test " + uuid,
+		"tag_id":             tagID,
+		"alt_name":           "Test " + tagID,
 		"material_type_id":   typeID,
 		"initial_check_date": checkDate,
 	}, &created)
@@ -254,7 +254,7 @@ func TestOrganizationsAreIsolated(t *testing.T) {
 	wantStatus(t, "delete foreign material", http.StatusNotFound, send(http.MethodDelete, path, strangerToken, strangerOrganization, nil).Code)
 
 	var found []models.MaterialSummary
-	json.Unmarshal(send(http.MethodGet, "/materials?uuid=ISOLATION-0001", strangerToken, strangerOrganization, nil).Body.Bytes(), &found)
+	json.Unmarshal(send(http.MethodGet, "/materials?tag_id=ISOLATION-0001", strangerToken, strangerOrganization, nil).Body.Bytes(), &found)
 	if len(found) != 0 {
 		t.Errorf("search in another organization found foreign gear: %+v", found)
 	}
@@ -422,7 +422,7 @@ func TestMaterialLifecycle(t *testing.T) {
 
 	t.Run("search finds it as overdue", func(t *testing.T) {
 		var found []models.MaterialSummary
-		wantStatus(t, "search", http.StatusOK, call(t, http.MethodGet, "/materials?overdue=true&uuid=lifecycle-0001", nil, &found))
+		wantStatus(t, "search", http.StatusOK, call(t, http.MethodGet, "/materials?overdue=true&tag_id=lifecycle-0001", nil, &found))
 		if len(found) != 1 || !found[0].IsOverdue {
 			t.Errorf("want exactly the overdue material, got %+v", found)
 		}
@@ -437,14 +437,30 @@ func TestMaterialLifecycle(t *testing.T) {
 	})
 
 	t.Run("swapping the tag records a passed check", func(t *testing.T) {
-		update := map[string]any{"uuid": "LIFECYCLE-0002", "alt_name": "Renamed", "material_type_id": mt.ID}
+		update := map[string]any{"tag_id": "LIFECYCLE-0002", "alt_name": "Renamed", "material_type_id": mt.ID}
 		wantStatus(t, "update", http.StatusOK, call(t, http.MethodPut, path, update, nil))
 		detail := getMaterial(t, created.ID)
-		if len(detail.Checks) != 2 || detail.UUID != "LIFECYCLE-0002" {
-			t.Errorf("want 2 checks and the new tag, got %d checks and %q", len(detail.Checks), detail.UUID)
+		if len(detail.Checks) != 2 || detail.TagID != "LIFECYCLE-0002" {
+			t.Errorf("want 2 checks and the new tag, got %d checks and %q", len(detail.Checks), detail.TagID)
 		}
 		if detail.IsOverdue {
 			t.Error("a material checked today should not be overdue")
+		}
+	})
+
+	t.Run("the uuid is generated and survives a tag swap", func(t *testing.T) {
+		detail := getMaterial(t, created.ID)
+		if len(created.UUID) != 36 || detail.UUID != created.UUID {
+			t.Errorf("want the uuid %q to stay, got %q", created.UUID, detail.UUID)
+		}
+	})
+
+	t.Run("removing the tag keeps the material and adds no check", func(t *testing.T) {
+		update := map[string]any{"tag_id": "", "alt_name": "Renamed", "material_type_id": mt.ID}
+		wantStatus(t, "update", http.StatusOK, call(t, http.MethodPut, path, update, nil))
+		detail := getMaterial(t, created.ID)
+		if len(detail.Checks) != 2 || detail.TagID != "" || detail.UUID != created.UUID {
+			t.Errorf("want 2 checks, no tag and the same uuid, got %d checks, tag %q, uuid %q", len(detail.Checks), detail.TagID, detail.UUID)
 		}
 	})
 
@@ -470,9 +486,27 @@ func TestDuplicateTagIsRejected(t *testing.T) {
 	mt := createType(t, "Duplicate type", 365)
 	createMaterial(t, "DUPLICATE-0001", mt.ID, "")
 
-	code := call(t, http.MethodPost, "/materials", map[string]any{"uuid": "DUPLICATE-0001", "material_type_id": mt.ID}, nil)
+	code := call(t, http.MethodPost, "/materials", map[string]any{"tag_id": "DUPLICATE-0001", "material_type_id": mt.ID}, nil)
 	if code < 400 {
 		t.Fatalf("creating a second material with the same tag should fail, got status %d", code)
+	}
+}
+
+func TestMaterialsWithoutTag(t *testing.T) {
+	mt := createType(t, "Tagless type", 365)
+	var first, second models.MaterialDetail
+	body := map[string]any{"alt_name": "No tag", "material_type_id": mt.ID}
+	wantStatus(t, "create first", http.StatusCreated, call(t, http.MethodPost, "/materials", body, &first))
+	wantStatus(t, "create second", http.StatusCreated, call(t, http.MethodPost, "/materials", body, &second))
+	if first.TagID != "" || second.TagID != "" || first.UUID == "" || first.UUID == second.UUID {
+		t.Errorf("want two tagless materials with their own uuid, got %+v and %+v", first.MaterialSummary, second.MaterialSummary)
+	}
+
+	var result map[string]any
+	bulk := map[string]any{"uuids": []string{first.UUID, second.UUID}, "info": "bulk"}
+	wantStatus(t, "bulk update", http.StatusOK, call(t, http.MethodPost, "/materials/bulk-update", bulk, &result))
+	if result["updated_count"] != float64(2) {
+		t.Errorf("want 2 updated materials, got %v", result["updated_count"])
 	}
 }
 
@@ -571,4 +605,331 @@ func TestMaterialTypeFromCatalog(t *testing.T) {
 	body["catalog_key"] = ""
 	body["category"] = "spaceship"
 	wantStatus(t, "unknown category", http.StatusBadRequest, call(t, http.MethodPost, "/material-types", body, nil))
+}
+
+// callAs is call for another user and organization.
+func callAs(t *testing.T, token string, organization int, method, path string, body, out any) int {
+	t.Helper()
+	rec := send(method, path, token, organization, body)
+	if out != nil && rec.Code < 300 {
+		if err := json.Unmarshal(rec.Body.Bytes(), out); err != nil {
+			t.Fatalf("%s %s: decode response %q: %v", method, path, rec.Body.String(), err)
+		}
+	}
+	return rec.Code
+}
+
+// sendWithCookie performs a request that carries a refresh cookie.
+func sendWithCookie(method, path, token string, cookie *http.Cookie, body any) *httptest.ResponseRecorder {
+	var payload bytes.Buffer
+	if body != nil {
+		json.NewEncoder(&payload).Encode(body)
+	}
+	req := httptest.NewRequest(method, "/api"+path, &payload)
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if cookie != nil {
+		req.AddCookie(cookie)
+	}
+	rec := httptest.NewRecorder()
+	testRouter.ServeHTTP(rec, req)
+	return rec
+}
+
+// loginSession signs in and returns the access token and the refresh cookie.
+func loginSession(t *testing.T, email, password string) (string, *http.Cookie) {
+	t.Helper()
+	rec := send(http.MethodPost, "/login", "", 0, map[string]string{"email": email, "password": password})
+	wantStatus(t, "login", http.StatusOK, rec.Code)
+	return tokenFrom(rec), rec.Result().Cookies()[0]
+}
+
+// joinOrganization registers a new user through an invitation into the given
+// organization, created by one of its admins.
+func joinOrganization(t *testing.T, adminToken string, organization int, role string) string {
+	t.Helper()
+	var invitation models.Invitation
+	wantStatus(t, "create invitation", http.StatusCreated,
+		callAs(t, adminToken, organization, http.MethodPost, "/invitations", map[string]string{"role": role}, &invitation))
+	email := uniqueEmail(role)
+	createdEmails = append(createdEmails, email)
+	rec := send(http.MethodPost, "/register", "", 0, map[string]string{
+		"email": email, "name": "Joined " + role, "password": testPassword, "invitation_token": invitation.Token,
+	})
+	wantStatus(t, "register with invitation", http.StatusCreated, rec.Code)
+	return tokenFrom(rec)
+}
+
+// statsFixture builds an organization with a known set of gear:
+//
+//	OVERDUE   interval 365, checked 2020         -> active, overdue
+//	DUESOON   interval 365, checked 350 days ago -> active, due in 15 days
+//	FRESH     interval 365, checked now, twice   -> active
+//	NOINTVL   no interval, checked 2020          -> active, never due
+//	RETIRED   interval 365, checked 2020, off    -> inactive, not overdue
+//
+// plus one viewer, so it has 2 members and 2 checks in the last 30 days.
+func statsFixture(t *testing.T) (ownerToken string, organization int, viewerToken string) {
+	t.Helper()
+	ownerToken, organization = mustRegister(uniqueEmail("stats"), "Stats organization")
+	as := func(method, path string, body, out any) int {
+		return callAs(t, ownerToken, organization, method, path, body, out)
+	}
+
+	var yearly, untimed models.MaterialType
+	wantStatus(t, "create type", http.StatusOK, as(http.MethodPost, "/material-types", map[string]any{"name": "Yearly", "check_interval_days": 365}, &yearly))
+	wantStatus(t, "create type", http.StatusOK, as(http.MethodPost, "/material-types", map[string]any{"name": "Untimed"}, &untimed))
+
+	ids := map[string]int{}
+	for _, g := range []struct {
+		tagID, date string
+		typeID      int
+	}{
+		{"STATS-OVERDUE", "2020-01-01", yearly.ID},
+		{"STATS-DUESOON", time.Now().AddDate(0, 0, -350).Format("2006-01-02"), yearly.ID},
+		{"STATS-FRESH", "", yearly.ID},
+		{"STATS-NOINTVL", "2020-01-01", untimed.ID},
+		{"STATS-RETIRED", "2020-01-01", yearly.ID},
+	} {
+		var created models.MaterialDetail
+		wantStatus(t, "create material", http.StatusCreated, as(http.MethodPost, "/materials", map[string]any{
+			"tag_id": g.tagID, "material_type_id": g.typeID, "initial_check_date": g.date,
+		}, &created))
+		ids[g.tagID] = created.ID
+	}
+	wantStatus(t, "second check", http.StatusCreated,
+		as(http.MethodPost, fmt.Sprintf("/materials/%d/checks", ids["STATS-FRESH"]), map[string]string{"result": "Passed"}, nil))
+	wantStatus(t, "deactivate", http.StatusOK,
+		as(http.MethodPatch, fmt.Sprintf("/materials/%d/active", ids["STATS-RETIRED"]), map[string]any{"active": false}, nil))
+
+	viewerToken = joinOrganization(t, ownerToken, organization, handlers.RoleViewer)
+	return ownerToken, organization, viewerToken
+}
+
+func TestOrganizationStats(t *testing.T) {
+	owner, organization, viewer := statsFixture(t)
+	want := models.OrgStats{Active: 4, Inactive: 1, Overdue: 1, DueSoon: 1, Checks30d: 2, Members: 2}
+
+	t.Run("organization dashboard", func(t *testing.T) {
+		var detail models.OrganizationDetail
+		wantStatus(t, "get organization", http.StatusOK, callAs(t, viewer, organization, http.MethodGet, "/organization", nil, &detail))
+		if detail.Stats != want {
+			t.Errorf("stats: want %+v, got %+v", want, detail.Stats)
+		}
+		if detail.ID != organization || detail.Name != "Stats organization" || detail.Role != handlers.RoleViewer || detail.CreatedAt.IsZero() {
+			t.Errorf("unexpected organization: %+v", detail)
+		}
+		// Six checks in all: five initial ones and the second one, newest first.
+		if len(detail.RecentChecks) != 6 {
+			t.Fatalf("want 6 recent checks, got %+v", detail.RecentChecks)
+		}
+		newest := detail.RecentChecks[0]
+		if newest.TagID != "STATS-FRESH" || newest.MaterialName != "STATS-FRESH" || newest.CheckedByName != "Test User" {
+			t.Errorf("unexpected newest check: %+v", newest)
+		}
+		for i := 1; i < len(detail.RecentChecks); i++ {
+			if detail.RecentChecks[i].Date.After(detail.RecentChecks[i-1].Date) {
+				t.Errorf("recent checks are not sorted newest first: %+v", detail.RecentChecks)
+			}
+		}
+	})
+
+	t.Run("overview of all organizations", func(t *testing.T) {
+		var overview struct {
+			Organizations []models.OrganizationOverview `json:"organizations"`
+		}
+		// The viewer has no organization of their own.
+		wantStatus(t, "overview", http.StatusOK, callAs(t, viewer, 0, http.MethodGet, "/me/overview", nil, &overview))
+		if len(overview.Organizations) != 1 {
+			t.Fatalf("the viewer should see exactly one organization, got %+v", overview.Organizations)
+		}
+		if o := overview.Organizations[0]; o.ID != organization || o.Role != handlers.RoleViewer || o.Stats != want {
+			t.Errorf("unexpected overview entry: %+v", o)
+		}
+
+		// A second organization of the owner, empty, and one of a stranger.
+		var second models.UserOrganization
+		wantStatus(t, "create organization", http.StatusCreated,
+			callAs(t, owner, 0, http.MethodPost, "/organizations", map[string]string{"name": "Another stats organization"}, &second))
+		mustRegister(uniqueEmail("stranger"), "Stranger organization")
+
+		wantStatus(t, "overview", http.StatusOK, callAs(t, owner, 0, http.MethodGet, "/me/overview", nil, &overview))
+		if len(overview.Organizations) != 2 {
+			t.Fatalf("the owner should see exactly their two organizations, got %+v", overview.Organizations)
+		}
+		// Ordered by name.
+		empty, full := overview.Organizations[0], overview.Organizations[1]
+		if empty.ID != second.ID || empty.Stats != (models.OrgStats{Members: 1}) {
+			t.Errorf("unexpected empty organization: %+v", empty)
+		}
+		if full.ID != organization || full.Role != handlers.RoleOwner || full.Stats != want {
+			t.Errorf("unexpected organization: %+v", full)
+		}
+	})
+
+	t.Run("due_within_days filter", func(t *testing.T) {
+		var found []models.MaterialSummary
+		wantStatus(t, "search", http.StatusOK, callAs(t, owner, organization, http.MethodGet, "/materials?due_within_days=30", nil, &found))
+		if len(found) != 1 || found[0].TagID != "STATS-DUESOON" {
+			t.Errorf("want only the gear due soon, got %+v", found)
+		}
+		wantStatus(t, "search", http.StatusOK, callAs(t, owner, organization, http.MethodGet, "/materials?due_within_days=365", nil, &found))
+		if len(found) != 2 {
+			t.Errorf("within a year the fresh gear is due too, got %+v", found)
+		}
+		wantStatus(t, "search", http.StatusOK, callAs(t, owner, organization, http.MethodGet, "/materials?due_within_days=10", nil, &found))
+		if len(found) != 0 {
+			t.Errorf("nothing is due within 10 days, got %+v", found)
+		}
+		for _, bad := range []string{"0", "366", "soon"} {
+			wantStatus(t, "due_within_days="+bad, http.StatusBadRequest,
+				callAs(t, owner, organization, http.MethodGet, "/materials?due_within_days="+bad, nil, nil))
+		}
+	})
+
+	t.Run("overdue filter counts like the stats", func(t *testing.T) {
+		var found []models.MaterialSummary
+		wantStatus(t, "search", http.StatusOK, callAs(t, owner, organization, http.MethodGet, "/materials?overdue=true", nil, &found))
+		if len(found) != 1 || found[0].TagID != "STATS-OVERDUE" || !found[0].IsOverdue {
+			t.Errorf("want only the overdue gear, not the retired one, got %+v", found)
+		}
+	})
+}
+
+func TestOrganizationColor(t *testing.T) {
+	token, _ := mustRegister(uniqueEmail("color"), "Color organization")
+
+	for _, bad := range []string{"red", "#12345", "#1234567", "#abc", "123456", "#gggggg"} {
+		wantStatus(t, "create with color "+bad, http.StatusBadRequest,
+			send(http.MethodPost, "/organizations", token, 0, map[string]string{"name": "Bad color", "color": bad}).Code)
+	}
+
+	var created models.UserOrganization
+	wantStatus(t, "create with color", http.StatusCreated,
+		callAs(t, token, 0, http.MethodPost, "/organizations", map[string]string{"name": "Colored", "color": "#A1b2C3"}, &created))
+	if created.Color != "#a1b2c3" || created.Role != handlers.RoleOwner {
+		t.Errorf("want the color stored in lower case, got %+v", created)
+	}
+	if got := organizationsOf(token)["Colored"].Color; got != "#a1b2c3" {
+		t.Errorf("/me should carry the color, got %q", got)
+	}
+	if got := organizationsOf(token)["Color organization"].Color; got != "" {
+		t.Errorf("an organization without a color should have an empty one, got %q", got)
+	}
+
+	var updated models.Organization
+	wantStatus(t, "bad color", http.StatusBadRequest,
+		callAs(t, token, created.ID, http.MethodPatch, "/organization", map[string]string{"name": "Colored", "color": "#abc"}, nil))
+	wantStatus(t, "rename only", http.StatusOK,
+		callAs(t, token, created.ID, http.MethodPatch, "/organization", map[string]string{"name": "Recolored"}, &updated))
+	if updated.Name != "Recolored" || updated.Color != "#a1b2c3" {
+		t.Errorf("a rename should keep the color, got %+v", updated)
+	}
+	wantStatus(t, "new color", http.StatusOK,
+		callAs(t, token, created.ID, http.MethodPatch, "/organization", map[string]string{"name": "Recolored", "color": "#0F766E"}, &updated))
+	if updated.Color != "#0f766e" {
+		t.Errorf("want the new color, got %+v", updated)
+	}
+	wantStatus(t, "reset color", http.StatusOK,
+		callAs(t, token, created.ID, http.MethodPatch, "/organization", map[string]string{"name": "Recolored", "color": ""}, &updated))
+	if updated.Color != "" {
+		t.Errorf("an empty color should reset it, got %+v", updated)
+	}
+}
+
+func TestProfileAndPassword(t *testing.T) {
+	email := uniqueEmail("account")
+	mustRegister(email, "Account organization")
+	token, current := loginSession(t, email, testPassword)
+	_, other := loginSession(t, email, testPassword)
+
+	t.Run("rename", func(t *testing.T) {
+		var user models.User
+		wantStatus(t, "too short", http.StatusBadRequest, callAs(t, token, 0, http.MethodPatch, "/me", map[string]string{"name": "X"}, nil))
+		wantStatus(t, "rename", http.StatusOK, callAs(t, token, 0, http.MethodPatch, "/me", map[string]string{"name": "  Renamed User "}, &user))
+		if user.Name != "Renamed User" || user.Email != email {
+			t.Errorf("unexpected user after rename: %+v", user)
+		}
+		var me struct {
+			User models.User `json:"user"`
+		}
+		json.Unmarshal(send(http.MethodGet, "/me", token, 0, nil).Body.Bytes(), &me)
+		if me.User.Name != "Renamed User" {
+			t.Errorf("/me should show the new name, got %q", me.User.Name)
+		}
+	})
+
+	t.Run("password", func(t *testing.T) {
+		const newPassword = "another-test-password"
+		change := func(currentPassword, next string) int {
+			return sendWithCookie(http.MethodPost, "/me/password", token, current,
+				map[string]string{"current_password": currentPassword, "new_password": next}).Code
+		}
+		wantStatus(t, "wrong current password", http.StatusForbidden, change("wrong-password", newPassword))
+		wantStatus(t, "too short", http.StatusBadRequest, change(testPassword, "short"))
+		wantStatus(t, "change", http.StatusNoContent, change(testPassword, newPassword))
+
+		if login(email, testPassword) != "" {
+			t.Error("the old password still works")
+		}
+		if login(email, newPassword) == "" {
+			t.Error("the new password does not work")
+		}
+		wantStatus(t, "refresh the other session", http.StatusUnauthorized, sendWithCookie(http.MethodPost, "/refresh", "", other, nil).Code)
+		wantStatus(t, "refresh the current session", http.StatusOK, sendWithCookie(http.MethodPost, "/refresh", "", current, nil).Code)
+	})
+}
+
+func TestDeleteOrganization(t *testing.T) {
+	owner, organization := mustRegister(uniqueEmail("doomed"), "Doomed organization")
+	as := func(token, method, path string, body, out any) int {
+		return callAs(t, token, organization, method, path, body, out)
+	}
+
+	// Something in every table that belongs to an organization.
+	var mt models.MaterialType
+	wantStatus(t, "create type", http.StatusOK, as(owner, http.MethodPost, "/material-types", map[string]any{"name": "Doomed type", "check_interval_days": 365}, &mt))
+	var group models.MaterialGroup
+	wantStatus(t, "create group", http.StatusCreated, as(owner, http.MethodPost, "/material-groups", map[string]any{"name": "Doomed group"}, &group))
+	for _, tagID := range []string{"DOOMED-0001", "DOOMED-0002"} {
+		var m models.MaterialDetail
+		wantStatus(t, "create material", http.StatusCreated, as(owner, http.MethodPost, "/materials", map[string]any{"tag_id": tagID, "material_type_id": mt.ID}, &m))
+		wantStatus(t, "add to group", http.StatusCreated, as(owner, http.MethodPost, fmt.Sprintf("/materials/%d/groups", m.ID), map[string]any{"group_id": group.ID}, nil))
+	}
+	admin := joinOrganization(t, owner, organization, handlers.RoleAdmin)
+	wantStatus(t, "open invitation", http.StatusCreated, as(owner, http.MethodPost, "/invitations", map[string]string{"role": "viewer"}, nil))
+
+	var before []models.MaterialSummary
+	wantStatus(t, "materials of the test organization", http.StatusOK, call(t, http.MethodGet, "/materials?limit=10000", nil, &before))
+
+	wantStatus(t, "admin deletes", http.StatusForbidden, as(admin, http.MethodDelete, "/organization", map[string]string{"confirm_name": "Doomed organization"}, nil))
+	wantStatus(t, "wrong name", http.StatusBadRequest, as(owner, http.MethodDelete, "/organization", map[string]string{"confirm_name": "doomed organization"}, nil))
+	wantStatus(t, "no name", http.StatusBadRequest, as(owner, http.MethodDelete, "/organization", map[string]string{}, nil))
+	wantStatus(t, "delete", http.StatusNoContent, as(owner, http.MethodDelete, "/organization", map[string]string{"confirm_name": "Doomed organization"}, nil))
+
+	wantStatus(t, "deleted organization", http.StatusForbidden, as(owner, http.MethodGet, "/organization", nil, nil))
+	if _, ok := organizationsOf(admin)["Doomed organization"]; ok {
+		t.Error("the admin is still a member of the deleted organization")
+	}
+	for _, table := range []string{"material_group_members", "material_groups", "checks", "material", "material_type", "invitations", "memberships", "organizations"} {
+		column := "organization_id"
+		if table == "organizations" {
+			column = "id"
+		}
+		var n int
+		if err := testDB.QueryRow("SELECT COUNT(*) FROM "+table+" WHERE "+column+" = $1", organization).Scan(&n); err != nil {
+			t.Fatalf("count %s: %v", table, err)
+		}
+		if n != 0 {
+			t.Errorf("%d rows left in %s", n, table)
+		}
+	}
+
+	var after []models.MaterialSummary
+	wantStatus(t, "materials of the test organization", http.StatusOK, call(t, http.MethodGet, "/materials?limit=10000", nil, &after))
+	if len(after) != len(before) {
+		t.Errorf("other organizations lost gear: %d before, %d after", len(before), len(after))
+	}
 }

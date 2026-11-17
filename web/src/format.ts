@@ -36,9 +36,10 @@ export const checkResultLabel: Record<CheckResult, string> = {
   Discarded: 'Ausgesondert',
 }
 
-/** The name to show for a piece of gear: its name, or else its tag ID. */
-export const materialName = (m: Pick<MaterialSummary, 'alt_name' | 'uuid'>): string =>
-  m.alt_name || m.uuid
+/** The name to show for a piece of gear: its name, else its tag ID, else its type. */
+export const materialName = (
+  m: Pick<MaterialSummary, 'alt_name' | 'tag_id' | 'material_type_name'>,
+): string => m.alt_name || m.tag_id || m.material_type_name
 
 /** When the next inspection is due, or null if the type has no interval. */
 export function nextCheckDate(

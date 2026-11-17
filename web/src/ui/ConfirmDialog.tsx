@@ -39,16 +39,16 @@ export function ConfirmDialog({
       onClose={onCancel}
       footer={
         <>
-          <Button variant="secondary" onClick={onCancel} disabled={busy}>
+          <Button variant="text" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} busy={busy}>
+          <Button variant={danger ? 'error' : 'filled'} onClick={onConfirm} busy={busy}>
             {confirmLabel}
           </Button>
         </>
       }
     >
-      <p>{children}</p>
+      <p className="confirm-text">{children}</p>
       {error && <Notice variant="error">{error}</Notice>}
     </Modal>
   )

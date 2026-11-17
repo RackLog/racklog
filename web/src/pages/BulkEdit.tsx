@@ -1,17 +1,36 @@
 import { useState, type FormEvent } from 'react'
 import { bulkUpdateMaterials, findMaterialByTag } from '../api'
-import { materialName, today } from '../format'
+import { formatDate, materialName, today } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { link } from '../route'
 import { TagField } from '../scan/TagField'
+import { useSession } from '../session'
 import type { MaterialSummary } from '../types'
-import { Button, Card, List, ListItem, Notice, SelectField, TextField } from '../ui'
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  IconButton,
+  Notice,
+  PageHeader,
+  SelectField,
+  TextField,
+  useSnackbar,
+} from '../ui'
+import { StateTile } from './gear/bits'
+import { invalidateGearList } from './gear/listStore'
+import { gearStatus } from './gear/status'
+import { pieces } from './gear/util'
 
 /**
  * Changes type, production date or note of several pieces of gear at once.
- * The gear is collected by scanning or typing tag IDs.
+ * The gear is collected by scanning or typing tag IDs; a scanned tag is
+ * added right away, so a whole box can be scanned in one go.
  */
 export function BulkEdit() {
+  const { path } = useSession()
+  const snackbar = useSnackbar()
   const types = useMaterialTypes()
   const [items, setItems] = useState<MaterialSummary[]>([])
   const [tag, setTag] = useState('')
@@ -21,9 +40,9 @@ export function BulkEdit() {
   const [typeId, setTypeId] = useState<number | 'keep'>('keep')
   const [production, setProduction] = useState('')
   const [info, setInfo] = useState('')
+  const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState(false)
-  const [updated, setUpdated] = useState<number | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   async function add(value: string) {
     const wanted = value.trim()
@@ -31,7 +50,6 @@ export function BulkEdit() {
 
     setAdding(true)
     setAddError(null)
-    setUpdated(null)
     try {
       const match = await findMaterialByTag(wanted)
       if (!match) {
@@ -39,8 +57,9 @@ export function BulkEdit() {
       } else if (items.some((item) => item.id === match.id)) {
         setAddError(`„${materialName(match)}“ ist schon in der Liste.`)
       } else {
-        setItems((list) => [...list, match])
+        setItems((list) => [match, ...list])
         setTag('')
+        navigator.vibrate?.(30)
       }
     } catch {
       setAddError('Das Material konnte nicht gesucht werden.')
@@ -55,13 +74,17 @@ export function BulkEdit() {
   }
 
   const nothingToChange = typeId === 'keep' && !production && !info.trim()
+  const newType = typeId === 'keep' ? undefined : types?.find((t) => t.id === typeId)
 
-  async function apply(event: FormEvent) {
+  function review(event: FormEvent) {
     event.preventDefault()
+    setSaveError(null)
+    setConfirming(true)
+  }
+
+  async function apply() {
     setSaving(true)
-    setSaveError(false)
-    setAddError(null)
-    setUpdated(null)
+    setSaveError(null)
     try {
       const count = await bulkUpdateMaterials({
         uuids: items.map((item) => item.uuid),
@@ -69,29 +92,39 @@ export function BulkEdit() {
         production_date: production || undefined,
         info: info.trim() || undefined,
       })
-      setUpdated(count)
+      snackbar.show(`${pieces(count)} geändert.`)
+      invalidateGearList()
+      setConfirming(false)
       setItems([])
+      setTypeId('keep')
+      setProduction('')
+      setInfo('')
     } catch {
-      setSaveError(true)
+      setSaveError('Die Änderung konnte nicht gespeichert werden.')
     } finally {
       setSaving(false)
     }
   }
 
+  const changes = [
+    newType && `Materialtyp wird „${newType.name}“`,
+    production && `Herstellungsdatum wird ${production.split('-').reverse().join('.')}`,
+    info.trim() && `Notiz wird „${info.trim()}“`,
+  ].filter(Boolean)
+
   return (
     <>
-      <a className="back" href={link('/material')}>
-        ← Material
-      </a>
+      <PageHeader
+        title="Mehrere Teile ändern"
+        back={{ href: link(path('/material')), label: 'Material' }}
+        subtitle="Sammle die Teile, indem du sie scannst oder ihre Tag-ID eingibst. Danach legst du fest, was sich bei allen ändert."
+      />
 
-      <Card title="Mehrere Teile ändern">
-        <p className="muted">
-          Sammle zuerst die Teile, indem du sie scannst oder ihre Tag-ID eingibst. Danach legst du
-          fest, was bei allen geändert wird.
-        </p>
+      <Card title="1. Teile sammeln" subtitle={items.length > 0 ? `${pieces(items.length)} gesammelt` : undefined}>
         <form className="stack" onSubmit={submitTag}>
           <TagField
-            label="Tag-ID hinzufügen"
+            label="Tag-ID"
+            hint="Ein gescannter Tag kommt sofort in die Liste."
             value={tag}
             onChange={setTag}
             // A scanned tag is added right away, without pressing the button.
@@ -99,44 +132,56 @@ export function BulkEdit() {
           />
           {addError && <Notice variant="error">{addError}</Notice>}
           <div className="actions">
-            <Button type="submit" variant="secondary" busy={adding} disabled={!tag.trim()}>
+            <Button type="submit" variant="tonal" icon="playlist-add" busy={adding} disabled={!tag.trim()}>
               Hinzufügen
             </Button>
+            {items.length > 0 && (
+              <Button variant="text" onClick={() => setItems([])}>
+                Liste leeren
+              </Button>
+            )}
           </div>
         </form>
 
-        {items.length > 0 && (
-          <List>
+        {items.length === 0 ? (
+          <EmptyState icon="checklist" title="Noch keine Teile">
+            <p>Scanne den ersten Tag oder tippe eine Tag-ID ein.</p>
+          </EmptyState>
+        ) : (
+          <ul className="gear-rows" aria-label="Gesammelte Teile">
             {items.map((item) => (
-              <ListItem
-                key={item.id}
-                title={materialName(item)}
-                detail={`${item.material_type_name} · ${item.uuid}`}
-                actions={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setItems((list) => list.filter((other) => other.id !== item.id))}
-                  >
-                    Entfernen
-                  </Button>
-                }
-              />
+              <li key={item.id} className="gear-row">
+                <span className="gear-row-link">
+                  <StateTile state={gearStatus(item, types?.find((t) => t.id === item.material_type_id)).state} />
+                  <span className="gear-row-text">
+                    <span className="gear-row-title">{materialName(item)}</span>
+                    <span className="gear-row-meta">
+                      {item.material_type_name}
+                      {item.tag_id && (
+                        <>
+                          {' · '}
+                          <span className="gear-mono">{item.tag_id}</span>
+                        </>
+                      )}
+                    </span>
+                    <span className="gear-row-check">Geprüft {formatDate(item.last_check_date)}</span>
+                  </span>
+                </span>
+                <IconButton
+                  icon="close"
+                  className="gear-row-action"
+                  label={`${materialName(item)} entfernen`}
+                  onClick={() => setItems((list) => list.filter((other) => other.id !== item.id))}
+                />
+              </li>
             ))}
-          </List>
+          </ul>
         )}
       </Card>
 
-      {updated !== null && (
-        <Notice variant="success">
-          {updated} {updated === 1 ? 'Teil' : 'Teile'} geändert.
-        </Notice>
-      )}
-
       {items.length > 0 && (
-        <Card title={`Änderung für ${items.length} ${items.length === 1 ? 'Teil' : 'Teile'}`}>
-          <form className="stack" onSubmit={apply}>
-            <p className="muted">Leere Felder bleiben bei allen Teilen unverändert.</p>
+        <Card title="2. Änderung festlegen" subtitle="Leere Felder bleiben bei allen Teilen, wie sie sind.">
+          <form className="stack" onSubmit={review}>
             <SelectField<number | 'keep'>
               label="Materialtyp"
               options={[
@@ -146,23 +191,36 @@ export function BulkEdit() {
               value={typeId}
               onChange={setTypeId}
             />
-            <TextField
-              label="Herstellungsdatum"
-              type="month"
-              max={today().slice(0, 7)}
-              value={production}
-              onChange={setProduction}
-            />
-            <TextField label="Notiz" value={info} onChange={setInfo} maxLength={500} />
-            {saveError && <Notice variant="error">Die Änderung konnte nicht gespeichert werden.</Notice>}
+            <div className="gear-form-row">
+              <TextField
+                label="Hergestellt im"
+                type="month"
+                max={today().slice(0, 7)}
+                value={production}
+                onChange={setProduction}
+              />
+              <TextField label="Notiz" value={info} onChange={setInfo} maxLength={500} />
+            </div>
             <div className="actions">
-              <Button type="submit" busy={saving} disabled={nothingToChange}>
-                Ändern
+              <Button type="submit" size="lg" disabled={nothingToChange} icon="check">
+                {pieces(items.length)} ändern
               </Button>
             </div>
           </form>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={confirming}
+        title={`${pieces(items.length)} ändern?`}
+        confirmLabel="Ändern"
+        busy={saving}
+        error={saveError}
+        onConfirm={() => void apply()}
+        onCancel={() => setConfirming(false)}
+      >
+        {changes.join(', ')}. Das gilt für alle {pieces(items.length)} in der Liste.
+      </ConfirmDialog>
     </>
   )
 }

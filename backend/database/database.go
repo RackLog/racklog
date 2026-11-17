@@ -67,7 +67,8 @@ func Migrate(db *sql.DB) error {
 		// Create material table
 		`CREATE TABLE IF NOT EXISTS material (
 			id SERIAL PRIMARY KEY,
-			uuid TEXT NOT NULL,
+			uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
+			tag_id TEXT,
 			alt_name TEXT,
 			material_type_id INTEGER,
 			created_at TIMESTAMPTZ NOT NULL,
@@ -76,8 +77,25 @@ func Migrate(db *sql.DB) error {
 			production_date VARCHAR(7),
 			organization_id INTEGER REFERENCES organizations(id),
 			FOREIGN KEY (material_type_id) REFERENCES material_type(id),
-			UNIQUE(uuid, organization_id)
+			UNIQUE(tag_id, organization_id)
 		);`,
+
+		// Earlier versions kept the tag ID in "uuid". Move it to "tag_id",
+		// which may be empty and may change, and give every piece of gear a
+		// generated UUID that never changes.
+		`DO $$
+		BEGIN
+			IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+				WHERE table_name = 'material' AND column_name = 'tag_id') THEN
+				ALTER TABLE material RENAME COLUMN uuid TO tag_id;
+				ALTER TABLE material ALTER COLUMN tag_id DROP NOT NULL;
+				UPDATE material SET tag_id = NULL WHERE TRIM(tag_id) = '';
+				IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'material_uuid_organization_id_key') THEN
+					ALTER TABLE material RENAME CONSTRAINT material_uuid_organization_id_key TO material_tag_id_organization_id_key;
+				END IF;
+				ALTER TABLE material ADD COLUMN uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE;
+			END IF;
+		END $$;`,
 
 		// Add info column if it doesn't exist
 		`DO $$ 
@@ -306,6 +324,10 @@ func Migrate(db *sql.DB) error {
 		// Who carried out an inspection. Empty for inspections from before
 		// there were users, and for imported ones.
 		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS checked_by INTEGER REFERENCES users(id) ON DELETE SET NULL;`,
+
+		// A "#rrggbb" seed color the web app themes itself with for this
+		// organization. Empty for the default theme.
+		`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS color TEXT NOT NULL DEFAULT '';`,
 	}
 
 	// Execute each migration step individually for better error handling

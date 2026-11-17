@@ -1,0 +1,242 @@
+/* Design tokens of RackLog (Material 3 Expressive). Everything is a custom
+   property with the prefix --md-. The regions between the "generated"
+   markers are written by `npm run tokens`; edit the generator, not them. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Color roles for the default seed #0f766e. theme.ts overrides them at
+     runtime with the colors of the current organization. */
+/* <generated:colors-light> */
+  --md-primary: #006a63;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #9df2e7;
+  --md-on-primary-container: #00504a;
+  --md-secondary: #4a6360;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #cce8e4;
+  --md-on-secondary-container: #324b48;
+  --md-tertiary: #47617a;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #cee5ff;
+  --md-on-tertiary-container: #2f4961;
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #93000a;
+  --md-surface: #f4fbf8;
+  --md-surface-dim: #d5dbd9;
+  --md-surface-bright: #f4fbf8;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #eff5f3;
+  --md-surface-container: #e9efed;
+  --md-surface-container-high: #e3eae7;
+  --md-surface-container-highest: #dde4e2;
+  --md-on-surface: #161d1c;
+  --md-on-surface-variant: #3f4947;
+  --md-outline: #6f7977;
+  --md-outline-variant: #bec9c6;
+  --md-inverse-surface: #2b3231;
+  --md-inverse-on-surface: #ecf2f0;
+  --md-inverse-primary: #81d5cb;
+  --md-scrim: #000000;
+  --md-shadow: #000000;
+  --md-success: #006d43;
+  --md-on-success: #ffffff;
+  --md-success-container: #92f7bc;
+  --md-on-success-container: #002111;
+  --md-warning: #7d5700;
+  --md-on-warning: #ffffff;
+  --md-warning-container: #ffdeaa;
+  --md-on-warning-container: #271900;
+/* </generated:colors-light> */
+
+  /* Shape */
+  --md-shape-xs: 4px;
+  --md-shape-sm: 8px;
+  --md-shape-md: 12px;
+  --md-shape-lg: 16px;
+  --md-shape-lg-inc: 20px;
+  --md-shape-xl: 28px;
+  --md-shape-xl-inc: 32px;
+  --md-shape-xxl: 48px;
+  --md-shape-full: 999px;
+
+  /* Type. Roboto Flex is bundled; system-ui stands in while it loads. */
+  --md-font: 'Roboto Flex Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --md-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --md-display-large: 400 3.5625rem/4rem var(--md-font);
+  --md-display-medium: 400 2.8125rem/3.25rem var(--md-font);
+  --md-display-small: 400 2.25rem/2.75rem var(--md-font);
+  --md-headline-large: 400 2rem/2.5rem var(--md-font);
+  --md-headline-medium: 400 1.75rem/2.25rem var(--md-font);
+  --md-headline-small: 400 1.5rem/2rem var(--md-font);
+  --md-title-large: 400 1.375rem/1.75rem var(--md-font);
+  --md-title-medium: 500 1rem/1.5rem var(--md-font);
+  --md-title-small: 500 0.875rem/1.25rem var(--md-font);
+  --md-body-large: 400 1rem/1.5rem var(--md-font);
+  --md-body-medium: 400 0.875rem/1.25rem var(--md-font);
+  --md-body-small: 400 0.75rem/1rem var(--md-font);
+  --md-label-large: 500 0.875rem/1.25rem var(--md-font);
+  --md-label-medium: 500 0.75rem/1rem var(--md-font);
+  --md-label-small: 500 0.6875rem/1rem var(--md-font);
+
+  /* Emphasized variants: same size, heavier weight. */
+  --md-display-large-emphasized: 600 3.5625rem/4rem var(--md-font);
+  --md-display-medium-emphasized: 600 2.8125rem/3.25rem var(--md-font);
+  --md-display-small-emphasized: 600 2.25rem/2.75rem var(--md-font);
+  --md-headline-large-emphasized: 650 2rem/2.5rem var(--md-font);
+  --md-headline-medium-emphasized: 650 1.75rem/2.25rem var(--md-font);
+  --md-headline-small-emphasized: 600 1.5rem/2rem var(--md-font);
+  --md-title-large-emphasized: 600 1.375rem/1.75rem var(--md-font);
+  --md-title-medium-emphasized: 700 1rem/1.5rem var(--md-font);
+  --md-title-small-emphasized: 700 0.875rem/1.25rem var(--md-font);
+  --md-body-large-emphasized: 500 1rem/1.5rem var(--md-font);
+  --md-body-medium-emphasized: 500 0.875rem/1.25rem var(--md-font);
+  --md-body-small-emphasized: 500 0.75rem/1rem var(--md-font);
+  --md-label-large-emphasized: 700 0.875rem/1.25rem var(--md-font);
+  --md-label-medium-emphasized: 700 0.75rem/1rem var(--md-font);
+  --md-label-small-emphasized: 700 0.6875rem/1rem var(--md-font);
+
+  /* Motion: springs as linear() easings. "spatial" may overshoot and is for
+     position, size and shape; "effects" does not and is for color and
+     opacity. Use the shorthand: transition: transform var(--md-motion-spatial-fast). */
+/* <generated:motion> */
+  --md-motion-spatial-fast-duration: 347ms;
+  --md-motion-spatial-fast-easing: linear(0, 0.041, 0.145, 0.283, 0.435, 0.584, 0.72, 0.836, 0.929, 0.999, 1.047, 1.077, 1.092, 1.095, 1.089, 1.079, 1.065, 1.051, 1.037, 1.024, 1.014, 1.005, 0.999, 0.995, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 1);
+  --md-motion-spatial-fast: 347ms var(--md-motion-spatial-fast-easing);
+  --md-motion-spatial-default-duration: 411ms;
+  --md-motion-spatial-default-easing: linear(0, 0.027, 0.096, 0.188, 0.291, 0.397, 0.499, 0.593, 0.677, 0.75, 0.811, 0.862, 0.903, 0.936, 0.961, 0.98, 0.994, 1.003, 1.009, 1.013, 1.015, 1.015, 1.015, 1.014, 1.012, 1.011, 1.009, 1.007, 1.006, 1.005, 1.004, 1.003, 1);
+  --md-motion-spatial-default: 411ms var(--md-motion-spatial-default-easing);
+  --md-motion-spatial-slow-duration: 567ms;
+  --md-motion-spatial-slow-easing: linear(0, 0.027, 0.096, 0.188, 0.292, 0.398, 0.5, 0.594, 0.677, 0.75, 0.812, 0.863, 0.904, 0.936, 0.961, 0.98, 0.994, 1.003, 1.009, 1.013, 1.015, 1.015, 1.015, 1.014, 1.012, 1.011, 1.009, 1.007, 1.006, 1.005, 1.004, 1.003, 1);
+  --md-motion-spatial-slow: 567ms var(--md-motion-spatial-slow-easing);
+  --md-motion-effects-fast-duration: 137ms;
+  --md-motion-effects-fast-easing: linear(0, 0.029, 0.099, 0.188, 0.285, 0.38, 0.47, 0.551, 0.623, 0.686, 0.74, 0.786, 0.824, 0.857, 0.883, 0.905, 0.923, 0.938, 0.95, 0.96, 0.968, 0.974, 0.98, 0.984, 0.987, 0.99, 0.992, 0.993, 0.995, 0.996, 0.997, 0.997, 1);
+  --md-motion-effects-fast: 137ms var(--md-motion-effects-fast-easing);
+  --md-motion-effects-default-duration: 211ms;
+  --md-motion-effects-default-easing: linear(0, 0.029, 0.099, 0.188, 0.284, 0.38, 0.469, 0.551, 0.623, 0.686, 0.74, 0.786, 0.824, 0.856, 0.883, 0.905, 0.923, 0.938, 0.95, 0.96, 0.968, 0.974, 0.979, 0.984, 0.987, 0.99, 0.992, 0.993, 0.995, 0.996, 0.997, 0.997, 1);
+  --md-motion-effects-default: 211ms var(--md-motion-effects-default-easing);
+  --md-motion-effects-slow-duration: 299ms;
+  --md-motion-effects-slow-easing: linear(0, 0.029, 0.099, 0.189, 0.285, 0.381, 0.47, 0.552, 0.624, 0.687, 0.741, 0.787, 0.825, 0.857, 0.884, 0.906, 0.924, 0.939, 0.951, 0.96, 0.968, 0.975, 0.98, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 1);
+  --md-motion-effects-slow: 299ms var(--md-motion-effects-slow-easing);
+/* </generated:motion> */
+
+  /* Elevation */
+  --md-elevation-0: none;
+  --md-elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --md-elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --md-elevation-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+
+  /* State layers: opacity of the content color laid over a control. */
+  --md-state-hover: 0.08;
+  --md-state-focus: 0.1;
+  --md-state-pressed: 0.1;
+  --md-state-dragged: 0.16;
+  --md-disabled-container: 0.12;
+  --md-disabled-content: 0.38;
+
+  /* Focus indicator */
+  --md-focus-ring: 3px solid var(--md-secondary);
+  --md-focus-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+/* <generated:colors-dark> */
+    --md-primary: #81d5cb;
+    --md-on-primary: #003733;
+    --md-primary-container: #00504a;
+    --md-on-primary-container: #9df2e7;
+    --md-secondary: #b1ccc8;
+    --md-on-secondary: #1c3532;
+    --md-secondary-container: #324b48;
+    --md-on-secondary-container: #cce8e4;
+    --md-tertiary: #aec9e6;
+    --md-on-tertiary: #17324a;
+    --md-tertiary-container: #2f4961;
+    --md-on-tertiary-container: #cee5ff;
+    --md-error: #ffb4ab;
+    --md-on-error: #690005;
+    --md-error-container: #93000a;
+    --md-on-error-container: #ffdad6;
+    --md-surface: #0e1514;
+    --md-surface-dim: #0e1514;
+    --md-surface-bright: #343a39;
+    --md-surface-container-lowest: #090f0e;
+    --md-surface-container-low: #161d1c;
+    --md-surface-container: #1a2120;
+    --md-surface-container-high: #252b2a;
+    --md-surface-container-highest: #303635;
+    --md-on-surface: #dde4e2;
+    --md-on-surface-variant: #bec9c6;
+    --md-outline: #899391;
+    --md-outline-variant: #3f4947;
+    --md-inverse-surface: #dde4e2;
+    --md-inverse-on-surface: #2b3231;
+    --md-inverse-primary: #006a63;
+    --md-scrim: #000000;
+    --md-shadow: #000000;
+    --md-success: #76daa1;
+    --md-on-success: #003920;
+    --md-success-container: #005231;
+    --md-on-success-container: #92f7bc;
+    --md-warning: #f7bd51;
+    --md-on-warning: #422c00;
+    --md-warning-container: #5f4100;
+    --md-on-warning-container: #ffdeaa;
+/* </generated:colors-dark> */
+  }
+}
+
+/* Springs become short fades: no bounce, no travel. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-motion-spatial-fast: 120ms linear;
+    --md-motion-spatial-default: 150ms linear;
+    --md-motion-spatial-slow: 150ms linear;
+    --md-motion-effects-fast: 100ms linear;
+    --md-motion-effects-default: 150ms linear;
+    --md-motion-effects-slow: 150ms linear;
+    --md-motion-spatial-fast-duration: 120ms;
+    --md-motion-spatial-default-duration: 150ms;
+    --md-motion-spatial-slow-duration: 150ms;
+    --md-motion-spatial-fast-easing: linear;
+    --md-motion-spatial-default-easing: linear;
+    --md-motion-spatial-slow-easing: linear;
+  }
+}
+
+/* Type scale as utility classes. */
+.md-display-large { font: var(--md-display-large); letter-spacing: -0.016em; }
+.md-display-medium { font: var(--md-display-medium); }
+.md-display-small { font: var(--md-display-small); }
+.md-headline-large { font: var(--md-headline-large); }
+.md-headline-medium { font: var(--md-headline-medium); }
+.md-headline-small { font: var(--md-headline-small); }
+.md-title-large { font: var(--md-title-large); }
+.md-title-medium { font: var(--md-title-medium); letter-spacing: 0.009em; }
+.md-title-small { font: var(--md-title-small); letter-spacing: 0.007em; }
+.md-body-large { font: var(--md-body-large); letter-spacing: 0.031em; }
+.md-body-medium { font: var(--md-body-medium); letter-spacing: 0.018em; }
+.md-body-small { font: var(--md-body-small); letter-spacing: 0.033em; }
+.md-label-large { font: var(--md-label-large); letter-spacing: 0.007em; }
+.md-label-medium { font: var(--md-label-medium); letter-spacing: 0.042em; }
+.md-label-small { font: var(--md-label-small); letter-spacing: 0.045em; }
+
+.md-display-large-emphasized { font: var(--md-display-large-emphasized); letter-spacing: -0.016em; }
+.md-display-medium-emphasized { font: var(--md-display-medium-emphasized); }
+.md-display-small-emphasized { font: var(--md-display-small-emphasized); }
+.md-headline-large-emphasized { font: var(--md-headline-large-emphasized); }
+.md-headline-medium-emphasized { font: var(--md-headline-medium-emphasized); }
+.md-headline-small-emphasized { font: var(--md-headline-small-emphasized); }
+.md-title-large-emphasized { font: var(--md-title-large-emphasized); }
+.md-title-medium-emphasized { font: var(--md-title-medium-emphasized); }
+.md-title-small-emphasized { font: var(--md-title-small-emphasized); }
+.md-body-large-emphasized { font: var(--md-body-large-emphasized); }
+.md-body-medium-emphasized { font: var(--md-body-medium-emphasized); }
+.md-body-small-emphasized { font: var(--md-body-small-emphasized); }
+.md-label-large-emphasized { font: var(--md-label-large-emphasized); }
+.md-label-medium-emphasized { font: var(--md-label-medium-emphasized); }
+.md-label-small-emphasized { font: var(--md-label-small-emphasized); }

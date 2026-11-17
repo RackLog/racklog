@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0f766e"/>
-  <path d="M11 8h7a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-4a3 3 0 0 1-3-3V8z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M11 13h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RackLog">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <g fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <!-- HMS-Karabiner: Rücken rechts, breiter Korb oben, schmale Basis, Schnapper links -->
+    <path d="M154.2 217.6C147.4 192.9 148.4 199.3 147.8 190.7C147.3 182.2 147.8 174.6 151.0 166.4C154.2 158.2 159.9 148.9 167.0 141.4C174.2 134.0 183.9 127.3 193.9 121.6C203.9 115.9 215.8 111.3 227.2 107.5C238.6 103.8 250.5 100.9 262.4 99.2C274.3 97.5 286.4 96.1 298.9 97.3C311.4 98.5 327.0 100.3 337.3 106.2C347.5 112.2 355.8 122.6 360.3 133.1C364.8 143.7 365.9 145.9 364.2 169.6C362.5 193.3 355.6 241.8 350.1 275.2C344.5 308.6 337.5 348.8 330.9 369.9C324.3 391.0 319.7 394.7 310.4 401.9C301.1 409.2 287.5 413.8 275.2 413.4C262.9 413.1 248.2 406.2 236.8 400.0C225.4 393.8 214.7 386.5 206.7 376.3C198.7 366.2 197.5 365.7 188.8 339.2C180.1 312.7 161.1 242.3 154.2 217.6Z"
+          stroke="#ffffff"/>
+    <!-- Schnapper -->
+    <path d="M185.9 330.0 C177.4 302.6 163.9 252.7 156.6 226.3" stroke="#5eead4" stroke-linecap="butt"/>
+    <!-- Haken -->
+    <path d="M217 246L247 276L303 212" stroke="#ffffff"/>
+  </g>
 </svg>

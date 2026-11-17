@@ -19,9 +19,12 @@ import type {
   MaterialType,
   MaterialTypeInput,
   MaterialUpdateInput,
+  OrganizationDetail,
+  OrganizationOverview,
   RegisterInput,
   Role,
   Statistics,
+  User,
   UserOrganization,
 } from './types'
 
@@ -174,11 +177,13 @@ export interface MaterialSearch {
   /** Matches the tag ID and the name. */
   q?: string
   /** Matches the tag ID exactly, ignoring case. */
-  uuid?: string
+  tagId?: string
   active?: boolean
   materialTypeId?: number
   /** true returns only gear whose inspection is overdue. */
   overdue?: boolean
+  /** Only active gear that is not overdue and becomes due within this many days (1 to 365). */
+  dueWithinDays?: number
   limit?: number
   offset?: number
 }
@@ -186,12 +191,13 @@ export interface MaterialSearch {
 export async function searchMaterials(search: MaterialSearch = {}): Promise<MaterialSummary[]> {
   const params = new URLSearchParams()
   if (search.q) params.set('q', search.q)
-  if (search.uuid) params.set('uuid', search.uuid)
+  if (search.tagId) params.set('tag_id', search.tagId)
   if (search.active !== undefined) params.set('active', String(search.active))
   if (search.materialTypeId !== undefined) {
     params.set('material_type_id', String(search.materialTypeId))
   }
   if (search.overdue) params.set('overdue', 'true')
+  if (search.dueWithinDays) params.set('due_within_days', String(search.dueWithinDays))
   if (search.limit !== undefined) params.set('limit', String(search.limit))
   if (search.offset) params.set('offset', String(search.offset))
   return (await api<MaterialSummary[] | null>(`/materials?${params}`)) ?? []
@@ -219,8 +225,8 @@ export const addCheck = (materialId: number, input: CheckInput): Promise<{ id: n
   api<{ id: number }>(`/materials/${materialId}/checks`, json('POST', input))
 
 /** Finds a piece of gear by its exact tag ID, or null. */
-export async function findMaterialByTag(uuid: string): Promise<MaterialSummary | null> {
-  const [match] = await searchMaterials({ uuid, limit: 1 })
+export async function findMaterialByTag(tagId: string): Promise<MaterialSummary | null> {
+  const [match] = await searchMaterials({ tagId, limit: 1 })
   return match ?? null
 }
 
@@ -272,7 +278,7 @@ export function importCsv({ file, materialTypeId }: CsvImport): Promise<ImportRe
 }
 
 export interface BulkUpdate {
-  /** Exact tag IDs of the gear to change. */
+  /** UUIDs of the gear to change. */
   uuids: string[]
   material_type_id?: number
   production_date?: string
@@ -289,11 +295,43 @@ export async function bulkUpdateMaterials(update: BulkUpdate): Promise<number> {
 
 export const getMe = (): Promise<Me> => api<Me>('/me')
 
-export const createOrganization = (name: string): Promise<UserOrganization> =>
-  api<UserOrganization>('/organizations', json('POST', { name }))
+/** `color` is a "#rrggbb" seed for the organization's theme, or "" for the default. */
+export const createOrganization = (name: string, color = ''): Promise<UserOrganization> =>
+  api<UserOrganization>('/organizations', json('POST', { name, color }))
+
+/** Key numbers of every organization the user belongs to, ordered by name. */
+export async function getOverview(): Promise<OrganizationOverview[]> {
+  const data = await api<{ organizations: OrganizationOverview[] | null }>('/me/overview')
+  return data.organizations ?? []
+}
+
+/** The current organization with key numbers and its newest inspections. */
+export const getOrganization = (): Promise<OrganizationDetail> =>
+  api<OrganizationDetail>('/organization')
+
+/** Changes name and theme color of the current organization. `color: ""` resets it. */
+export const updateOrganization = (input: { name: string; color: string }): Promise<void> =>
+  api<void>('/organization', json('PATCH', input))
 
 export const renameOrganization = (name: string): Promise<void> =>
   api<void>('/organization', json('PATCH', { name }))
+
+/**
+ * Deletes the current organization with all its gear, inspections and
+ * memberships. `confirmName` must be its exact name. Owners only.
+ */
+export const deleteOrganization = (confirmName: string): Promise<void> =>
+  api<void>('/organization', json('DELETE', { confirm_name: confirmName }))
+
+export const updateProfile = (name: string): Promise<User> =>
+  api<User>('/me', json('PATCH', { name }))
+
+/**
+ * Changes the password. Rejects with status 403 when `current` is wrong.
+ * Other devices are signed out within 15 minutes.
+ */
+export const changePassword = (current: string, next: string): Promise<void> =>
+  api<void>('/me/password', json('POST', { current_password: current, new_password: next }))
 
 /** Joins the organization of an invitation as the signed-in user. */
 export const acceptInvitation = (token: string): Promise<UserOrganization> =>

@@ -16,8 +16,26 @@ type RegisterRequest struct {
 	InvitationToken  string `json:"invitation_token"`
 }
 
+// OrganizationRequest creates or updates an organization. Color is checked
+// with IsColor; nil leaves it unchanged on update.
 type OrganizationRequest struct {
+	Name  string  `json:"name" validate:"required,min=2,max=100"`
+	Color *string `json:"color"`
+}
+
+// DeleteOrganizationRequest must repeat the organization's name exactly, so
+// an organization is not deleted by accident.
+type DeleteOrganizationRequest struct {
+	ConfirmName string `json:"confirm_name" validate:"required"`
+}
+
+type UpdateProfileRequest struct {
 	Name string `json:"name" validate:"required,min=2,max=100"`
+}
+
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"current_password" validate:"required"`
+	NewPassword     string `json:"new_password" validate:"required,min=8,max=72"`
 }
 
 type UpdateMemberRequest struct {
@@ -56,7 +74,8 @@ type MaterialTypeRequest struct {
 }
 
 type CreateMaterialRequest struct {
-	UUID               string `json:"uuid" validate:"required,min=5,max=40"`
+	// TagID is what a scan of the gear's tag returns. Gear may have no tag.
+	TagID              string `json:"tag_id" validate:"omitempty,min=5,max=40"`
 	AltName            string `json:"alt_name" validate:"max=100"`
 	MaterialTypeID     int    `json:"material_type_id" validate:"required"`
 	Info               string `json:"info" validate:"max=500"`
@@ -66,11 +85,12 @@ type CreateMaterialRequest struct {
 }
 
 type UpdateMaterialRequest struct {
-	UUID           string `json:"uuid" validate:"omitempty,min=5,max=40"`
-	AltName        string `json:"alt_name" validate:"max=100"`
-	MaterialTypeID int    `json:"material_type_id" validate:"required"`
-	Info           string `json:"info" validate:"max=500"`
-	ProductionDate string `json:"production_date" validate:"omitempty,len=7"`
+	// TagID is left alone when absent, removed when empty and swapped otherwise.
+	TagID          *string `json:"tag_id" validate:"omitempty,max=40"`
+	AltName        string  `json:"alt_name" validate:"max=100"`
+	MaterialTypeID int     `json:"material_type_id" validate:"required"`
+	Info           string  `json:"info" validate:"max=500"`
+	ProductionDate string  `json:"production_date" validate:"omitempty,len=7"`
 }
 
 type ToggleMaterialActiveRequest struct {
@@ -83,7 +103,7 @@ type AddCheckRequest struct {
 }
 
 type BulkUpdateMaterialsRequest struct {
-	UUIDs          []string `json:"uuids" validate:"required,min=1"`
+	UUIDs          []string `json:"uuids" validate:"required,min=1,dive,uuid"`
 	MaterialTypeID int      `json:"material_type_id,omitempty"`
 	Info           string   `json:"info,omitempty"`
 	ProductionDate string   `json:"production_date,omitempty"`

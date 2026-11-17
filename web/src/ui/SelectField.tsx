@@ -1,4 +1,5 @@
 import { useId, type SelectHTMLAttributes } from 'react'
+import { Icon } from './Icon'
 
 export interface SelectOption<T extends string | number> {
   value: T
@@ -42,9 +43,10 @@ export function SelectField<T extends string | number>({
 
   return (
     <div className="field">
-      <label htmlFor={fieldId} className={hideLabel ? 'visually-hidden' : undefined}>
+      <label htmlFor={fieldId} className={hideLabel ? 'visually-hidden' : 'field-label'}>
         {label}
       </label>
+      <div className="field-control is-select">
       <select
         id={fieldId}
         value={value === null ? '' : String(value)}
@@ -64,6 +66,8 @@ export function SelectField<T extends string | number>({
           </option>
         ))}
       </select>
+        <Icon name="expand-more" size={20} className="field-chevron" />
+      </div>
       {error && (
         <p id={noteId} className="field-note field-error">
           {error}

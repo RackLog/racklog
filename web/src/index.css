@@ -1,186 +1,82 @@
-/* Colors, base styles and page layout. The building blocks are styled in
-   src/ui/ui.css. */
-
-:root {
-  color-scheme: light dark;
-
-  --bg: #f4f5f4;
-  --surface: #ffffff;
-  --text: #17201e;
-  --muted: #5d6b68;
-  --border: #d9dedc;
-  --accent: #0f766e;
-  --accent-text: #ffffff;
-  --danger: #b42318;
-  --danger-text: #ffffff;
-  --warning: #9a5b00;
-
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111615;
-    --surface: #1a2120;
-    --text: #e8edeb;
-    --muted: #9aa8a4;
-    --border: #2d3836;
-    --accent: #2bb3a3;
-    --accent-text: #06201d;
-    --danger: #ff8a7a;
-    --danger-text: #2a0a06;
-    --warning: #f0b45a;
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100dvh;
-}
-
-h1,
-h2 {
-  margin: 0;
-  line-height: 1.2;
-}
-
-h1 {
-  font-size: 1.75rem;
-}
-
-h2 {
-  font-size: 1.15rem;
-}
-
-p {
-  margin: 0;
-}
+/* Page-level helpers shared by several pages. Tokens and base styles are in
+   src/ui (tokens.css, ui.css); the frame around pages is in src/shell. */
 
 .muted {
-  color: var(--muted);
+  color: var(--md-on-surface-variant);
 }
 
 /* Stacks form fields and buttons with even spacing. */
 .stack {
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  min-width: 0;
 }
 
-.login {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A centered loading indicator in place of content. */
+.page-loading {
   display: grid;
   place-items: center;
-  min-height: 100dvh;
-  padding: 16px;
+  padding: 48px 0;
 }
 
-.login .card {
-  width: min(100%, 360px);
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+.load-more {
   display: flex;
+  justify-content: center;
+}
+
+/* Search and filters above a list. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-  padding-top: calc(10px + env(safe-area-inset-top));
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
 
-.topbar .field {
-  flex: 1;
-  max-width: 280px;
-  margin-left: auto;
+.filters > .field {
+  flex: 1 1 200px;
 }
 
-.topbar .btn {
-  margin-left: auto;
+.filters > .filters-search {
+  flex-basis: 100%;
 }
 
-.topbar .field + .btn {
-  margin-left: 0;
-}
-
-.page {
-  display: grid;
-  gap: 16px;
-  width: min(100%, 720px);
-  margin: 0 auto;
-  padding: 16px;
-}
-
-/* The tab navigation sits directly under the top bar. */
-.tabs {
-  width: min(100%, 720px);
-  margin: 0 auto;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* Search and filters above a list. One column on phones. */
-.filters {
-  display: grid;
-  gap: 12px;
-  align-items: end;
-}
-
-@media (min-width: 560px) {
-  .filters {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 840px) {
+  .filters > .filters-search {
+    flex-basis: 320px;
   }
+}
 
-  .filters .field:first-child {
-    grid-column: 1 / -1;
-  }
+.filters .field-control.is-select select {
+  min-height: 40px;
+  border-radius: var(--md-shape-full);
+  font: var(--md-label-large);
 }
 
 /* A list that shows the previous result while a new search is running. */
 .stale {
   opacity: 0.55;
-}
-
-.back {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.back:hover {
-  color: var(--text);
-}
-
-.detail-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.detail-header h1 {
-  font-size: 1.4rem;
-  overflow-wrap: anywhere;
+  transition: opacity var(--md-motion-effects-default);
 }
 
 /* Label and value pairs. */
 .facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 12px 24px;
   margin: 0;
 }
 
 .facts dt {
-  color: var(--muted);
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+  padding-top: 2px;
 }
 
 .facts dd {
@@ -188,65 +84,137 @@ p {
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: flex;
+.facts-mono {
+  font-family: var(--md-font-mono);
+  font-size: 0.95em;
+}
+
+@media (max-width: 359px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .facts dd {
+    margin-bottom: 10px;
+  }
+}
+
+.detail-badges {
+  display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.table-wrap {
+  overflow-x: auto;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
+  font: var(--md-body-medium);
 }
 
 .table th,
 .table td {
-  padding: 8px 0;
-  text-align: left;
-  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  text-align: start;
+  border-top: 1px solid var(--md-outline-variant);
 }
 
 .table th {
-  font-weight: 600;
-  color: var(--muted);
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
   border-top: 0;
 }
 
 .table .num {
-  padding-left: 12px;
-  text-align: right;
+  padding-inline-start: 12px;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
 code,
 .example {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--md-font-mono);
   font-size: 0.9em;
+}
+
+code {
+  padding: 1px 6px;
+  background: var(--md-surface-container-highest);
+  border-radius: var(--md-shape-xs);
 }
 
 .example {
   margin: 0;
-  padding: 12px;
+  padding: 16px;
   overflow-x: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-highest);
+  border-radius: var(--md-shape-lg);
 }
 
 .plain-list {
   display: grid;
   gap: 4px;
   margin: 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   overflow-wrap: anywhere;
 }
 
-a {
-  color: var(--accent);
+/* Grid of key numbers. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
 }
 
-.field input[type='file'] {
-  padding: 9px 12px;
+/* Disclosure for optional form sections ("Produktdaten"). */
+.disclosure {
+  border-radius: var(--md-shape-lg);
+  background: var(--md-surface-container);
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 16px;
+  font: var(--md-title-medium);
+  color: var(--md-on-surface);
+  list-style: none;
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.disclosure-chevron {
+  transition: transform var(--md-motion-spatial-fast);
+}
+
+.disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+.disclosure .product-data {
+  padding: 0 16px 16px;
+}
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
 }
 
 /* Tag field: text field with the scan buttons beside it. */
@@ -264,7 +232,7 @@ a {
   display: flex;
   gap: 8px;
   /* Line the buttons up with the input, below the label. */
-  margin-top: calc(0.9rem * 1.45 + 6px);
+  margin-top: calc(1.25rem + 6px);
 }
 
 /* Scan dialog */
@@ -274,7 +242,7 @@ a {
   aspect-ratio: 1;
   overflow: hidden;
   background: #000;
-  border-radius: 8px;
+  border-radius: var(--md-shape-xl);
 }
 
 .scan-view video {
@@ -287,43 +255,103 @@ a {
 .scan-frame {
   position: absolute;
   border: 3px solid #fff;
-  border-radius: 12px;
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
+  border-radius: var(--md-shape-xl);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
+}
+
+.scan-starting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.scan-hint {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.scan-unavailable {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.scan-unavailable-icon,
+.nfc-wait-icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  color: var(--md-on-tertiary-container);
+  background: var(--md-tertiary-container);
+  border-radius: 42% 58% 54% 46% / 50% 44% 56% 50%;
+}
+
+.scan-unavailable .notice {
+  width: 100%;
 }
 
 .scan-zoom {
-  display: grid;
-  gap: 6px;
-  font-size: 0.9rem;
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--md-on-surface-variant);
 }
 
 .scan-zoom input {
-  width: 100%;
-  accent-color: var(--accent);
+  flex: 1;
+  height: 48px;
+  accent-color: var(--md-primary);
+}
+
+.scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.scan-actions > * {
+  flex: 1 1 auto;
 }
 
 label.btn:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--md-focus-ring);
+  outline-offset: var(--md-focus-offset);
 }
 
 label.btn.is-busy {
-  opacity: 0.55;
   cursor: default;
+  opacity: 0.7;
 }
 
-/* Who is signed in and in which role, above every page. */
-.context-line {
-  font-size: 0.9rem;
+.nfc-wait {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  text-align: center;
 }
 
-/* A role select inside a list row stays compact. */
-.list-actions .field select {
-  min-height: 36px;
+.nfc-wait-icon {
+  animation: md-pulse 1.8s ease-in-out infinite;
 }
 
-/* The optional product fields in the material type form. */
-.product-data {
-  margin-top: 14px;
+/* Small tonal icon in a list's leading slot. */
+.list-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-md);
+}
+
+.role-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }

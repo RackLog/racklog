@@ -1,0 +1,470 @@
+/* Buttons, icon buttons, FAB, button groups and chips. */
+
+/* State layer: the content color laid over a control at low opacity on
+   hover, focus and press. Pointer events pass through it. */
+:is(.btn, .icon-btn, .fab, .chip, .btn-group-item, .menu-item, .list-link, .stat-card.is-link, .snackbar-action, .page-header-back)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-motion-effects-fast);
+}
+
+:is(.btn, .icon-btn, .fab, .chip, .btn-group-item, .menu-item, .list-link, .stat-card.is-link, .snackbar-action, .page-header-back):where(:hover)::after {
+  opacity: var(--md-state-hover);
+}
+
+:is(.btn, .icon-btn, .fab, .chip, .btn-group-item, .menu-item, .list-link, .stat-card.is-link, .snackbar-action, .page-header-back):where(:focus-visible)::after {
+  opacity: var(--md-state-focus);
+}
+
+:is(.btn, .icon-btn, .fab, .chip, .btn-group-item, .menu-item, .list-link, .stat-card.is-link, .snackbar-action, .page-header-back):where(:active)::after {
+  opacity: var(--md-state-pressed);
+}
+
+:is(.btn, .icon-btn, .chip, .btn-group-item):disabled::after {
+  display: none;
+}
+
+/* Button */
+
+.btn {
+  --btn-height: 48px;
+  --btn-pad: 24px;
+  --btn-pressed-radius: var(--md-shape-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: var(--btn-height);
+  padding: 4px var(--btn-pad);
+  font: var(--md-title-medium);
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  border: 0;
+  border-radius: calc(var(--btn-height) / 2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast),
+    color var(--md-motion-effects-fast),
+    box-shadow var(--md-motion-effects-fast);
+}
+
+/* The expressive press: the pill morphs into a rounded square. */
+.btn:active:not(:disabled) {
+  border-radius: var(--btn-pressed-radius);
+}
+
+.btn-xs {
+  --btn-height: 32px;
+  --btn-pad: 12px;
+  --btn-pressed-radius: var(--md-shape-sm);
+  gap: 4px;
+  font: var(--md-label-large);
+}
+
+.btn-sm {
+  --btn-height: 40px;
+  --btn-pad: 16px;
+  --btn-pressed-radius: var(--md-shape-sm);
+  font: var(--md-label-large);
+}
+
+.btn-lg {
+  --btn-height: 56px;
+  --btn-pad: 28px;
+  --btn-pressed-radius: var(--md-shape-lg);
+}
+
+.btn-xl {
+  --btn-height: 72px;
+  --btn-pad: 36px;
+  --btn-pressed-radius: var(--md-shape-lg-inc);
+  gap: 12px;
+  font: var(--md-title-large);
+}
+
+/* Small buttons still offer a 48 px tall touch target. */
+:is(.btn-xs, .btn-sm, .icon-btn-sm, .chip)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  min-width: 48px;
+  height: 48px;
+  transform: translateY(-50%);
+}
+
+.btn-filled {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+
+.btn-tonal {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+}
+
+.btn-outlined {
+  color: var(--md-on-surface-variant);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+}
+
+.btn-text {
+  --btn-pad: 12px;
+  color: var(--md-primary);
+  background: transparent;
+}
+
+.btn-elevated {
+  color: var(--md-primary);
+  background: var(--md-surface-container-low);
+  box-shadow: var(--md-elevation-1);
+}
+
+.btn-error {
+  color: var(--md-on-error);
+  background: var(--md-error);
+}
+
+.btn:disabled,
+.btn.is-busy {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-text:disabled {
+  background: transparent;
+}
+
+/* A busy button keeps its colors so it does not flash grey. */
+.btn-filled[aria-busy='true'] {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+
+.btn-error[aria-busy='true'] {
+  color: var(--md-on-error);
+  background: var(--md-error);
+}
+
+.btn-tonal[aria-busy='true'] {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+}
+
+.btn-label {
+  min-width: 0;
+}
+
+.btn .md-icon {
+  flex-shrink: 0;
+}
+
+/* Icon button */
+
+.icon-btn {
+  --icon-btn-size: 48px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  padding: 0;
+  color: var(--md-on-surface-variant);
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-shape-full);
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast),
+    color var(--md-motion-effects-fast);
+}
+
+.icon-btn-sm {
+  --icon-btn-size: 40px;
+}
+
+.icon-btn-lg {
+  --icon-btn-size: 56px;
+}
+
+.icon-btn:active:not(:disabled) {
+  border-radius: var(--md-shape-md);
+}
+
+.icon-btn-sm:active:not(:disabled) {
+  border-radius: var(--md-shape-sm);
+}
+
+.icon-btn-standard.is-selected {
+  color: var(--md-primary);
+}
+
+.icon-btn-filled {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+
+.icon-btn-tonal {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+}
+
+.icon-btn-outlined {
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+}
+
+/* Selected toggle buttons settle into a rounded square. */
+:is(.icon-btn-filled, .icon-btn-tonal, .icon-btn-outlined).is-selected {
+  border-radius: var(--md-shape-lg);
+}
+
+.icon-btn-outlined.is-selected {
+  color: var(--md-inverse-on-surface);
+  background: var(--md-inverse-surface);
+  box-shadow: none;
+}
+
+.icon-btn:disabled {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+:is(.icon-btn-filled, .icon-btn-tonal):disabled {
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+}
+
+/* FAB */
+
+.fab {
+  --fab-size: 56px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: var(--fab-size);
+  height: var(--fab-size);
+  padding: 0;
+  font: var(--md-title-medium);
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  border: 0;
+  border-radius: var(--md-shape-lg);
+  box-shadow: var(--md-elevation-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: fab-in var(--md-motion-spatial-default-duration) var(--md-motion-spatial-default-easing) both;
+  transition:
+    border-radius var(--md-motion-spatial-fast),
+    box-shadow var(--md-motion-effects-fast),
+    transform var(--md-motion-spatial-fast);
+}
+
+.fab:hover {
+  box-shadow: var(--md-elevation-3), 0 6px 12px rgb(0 0 0 / 0.12);
+}
+
+.fab:active {
+  border-radius: var(--md-shape-xl);
+  transform: scale(0.96);
+}
+
+.fab-lg {
+  --fab-size: 96px;
+  border-radius: var(--md-shape-xl);
+}
+
+.fab-lg:active {
+  border-radius: var(--md-shape-xxl);
+}
+
+.fab-extended {
+  padding: 0 20px 0 16px;
+}
+
+.fab-secondary {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+}
+
+.fab-tertiary {
+  color: var(--md-on-tertiary-container);
+  background: var(--md-tertiary-container);
+}
+
+.fab-surface {
+  color: var(--md-primary);
+  background: var(--md-surface-container-high);
+}
+
+@keyframes fab-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Button group */
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.btn-group-connected {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.btn-group-full {
+  display: flex;
+  width: 100%;
+}
+
+.btn-group-full .btn-group-item {
+  flex: 1;
+}
+
+.btn-group-item {
+  /* Half the height. The outer corners must not use the 999px "full" token:
+     when the radii on one edge add up to more than the button's width, the
+     browser scales all of them down together, which flattened the 8px inner
+     corners to nothing. */
+  --btn-group-round: 24px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 16px;
+  font: var(--md-label-large);
+  /* Tonal toggle buttons: an unselected segment is a tonal button, clearly
+     tappable, not a grey box that reads as disabled. */
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border: 0;
+  border-radius: var(--md-shape-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast),
+    color var(--md-motion-effects-fast);
+}
+
+.btn-group-sm .btn-group-item {
+  --btn-group-round: 20px;
+  height: 40px;
+  padding: 0 12px;
+}
+
+.btn-group-item:first-child {
+  border-start-start-radius: var(--btn-group-round);
+  border-end-start-radius: var(--btn-group-round);
+}
+
+.btn-group-item:last-child {
+  border-start-end-radius: var(--btn-group-round);
+  border-end-end-radius: var(--btn-group-round);
+}
+
+.btn-group-standard .btn-group-item {
+  border-radius: var(--md-shape-full);
+}
+
+/* The selected segment is filled and becomes a full pill, so selection shows
+   in both color and shape; pressing squares it a bit. */
+.btn-group-item.is-selected {
+  color: var(--md-on-secondary);
+  background: var(--md-secondary);
+  border-radius: var(--md-shape-full);
+}
+
+.btn-group-item:active:not(:disabled) {
+  border-radius: var(--md-shape-md);
+}
+
+.btn-group-item:disabled {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  cursor: default;
+}
+
+/* Chip */
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  font: var(--md-label-large);
+  /* Unselected chips are outlined and transparent; a filled grey chip reads
+     as disabled. The outline is drawn inside so the size does not change. */
+  color: var(--md-on-surface-variant);
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+  border-radius: var(--md-shape-sm);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-motion-spatial-fast),
+    background-color var(--md-motion-effects-fast),
+    box-shadow var(--md-motion-effects-fast);
+}
+
+.chip:has(.md-icon) {
+  padding-left: 8px;
+}
+
+.chip .md-icon {
+  color: var(--md-primary);
+}
+
+.chip.is-selected {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  box-shadow: none;
+  border-radius: var(--md-shape-md);
+}
+
+.chip.is-selected .md-icon {
+  color: inherit;
+}
+
+.chip:active:not(:disabled) {
+  border-radius: var(--md-shape-lg);
+}
+
+.chip:disabled {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  cursor: default;
+}
