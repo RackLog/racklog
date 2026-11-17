@@ -6,6 +6,7 @@ import (
 	"github.com/RackLog/racklog/backend/database"
 	"github.com/RackLog/racklog/backend/handlers"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"strconv"
@@ -63,6 +64,30 @@ func main() {
 		return currentDB
 	}
 
+	r := newRouter(getDB)
+
+	// Serve the built web app if there is one. Without it the server is API-only.
+	frontendDir := os.Getenv("FRONTEND_DIR")
+	if frontendDir == "" {
+		frontendDir = "/app/web"
+	}
+	// Go does not know this extension, and browsers want the right type.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+	if info, err := os.Stat(frontendDir); err == nil && info.IsDir() {
+		r.Handle("/*", http.FileServer(http.Dir(frontendDir)))
+	} else {
+		log.Printf("No web app found at %s, serving the API only", frontendDir)
+	}
+
+	log.Printf("Starting server on :%s", port)
+	if err := http.ListenAndServe(":"+port, r); err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
+}
+
+// newRouter builds the API routes. The tests use it too, so they exercise
+// the same middleware as the real server.
+func newRouter(getDB func() *sql.DB) *chi.Mux {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
@@ -129,21 +154,7 @@ func main() {
 		})
 	})
 
-	// Serve the built web app if there is one. Without it the server is API-only.
-	frontendDir := os.Getenv("FRONTEND_DIR")
-	if frontendDir == "" {
-		frontendDir = "/app/web"
-	}
-	if info, err := os.Stat(frontendDir); err == nil && info.IsDir() {
-		r.Handle("/*", http.FileServer(http.Dir(frontendDir)))
-	} else {
-		log.Printf("No web app found at %s, serving the API only", frontendDir)
-	}
-
-	log.Printf("Starting server on :%s", port)
-	if err := http.ListenAndServe(":"+port, r); err != nil {
-		log.Fatalf("Failed to start server: %v", err)
-	}
+	return r
 }
 
 // MandateMiddleware is a middleware that extracts the mandate_id from the request

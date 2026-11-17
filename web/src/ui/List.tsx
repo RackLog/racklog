@@ -10,15 +10,27 @@ export interface ListItemProps {
   detail?: ReactNode
   /** Buttons on the right. */
   actions?: ReactNode
+  /** Makes the text a link, e.g. to a detail page. */
+  href?: string
 }
 
-export function ListItem({ title, detail, actions }: ListItemProps) {
+export function ListItem({ title, detail, actions, href }: ListItemProps) {
+  const text = (
+    <>
+      <span>{title}</span>
+      {detail && <span className="muted">{detail}</span>}
+    </>
+  )
+
   return (
     <li className="list-item">
-      <div className="list-text">
-        <span>{title}</span>
-        {detail && <span className="muted">{detail}</span>}
-      </div>
+      {href ? (
+        <a className="list-text list-link" href={href}>
+          {text}
+        </a>
+      ) : (
+        <div className="list-text">{text}</div>
+      )}
       {actions && <div className="list-actions">{actions}</div>}
     </li>
   )

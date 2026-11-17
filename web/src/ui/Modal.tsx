@@ -35,7 +35,10 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
       ref={ref}
       className="modal"
       aria-labelledby={titleId}
-      onClose={() => open && onClose()}
+      onClose={(e) => {
+        // Ignore the closing of a dialog that is nested inside this one.
+        if (open && e.target === e.currentTarget) onClose()
+      }}
       onClick={(e) => {
         // The dialog element itself is only hit by clicks on the backdrop.
         if (e.target === e.currentTarget) onClose()

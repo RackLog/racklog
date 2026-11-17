@@ -15,14 +15,25 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+// Credentials come from the environment only. There are deliberately no
+// defaults for the password and the JWT secret.
 var (
-	// Credentials come from the environment only
+	adminUsername string
+	adminPassword string
+	jwtSecret     string
+)
+
+func init() {
+	LoadConfig()
+}
+
+// LoadConfig reads the authentication settings from the environment. It runs
+// at startup; tests call it again after setting their own values.
+func LoadConfig() {
 	adminUsername = getEnv("ADMIN_USER", "admin")
 	adminPassword = os.Getenv("ADMIN_PASS")
-
-	// JWT secret key (in production, use environment variable)
 	jwtSecret = os.Getenv("JWT_SECRET")
-)
+}
 
 // minJWTSecretLength is the shortest JWT_SECRET the server accepts.
 const minJWTSecretLength = 32

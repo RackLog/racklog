@@ -1,8 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createMandate, listMandates, setMandate } from './api'
+import { BulkEdit } from './pages/BulkEdit'
+import { Import } from './pages/Import'
+import { MaterialDetail } from './pages/MaterialDetail'
+import { Materials } from './pages/Materials'
 import { MaterialTypes } from './pages/MaterialTypes'
+import { Reports } from './pages/Reports'
+import { link, navigate, useRoute } from './route'
 import type { Mandate } from './types'
-import { Button, Card, Notice, SelectField, TextField } from './ui'
+import { Button, Card, Notice, SelectField, Tabs, TextField } from './ui'
 
 const MANDATE_KEY = 'racklog.mandate'
 
@@ -35,6 +41,9 @@ export function Home({ onLogout }: { onLogout: () => void }) {
   const [mandates, setMandates] = useState<Mandate[] | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const route = useRoute()
+  // "/material/12" belongs to the area "material", the default.
+  const area = route.split('/')[1] || 'material'
 
   // The API client must know the mandate before any page loads its data,
   // so it is set here and not in an effect.
@@ -73,7 +82,11 @@ export function Home({ onLogout }: { onLogout: () => void }) {
             hideLabel
             options={mandates.map((m) => ({ value: m.id, label: m.name }))}
             value={selected}
-            onChange={select}
+            onChange={(id) => {
+              select(id)
+              // A detail page belongs to the old mandate, so leave it.
+              if (route.startsWith('/material/')) navigate('/material')
+            }}
           />
         )}
         <Button variant="ghost" onClick={onLogout}>
@@ -81,14 +94,40 @@ export function Home({ onLogout }: { onLogout: () => void }) {
         </Button>
       </header>
 
+      {selected !== null && (
+        <Tabs
+          label="Bereiche"
+          items={[
+            { label: 'Material', href: link('/material'), current: area === 'material' },
+            { label: 'Materialtypen', href: link('/typen'), current: area === 'typen' },
+            { label: 'Import', href: link('/import'), current: area === 'import' },
+            { label: 'Auswertung', href: link('/auswertung'), current: area === 'auswertung' },
+          ]}
+        />
+      )}
+
       <main className="page">
         {error && <Notice variant="error">{error}</Notice>}
         {mandates === null && !error && <p className="muted">Lädt …</p>}
         {mandates?.length === 0 && <FirstMandate onCreated={mandateCreated} />}
-        {selected !== null && <MaterialTypes key={selected} />}
+        {selected !== null && <Page key={selected} route={route} />}
       </main>
     </>
   )
+}
+
+/** Shows the page for a path like "/material/12". */
+function Page({ route }: { route: string }) {
+  if (route.startsWith('/typen')) return <MaterialTypes />
+  if (route.startsWith('/import')) return <Import />
+  if (route.startsWith('/auswertung')) return <Reports />
+
+  if (route === '/material/aendern') return <BulkEdit />
+
+  const id = Number(/^\/material\/(\d+)$/.exec(route)?.[1])
+  if (id > 0) return <MaterialDetail key={id} id={id} />
+
+  return <Materials />
 }
 
 function FirstMandate({ onCreated }: { onCreated: (mandate: Mandate) => void }) {

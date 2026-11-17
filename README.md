@@ -5,8 +5,11 @@ Source-available, self-hostable management for personal protective equipment
 the inspection history of every item.
 
 > **Status: early rebuild.** The API is carried over from an earlier private
-> version. The web app is being rewritten: so far it has login and inventory
-> selection, nothing more.
+> version. The web app is being rewritten and covers what the API offers:
+> inventories, material types, gear with inspections and groups, CSV import,
+> statistics and the PDF report. Tags can be scanned with the camera (QR and
+> Data Matrix, including inverted codes) and read by NFC on Android. Scanning
+> has only been tested with generated images so far, not on real gear.
 
 ## What it does
 
@@ -18,13 +21,13 @@ the inspection history of every item.
 
 ## Repository layout
 
-| Folder     | Content                                             | State   |
-|------------|-----------------------------------------------------|---------|
-| `backend/` | Go API (chi, PostgreSQL)                            | working |
-| `deploy/`  | Docker Compose setup and example configuration      | working |
-| `web/`     | Web app (React, TypeScript, Vite)                   | started |
-| `scanner/` | Camera scanning for small and inverted codes        | planned |
-| `mobile/`  | Native iOS and Android shell around the web app     | planned |
+| Folder             | Content                                        | State   |
+|--------------------|------------------------------------------------|---------|
+| `backend/`         | Go API (chi, PostgreSQL)                       | working |
+| `deploy/`          | Docker Compose setup and example configuration | working |
+| `web/`             | Web app (React, TypeScript, Vite)              | started |
+| `web/src/scanner/` | Tag scanning: camera, decoder, NFC             | started |
+| `mobile/`          | Native iOS and Android shell around the web app | planned |
 
 ## Run it
 
@@ -44,6 +47,19 @@ docker compose up -d --build
 Open `http://localhost:8080` and sign in with `ADMIN_USER` and `ADMIN_PASS`.
 The API is at `/api`. The server refuses to start without `ADMIN_PASS` and a
 `JWT_SECRET` of at least 32 characters.
+
+## Scanning on a phone
+
+Browsers only allow camera and NFC access on pages served over HTTPS (or on
+`localhost`). To scan with a phone, put RackLog behind a reverse proxy with a
+TLS certificate. Without HTTPS the scan dialog still accepts a photo of the
+code.
+
+- **Camera:** QR, Micro QR, rMQR and Data Matrix, decoded on the device with
+  [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) compiled to WebAssembly.
+  Nothing is loaded from a CDN.
+- **NFC:** reads the tag's serial number. Only Chrome on Android supports this;
+  iOS browsers cannot read NFC serial numbers.
 
 ## Develop the web app
 
@@ -72,11 +88,28 @@ different backend.
 
 The database layout is described in [backend/SCHEMA.md](backend/SCHEMA.md).
 
+## Tests
+
+The API tests need a PostgreSQL database. They create a mandate of their own
+and remove it afterwards. Without `TEST_DATABASE_URL` they are skipped.
+
+```bash
+docker run -d --name racklog-testdb -e POSTGRES_PASSWORD=test -e POSTGRES_DB=racklog_test -p 127.0.0.1:55432:5432 postgres:17
+```
+
+```bash
+cd backend && TEST_DATABASE_URL="host=127.0.0.1 port=55432 user=postgres password=test dbname=racklog_test sslmode=disable" go test ./...
+```
+
+The web app has no automated tests yet; `npm run build` and `npm run lint` in
+`web/` check types and common mistakes.
+
 ## Known gaps
 
-- The schema migrations use PostgreSQL syntax, so SQLite does not work at the
-  moment, and the tests in `backend/main_test.go` (which use SQLite) fail.
+- The schema migrations use PostgreSQL syntax, so SQLite does not work.
 - There is a single admin account and no user management.
+- The app can be installed and opens without a connection, but it needs the
+  server for all data. Working offline is not supported.
 
 ## License
 

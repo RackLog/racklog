@@ -774,6 +774,9 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		// The end date is a whole day: include inspections made during it.
+		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
+
 		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, mandateID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -822,6 +825,9 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "invalid end_date format (expected YYYY-MM-DD)", http.StatusBadRequest)
 			return
 		}
+
+		// The end date is a whole day: include inspections made during it.
+		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
 		stats, err := getStatistics(db, startDate, endDate, mandateID)
 		if err != nil {
@@ -1041,7 +1047,7 @@ func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.Materi
 	}
 	query := `
 SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.mandate_id,
-       mgm.group_id
+       mgm.group_id, mt.check_interval_days
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
 LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.mandate_id = m.mandate_id
@@ -1056,7 +1062,8 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 	var productionDate sql.NullString
 	var materialTypeName sql.NullString
 	var groupID sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.MandateID, &groupID); err != nil {
+	var checkIntervalDays sql.NullInt32
+	if err := row.Scan(&detail.ID, &detail.UUID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.MandateID, &groupID, &checkIntervalDays); err != nil {
 		return detail, err
 	}
 	if altName.Valid {
@@ -1099,6 +1106,16 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 
 	if err := checksRows.Err(); err != nil {
 		return detail, err
+	}
+
+	// The checks are sorted newest first. Same overdue rule as SearchMaterials.
+	if len(detail.Checks) > 0 && !detail.Checks[0].Date.IsZero() {
+		lastCheck := detail.Checks[0].Date
+		detail.LastCheckDate = &lastCheck
+		if checkIntervalDays.Valid && detail.Active {
+			dueDate := lastCheck.AddDate(0, 0, int(checkIntervalDays.Int32))
+			detail.IsOverdue = time.Now().After(dueDate)
+		}
 	}
 
 	// Fetch linked materials

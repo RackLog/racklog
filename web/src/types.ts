@@ -101,3 +101,25 @@ export interface MaterialGroup {
   created_at: string
   mandate_id: number
 }
+
+/** Inspections in a date range. Per gear only its latest inspection counts. */
+export interface Statistics {
+  summary: {
+    material_type: string
+    passed_count: number
+    discarded_count: number
+  }[]
+  detailed: {
+    material_type: string
+    uuid: string
+    check_date: string
+    check_result: CheckResult
+  }[]
+}
+
+export interface ImportResult {
+  success_count: number
+  failure_count: number
+  /** One message per row that was not imported. */
+  errors: string[] | null
+}
