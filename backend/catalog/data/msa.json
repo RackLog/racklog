@@ -1,0 +1,580 @@
+[
+  {
+    "key": "msa-v-form-harness-back-d-ring-qwik-fit-leg-buckles-10205847",
+    "manufacturer": "MSA Safety",
+    "model": "V-FORM Harness, Back D-Ring, Qwik-Fit Leg Buckles",
+    "part_number": "10205847",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1060,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10205847"
+  },
+  {
+    "key": "msa-v-form-harness-back-chest-d-ring-qwik-fit-leg-buckles-10205850",
+    "manufacturer": "MSA Safety",
+    "model": "V-FORM Harness, Back/Chest D-Ring, Qwik-Fit Leg Buckles",
+    "part_number": "10205850",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1150,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10205850"
+  },
+  {
+    "key": "msa-v-form-harness-back-chest-hip-d-ring-with-waist-belt-qwik-fit-leg-buckles-10206049",
+    "manufacturer": "MSA Safety",
+    "model": "V-FORM Harness, Back/Chest/Hip D-Ring, With Waist Belt, Qwik-Fit Leg Buckles",
+    "part_number": "10206049",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 2090,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10206049"
+  },
+  {
+    "key": "msa-v-form-plus-harness-back-chest-d-ring-bayonet-buckles-10206052",
+    "manufacturer": "MSA Safety",
+    "model": "V-FORM+ Harness, Back/Chest D-Ring, Bayonet Buckles",
+    "part_number": "10206052",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1620,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10206052"
+  },
+  {
+    "key": "msa-v-form-plus-harness-back-chest-hip-d-ring-with-waist-belt-bayonet-buckles-10206055",
+    "manufacturer": "MSA Safety",
+    "model": "V-FORM+ Harness, Back/Chest/Hip D-Ring, With Waist Belt, Bayonet Buckles",
+    "part_number": "10206055",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 2400,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10206055"
+  },
+  {
+    "key": "msa-v-fit-harness-back-chest-d-ring-10206534",
+    "manufacturer": "MSA Safety",
+    "model": "V-FIT Harness, Back/Chest D-Ring",
+    "part_number": "10206534",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10206534"
+  },
+  {
+    "key": "msa-v-fit-harness-back-chest-hip-d-ring-with-waist-belt-10206546",
+    "manufacturer": "MSA Safety",
+    "model": "V-FIT Harness, Back/Chest/Hip D-Ring, With Waist Belt",
+    "part_number": "10206546",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10206546"
+  },
+  {
+    "key": "msa-gravity-suspension-harness-10150409",
+    "manufacturer": "MSA Safety",
+    "model": "Gravity Suspension Harness",
+    "part_number": "10150409",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10150409"
+  },
+  {
+    "key": "msa-v-edge-1-8-m-mini-pfl-single-leg-aluminium-swivel-scaffolding-hook-63061-00aeu",
+    "manufacturer": "MSA Safety",
+    "model": "V-EDGE 1.8 m Mini PFL, Single Leg, Aluminium Swivel Scaffolding Hook",
+    "part_number": "63061-00AEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 940,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/63061-00AEU"
+  },
+  {
+    "key": "msa-v-tec-mini-pfl-steel-carabiner-aluminium-scaffold-hook-63011-00aeu",
+    "manufacturer": "MSA Safety",
+    "model": "V-TEC Mini PFL, Steel Carabiner, Aluminium Scaffold Hook",
+    "part_number": "63011-00AEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/63011-00AEU"
+  },
+  {
+    "key": "msa-v-tec-3-m-webbing-pfl-aluminium-carabiner-63013-00neu",
+    "manufacturer": "MSA Safety",
+    "model": "V-TEC 3 m Webbing PFL, Aluminium Carabiner",
+    "part_number": "63013-00NEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 141,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/63013-00NEU"
+  },
+  {
+    "key": "msa-v-shock-pfl-3-m-aluminium-carabiner-snap-hook-64013-00veu",
+    "manufacturer": "MSA Safety",
+    "model": "V-SHOCK PFL 3 m, Aluminium Carabiner, Snap Hook",
+    "part_number": "64013-00VEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/64013-00VEU"
+  },
+  {
+    "key": "msa-v-edge-srl-6-m-galvanized-cable-63406-00aeu",
+    "manufacturer": "MSA Safety",
+    "model": "V-EDGE SRL 6 m Galvanized Cable",
+    "part_number": "63406-00AEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 4760,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/63406-00AEU"
+  },
+  {
+    "key": "msa-v-tec-self-retracting-lifeline-10-m-galvanized-cable-63210-00aeu",
+    "manufacturer": "MSA Safety",
+    "model": "V-TEC Self-Retracting Lifeline 10 m Galvanized Cable",
+    "part_number": "63210-00AEU",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 7000,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/63210-00AEU"
+  },
+  {
+    "key": "msa-latchways-standard-srl-10-m-galvanized-steel-cable-62410-00uk",
+    "manufacturer": "MSA Safety",
+    "model": "Latchways Standard SRL 10 m, Galvanized Steel Cable",
+    "part_number": "62410-00UK",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 5600,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/62410-00UK"
+  },
+  {
+    "key": "msa-latchways-sealed-srl-9-m-galvanized-cable-62809-00uk",
+    "manufacturer": "MSA Safety",
+    "model": "Latchways Sealed SRL 9 m, Galvanized Cable",
+    "part_number": "62809-00UK",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 9500,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/62809-00UK"
+  },
+  {
+    "key": "msa-latchways-ladderlatch-device-vdevice1",
+    "manufacturer": "MSA Safety",
+    "model": "Latchways LadderLatch Device",
+    "part_number": "VDEVICE1",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/VDEVICE1"
+  },
+  {
+    "key": "msa-rope-grab-easy-move-kit-including-15-m-11-mm-rope-10164578",
+    "manufacturer": "MSA Safety",
+    "model": "Rope grab Easy Move, kit including 15 m, 11 mm rope",
+    "part_number": "10164578",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2",
+      "EN 12841",
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 100,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10164578"
+  },
+  {
+    "key": "msa-energy-absorbing-lanyard-single-leg-webbing-10185611",
+    "manufacturer": "MSA Safety",
+    "model": "Energy Absorbing Lanyard, Single Leg, Webbing",
+    "part_number": "10185611",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1000,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10185611"
+  },
+  {
+    "key": "msa-energy-absorbing-lanyard-twin-leg-webbing-10185612",
+    "manufacturer": "MSA Safety",
+    "model": "Energy Absorbing Lanyard, Twin Leg, Webbing",
+    "part_number": "10185612",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1600,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10185612"
+  },
+  {
+    "key": "msa-restraint-lanyard-kernmantel-rope-1-8-m-10185613",
+    "manufacturer": "MSA Safety",
+    "model": "Restraint Lanyard, Kernmantel Rope, 1.8 m",
+    "part_number": "10185613",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10185613"
+  },
+  {
+    "key": "msa-work-positioning-lanyard-with-aluminium-rope-grab-adjuster-10185620",
+    "manufacturer": "MSA Safety",
+    "model": "Work Positioning Lanyard with Aluminium Rope-grab Adjuster",
+    "part_number": "10185620",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10185620"
+  },
+  {
+    "key": "msa-steel-autolock-carabiner-22-mm-gate-10080675",
+    "manufacturer": "MSA Safety",
+    "model": "Steel autolock carabiner, 22 mm gate",
+    "part_number": "10080675",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22.2,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10080675"
+  },
+  {
+    "key": "msa-aluminium-screwgate-carabiner-10144126",
+    "manufacturer": "MSA Safety",
+    "model": "Aluminium screwgate carabiner",
+    "part_number": "10144126",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22.2,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10144126"
+  },
+  {
+    "key": "msa-msa-workman-anchorage-sling-1-5-m-10115802",
+    "manufacturer": "MSA Safety",
+    "model": "MSA Workman anchorage sling, 1.5 m",
+    "part_number": "10115802",
+    "category": "anchor",
+    "standards": [],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22.2,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10115802"
+  },
+  {
+    "key": "msa-gravity-sure-line-temporary-horizontal-lifeline-10-7-m-10119692",
+    "manufacturer": "MSA Safety",
+    "model": "Gravity Sure-Line Temporary Horizontal Lifeline, 10.7 m",
+    "part_number": "10119692",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10119692"
+  },
+  {
+    "key": "msa-workman-rescuer-15-m-10158192",
+    "manufacturer": "MSA Safety",
+    "model": "Workman Rescuer, 15 m",
+    "part_number": "10158192",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 16300,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10158192"
+  },
+  {
+    "key": "msa-msa-workman-winch-10-m-galvanized-cable-10153828",
+    "manufacturer": "MSA Safety",
+    "model": "MSA Workman Winch, 10 m, galvanized cable",
+    "part_number": "10153828",
+    "category": "rescue",
+    "standards": [
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10153828"
+  },
+  {
+    "key": "msa-latchways-personal-rescue-device-with-harness-qwik-fit-leg-straps-68215-00l",
+    "manufacturer": "MSA Safety",
+    "model": "Latchways Personal Rescue Device with harness, Qwik-Fit leg straps",
+    "part_number": "68215-00L",
+    "category": "rescue",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 341"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/68215-00L"
+  },
+  {
+    "key": "msa-descender-anthron-20-m-kit-10161345",
+    "manufacturer": "MSA Safety",
+    "model": "Descender Anthron 20 m kit",
+    "part_number": "10161345",
+    "category": "descender",
+    "standards": [
+      "EN 341"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 160,
+    "manual_url": "",
+    "product_url": "https://gb.msasafety.com/pn/10161345"
+  }
+]

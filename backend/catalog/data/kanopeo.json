@@ -1,0 +1,93 @@
+[
+  {
+    "key": "kanopeo-trolley-saferoller-v3-4",
+    "manufacturer": "Kanopeo",
+    "model": "Trolley Saferoller V3.4",
+    "part_number": "",
+    "category": "pulley",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.kanopeo.com/en/shop/saferoller-ppe-10/trolley-saferoller-v3-4-set-12825"
+  },
+  {
+    "key": "kanopeo-kanhook-ultimate-v4-safe0100030",
+    "manufacturer": "Kanopeo",
+    "model": "Kanhook Ultimate V4",
+    "part_number": "SAFE0100030",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.kanopeo.com/en/shop/speedrunner-ppe-12/safe0100030-v4-kanhook-ultimate-set-12824"
+  },
+  {
+    "key": "kanopeo-carebiner-2-safe2000011",
+    "manufacturer": "Kanopeo",
+    "model": "Carebiner 2",
+    "part_number": "SAFE2000011",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.kanopeo.com/en/shop/saferoller-ppe-10/safe2000011-carebiner-2-12152"
+  },
+  {
+    "key": "kanopeo-carebiner-3-safe2000031",
+    "manufacturer": "Kanopeo",
+    "model": "Carebiner 3",
+    "part_number": "SAFE2000031",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.kanopeo.com/en/shop/saferoller-ppe-10/safe2000031-p-carebiner-3-12164"
+  },
+  {
+    "key": "kanopeo-hirope-2",
+    "manufacturer": "Kanopeo",
+    "model": "HiROPE 2",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.kanopeo.com/en/shop/saferoller-ppe-10/hirope-2-with-lanyard-set-12442"
+  }
+]

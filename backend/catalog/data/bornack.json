@@ -1,0 +1,81 @@
+[
+  {
+    "key": "bornack-safe-link-ssb-01",
+    "manufacturer": "Bornack",
+    "model": "SAFE LINK SSB 01",
+    "part_number": "",
+    "category": "other",
+    "standards": [
+      "EN 354",
+      "EN 362"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/bornack/SSB_Sicherungssystem_User_instructions_000079_de.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "bornack-sse-02",
+    "manufacturer": "Bornack",
+    "model": "SSE 02",
+    "part_number": "",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://products.papertrail.io/downloads/bornack/SSE02_Rope_fall_arrester_User_Manual_000097_en.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "bornack-railstop-rs-s06",
+    "manufacturer": "Bornack",
+    "model": "RAILSTOP RS S06",
+    "part_number": "",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 8,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://products.papertrail.io/downloads/bornack/RAILSTOP_RS_S06_Steigschutzsystem_User_instructions_000164_de.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "bornack-lory",
+    "manufacturer": "Bornack",
+    "model": "LORY",
+    "part_number": "",
+    "category": "descender",
+    "standards": [
+      "EN 341 A",
+      "EN 353-2",
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 8,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://products.papertrail.io/downloads/bornack/LORY_Sicherungssystem_Gesamtanwendung_User_instructions_de.pdf",
+    "product_url": ""
+  }
+]

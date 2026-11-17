@@ -1,0 +1,1819 @@
+[
+  {
+    "key": "tractel-ht10-17892",
+    "manufacturer": "Tractel",
+    "model": "HT10",
+    "part_number": "17892",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht11-10002",
+    "manufacturer": "Tractel",
+    "model": "HT11",
+    "part_number": "10002",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht21-10012",
+    "manufacturer": "Tractel",
+    "model": "HT21",
+    "part_number": "10012",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht22-14002",
+    "manufacturer": "Tractel",
+    "model": "HT22",
+    "part_number": "14002",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht22-a-automatic-buckles-31822",
+    "manufacturer": "Tractel",
+    "model": "HT22 A (automatic buckles)",
+    "part_number": "31822",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht42-10042",
+    "manufacturer": "Tractel",
+    "model": "HT42",
+    "part_number": "10042",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht43-33292",
+    "manufacturer": "Tractel",
+    "model": "HT43",
+    "part_number": "33292",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht43-a-quick-release-buckles-33322",
+    "manufacturer": "Tractel",
+    "model": "HT43 A (quick-release buckles)",
+    "part_number": "33322",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht44-44112",
+    "manufacturer": "Tractel",
+    "model": "HT44",
+    "part_number": "44112",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht45-55022",
+    "manufacturer": "Tractel",
+    "model": "HT45",
+    "part_number": "55022",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht45-a-automatic-buckles-53082",
+    "manufacturer": "Tractel",
+    "model": "HT45 A (automatic buckles)",
+    "part_number": "53082",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht46-55052",
+    "manufacturer": "Tractel",
+    "model": "HT46",
+    "part_number": "55052",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht46-a-automatic-buckles-52982",
+    "manufacturer": "Tractel",
+    "model": "HT46 A (automatic buckles)",
+    "part_number": "52982",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht55-65602",
+    "manufacturer": "Tractel",
+    "model": "HT55",
+    "part_number": "65602",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht55-a-quick-release-buckles-65632",
+    "manufacturer": "Tractel",
+    "model": "HT55 A (quick-release buckles)",
+    "part_number": "65632",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht56-65312",
+    "manufacturer": "Tractel",
+    "model": "HT56",
+    "part_number": "65312",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht56-a-quick-release-buckles-65342",
+    "manufacturer": "Tractel",
+    "model": "HT56 A (quick-release buckles)",
+    "part_number": "65342",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht120-61712",
+    "manufacturer": "Tractel",
+    "model": "HT120",
+    "part_number": "61712",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht34-35362",
+    "manufacturer": "Tractel",
+    "model": "HT34",
+    "part_number": "35362",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht22r-44962",
+    "manufacturer": "Tractel",
+    "model": "HT22R",
+    "part_number": "44962",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 1497"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-promast-65252",
+    "manufacturer": "Tractel",
+    "model": "HT Promast",
+    "part_number": "65252",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-secours-66142",
+    "manufacturer": "Tractel",
+    "model": "HT Secours",
+    "part_number": "66142",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-secours-quick-release-buckles-65892",
+    "manufacturer": "Tractel",
+    "model": "HT Secours (quick-release buckles)",
+    "part_number": "65892",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-transport-65952",
+    "manufacturer": "Tractel",
+    "model": "HT Transport",
+    "part_number": "65952",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-greentool-66042",
+    "manufacturer": "Tractel",
+    "model": "HT Greentool",
+    "part_number": "66042",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-electra-65282",
+    "manufacturer": "Tractel",
+    "model": "HT Electra",
+    "part_number": "65282",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ht-easyclimb-66462",
+    "manufacturer": "Tractel",
+    "model": "HT Easyclimb",
+    "part_number": "66462",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-safety-belt-ce01-10052",
+    "manufacturer": "Tractel",
+    "model": "Safety Belt CE01",
+    "part_number": "10052",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-safety-belt-ce06-80252",
+    "manufacturer": "Tractel",
+    "model": "Safety Belt CE06",
+    "part_number": "80252",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-tr2000-helmet-60442",
+    "manufacturer": "Tractel",
+    "model": "TR2000 helmet",
+    "part_number": "60442",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": 5,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 375,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-1-8a-esd-150kg-m10-m47-70592",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 1.8A ESD 150kg (M10-M47)",
+    "part_number": "70592",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1360,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-1-8a-evo-esd-150kg-m10-m47-84052",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 1.8A EVO ESD 150kg (M10-M47)",
+    "part_number": "84052",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1410,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-1-8b-evo-esd-150kg-m51-m47-84082",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 1.8B EVO ESD 150kg (M51-M47)",
+    "part_number": "84082",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1550,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-1-8b-duo-esd-150kg-m47-m51-84762",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 1.8B DUO ESD 150kg (M47-M51)",
+    "part_number": "84762",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2660,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-5-esd-150kg-m10-m47-70652",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 5 ESD 150kg (M10-M47)",
+    "part_number": "70652",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2860,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-6-esd-150kg-m10-m47-70662",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 6 ESD 150kg (M10-M47)",
+    "part_number": "70662",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2760,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-10-esd-g-150kg-m10-m47-70572",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 10 ESD G 150kg (M10-M47)",
+    "part_number": "70572",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 5520,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-10-esd-sr-150kg-m10-m47-74372",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 10 ESD SR 150kg (M10-M47)",
+    "part_number": "74372",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 4500,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-10-esd-i-150kg-79002",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 10 ESD I 150kg",
+    "part_number": "79002",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 4860,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-20-evo-esd-g-150kg-86662",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 20 EVO ESD G 150kg",
+    "part_number": "86662",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 9400,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://www.tractel.com/PIM/Manuals/HSP/Fall%20arrester/Blocfor/Blocfor%2020%20EVO/238695%20Blocfor%20B20%20EVO%20ind.02-10.22.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-20-evo-esd-i-150kg-86672",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 20 EVO ESD I 150kg",
+    "part_number": "86672",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 9100,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://www.tractel.com/PIM/Manuals/HSP/Fall%20arrester/Blocfor/Blocfor%2020%20EVO/238695%20Blocfor%20B20%20EVO%20ind.02-10.22.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-20-evo-esd-sr-150kg-86652",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 20 EVO ESD SR 150kg",
+    "part_number": "86652",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 8000,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://www.tractel.com/PIM/Manuals/HSP/Fall%20arrester/Blocfor/Blocfor%2020%20EVO/238695%20Blocfor%20B20%20EVO%20ind.02-10.22.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-30-esd-150kg-m10-m47-74532",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 30 ESD 150kg (M10-M47)",
+    "part_number": "74532",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 16600,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-30-esd-i-150kg-79032",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 30 ESD I 150kg",
+    "part_number": "79032",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 17600,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-10-r-evo-esd-g-87742",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 10 R EVO ESD G",
+    "part_number": "87742",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 11200,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-20-r-evo-esd-g-87492",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 20 R EVO ESD G",
+    "part_number": "87492",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 12500,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-blocfor-20-r-evo-esd-i-87502",
+    "manufacturer": "Tractel",
+    "model": "Blocfor 20 R EVO ESD I",
+    "part_number": "87502",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 12200,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-b-150kg-m10-106189",
+    "manufacturer": "Tractel",
+    "model": "Stopfor B 150kg (M10)",
+    "part_number": "106189",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-b16-150kg-strap-plus-m42-86412",
+    "manufacturer": "Tractel",
+    "model": "Stopfor B16 150kg (strap + M42)",
+    "part_number": "86412",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-msp-150kg-207018",
+    "manufacturer": "Tractel",
+    "model": "Stopfor MSP 150kg",
+    "part_number": "207018",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-sl-150kg-m10-276389",
+    "manufacturer": "Tractel",
+    "model": "Stopfor SL 150kg (M10)",
+    "part_number": "276389",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-ks-150kg-m10-276279",
+    "manufacturer": "Tractel",
+    "model": "Stopfor KS 150kg (M10)",
+    "part_number": "276279",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-ksp-150kg-m10-79062",
+    "manufacturer": "Tractel",
+    "model": "Stopfor KSP 150kg (M10)",
+    "part_number": "79062",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-k-m10-79922",
+    "manufacturer": "Tractel",
+    "model": "Stopfor K (M10)",
+    "part_number": "79922",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-ks-m10-79952",
+    "manufacturer": "Tractel",
+    "model": "Stopfor KS (M10)",
+    "part_number": "79952",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-stopfor-ksp-100kg-m10-80022",
+    "manufacturer": "Tractel",
+    "model": "Stopfor KSP 100kg (M10)",
+    "part_number": "80022",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 100,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-rlx-14-anchor-line-10-m-stranded-rope-14-mm-m10-45092",
+    "manufacturer": "Tractel",
+    "model": "RLX 14 anchor line 10 m (stranded rope 14 mm, M10)",
+    "part_number": "45092",
+    "category": "rope",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-rlxd-11-anchor-line-10-m-braided-rope-11-mm-m10-37542",
+    "manufacturer": "Tractel",
+    "model": "RLXD 11 anchor line 10 m (braided rope 11 mm, M10)",
+    "part_number": "37542",
+    "category": "rope",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lda-150kg-2-m-m10-m10-77712",
+    "manufacturer": "Tractel",
+    "model": "LDA 150kg 2 m (M10-M10)",
+    "part_number": "77712",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ldad-150kg-2-m-m10-m10-m10-78132",
+    "manufacturer": "Tractel",
+    "model": "LDAD 150kg 2 m (M10-M10-M10)",
+    "part_number": "78132",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lsa-150kg-2-m-m10-m10-75322",
+    "manufacturer": "Tractel",
+    "model": "LSA 150kg 2 m (M10-M10)",
+    "part_number": "75322",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lsad-150kg-1-5-m-m10-m10-m10-74992",
+    "manufacturer": "Tractel",
+    "model": "LSAD 150kg 1.5 m (M10-M10-M10)",
+    "part_number": "74992",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lsea-150kg-1-5-m-m10-m10-79202",
+    "manufacturer": "Tractel",
+    "model": "LSEA 150kg 1.5 m (M10-M10)",
+    "part_number": "79202",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ldr-11-work-positioning-lanyard-1-5-m-m10-m10-78232",
+    "manufacturer": "Tractel",
+    "model": "LDR 11 work positioning lanyard 1.5 m (M10-M10)",
+    "part_number": "78232",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lcm-03-work-positioning-lanyard-2-m-85292",
+    "manufacturer": "Tractel",
+    "model": "LCM 03 work positioning lanyard 2 m",
+    "part_number": "85292",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lcm-05-adjustable-lanyard-2-m-79122",
+    "manufacturer": "Tractel",
+    "model": "LCM 05 adjustable lanyard 2 m",
+    "part_number": "79122",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lcm-06-adjustable-lanyard-2-m-79152",
+    "manufacturer": "Tractel",
+    "model": "LCM 06 adjustable lanyard 2 m",
+    "part_number": "79152",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ld-restraint-lanyard-1-m-m10-m10-37762",
+    "manufacturer": "Tractel",
+    "model": "LD restraint lanyard 1 m (M10-M10)",
+    "part_number": "37762",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ldf-restraint-lanyard-1-m-37842",
+    "manufacturer": "Tractel",
+    "model": "LDF restraint lanyard 1 m",
+    "part_number": "37842",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-ls-restraint-lanyard-1-m-m10-m10-12692",
+    "manufacturer": "Tractel",
+    "model": "LS restraint lanyard 1 m (M10-M10)",
+    "part_number": "12692",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-lse-restraint-lanyard-1-5-m-m10-m10-54132",
+    "manufacturer": "Tractel",
+    "model": "LSE restraint lanyard 1.5 m (M10-M10)",
+    "part_number": "54132",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m10-steel-connector-screw-locking-31652",
+    "manufacturer": "Tractel",
+    "model": "M10 steel connector (screw locking)",
+    "part_number": "31652",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 180,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m11-steel-connector-semi-automatic-locking-31662",
+    "manufacturer": "Tractel",
+    "model": "M11 steel connector (semi-automatic locking)",
+    "part_number": "31662",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m41-steel-connector-double-trigger-automatic-locking-31722",
+    "manufacturer": "Tractel",
+    "model": "M41 steel connector (double trigger automatic locking)",
+    "part_number": "31722",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 267,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m47-steel-connector-double-trigger-automatic-locking-33032",
+    "manufacturer": "Tractel",
+    "model": "M47 steel connector (double trigger automatic locking)",
+    "part_number": "33032",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m53-steel-hook-59-mm-opening-31772",
+    "manufacturer": "Tractel",
+    "model": "M53 steel hook (59 mm opening)",
+    "part_number": "31772",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 510,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m10-i-stainless-steel-connector-screw-locking-44202",
+    "manufacturer": "Tractel",
+    "model": "M10 I stainless steel connector (screw locking)",
+    "part_number": "44202",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 174,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m12-aluminium-connector-screw-locking-31672",
+    "manufacturer": "Tractel",
+    "model": "M12 aluminium connector (screw locking)",
+    "part_number": "31672",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 100,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m15-aluminium-connector-semi-automatic-locking-31692",
+    "manufacturer": "Tractel",
+    "model": "M15 aluminium connector (semi-automatic locking)",
+    "part_number": "31692",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m22-aluminium-connector-triple-safety-lock-56222",
+    "manufacturer": "Tractel",
+    "model": "M22 aluminium connector (triple safety lock)",
+    "part_number": "56222",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 105,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m42-aluminium-connector-double-trigger-automatic-locking-31732",
+    "manufacturer": "Tractel",
+    "model": "M42 aluminium connector (double trigger automatic locking)",
+    "part_number": "31732",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m51-aluminium-hook-63-mm-opening-31752",
+    "manufacturer": "Tractel",
+    "model": "M51 aluminium hook (63 mm opening)",
+    "part_number": "31752",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 480,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-m54-aluminium-hook-110-mm-opening-32462",
+    "manufacturer": "Tractel",
+    "model": "M54 aluminium hook (110 mm opening)",
+    "part_number": "32462",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 910,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-as19s-anchor-strap-0-6-m-38382",
+    "manufacturer": "Tractel",
+    "model": "AS19S anchor strap 0.6 m",
+    "part_number": "38382",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-as30s-anchor-0-6-m-57272",
+    "manufacturer": "Tractel",
+    "model": "AS30S anchor 0.6 m",
+    "part_number": "57272",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-corso-lt-1b-beam-clamp-97929",
+    "manufacturer": "Tractel",
+    "model": "corso LT-1B beam clamp",
+    "part_number": "97929",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 4380,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-rollbeam-sb-54369",
+    "manufacturer": "Tractel",
+    "model": "rollbeam SB",
+    "part_number": "54369",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 11700,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-rollclamp-m-86009",
+    "manufacturer": "Tractel",
+    "model": "rollclamp M",
+    "part_number": "86009",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1480,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-door-anchor-bar-150kg-294649",
+    "manufacturer": "Tractel",
+    "model": "Door anchor bar 150kg",
+    "part_number": "294649",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 9000,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-tempo-2-temporary-lifeline-kit-206018",
+    "manufacturer": "Tractel",
+    "model": "Tempo 2 temporary lifeline kit",
+    "part_number": "206018",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-tempo-3-temporary-lifeline-kit-207068",
+    "manufacturer": "Tractel",
+    "model": "Tempo 3 temporary lifeline kit",
+    "part_number": "207068",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-tirsafe-temporary-wire-rope-lifeline-kit-20-m-280559",
+    "manufacturer": "Tractel",
+    "model": "Tirsafe temporary wire rope lifeline kit 20 m",
+    "part_number": "280559",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-tracpode-pro-tripod-299049",
+    "manufacturer": "Tractel",
+    "model": "Tracpode Pro tripod",
+    "part_number": "299049",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 11900,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-derope-std-194159",
+    "manufacturer": "Tractel",
+    "model": "Derope STD",
+    "part_number": "194159",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "tractel-derope-upa-194169",
+    "manufacturer": "Tractel",
+    "model": "Derope UPA",
+    "part_number": "194169",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": ""
+  }
+]

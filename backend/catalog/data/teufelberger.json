@@ -1,0 +1,927 @@
+[
+  {
+    "key": "teufelberger-patron-9-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron 9 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 51,
+    "strength_kn": 20.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron"
+  },
+  {
+    "key": "teufelberger-patron-10-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron 10 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 66,
+    "strength_kn": 29.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron"
+  },
+  {
+    "key": "teufelberger-patron-10-5-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron 10.5 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 32.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron"
+  },
+  {
+    "key": "teufelberger-patron-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 33.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron"
+  },
+  {
+    "key": "teufelberger-patron-12-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron 12 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 92.3,
+    "strength_kn": 38.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron"
+  },
+  {
+    "key": "teufelberger-patron-plus-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Patron PLUS 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 33.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/patron-plus"
+  },
+  {
+    "key": "teufelberger-km-iii-9-5-mm",
+    "manufacturer": "Teufelberger",
+    "model": "KM III 9.5 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "NFPA 2500"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 60,
+    "strength_kn": 28.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/e694e9c5b6/81440_kmiii_rev4_2023_multilingual_.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/km-iii"
+  },
+  {
+    "key": "teufelberger-km-iii-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "KM III 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "NFPA 2500",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 91,
+    "strength_kn": 33.3,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/e694e9c5b6/81440_kmiii_rev4_2023_multilingual_.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/km-iii"
+  },
+  {
+    "key": "teufelberger-km-iii-13-mm",
+    "manufacturer": "Teufelberger",
+    "model": "KM III 13 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "NFPA 2500",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 116.9,
+    "strength_kn": 43.3,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/e694e9c5b6/81440_kmiii_rev4_2023_multilingual_.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/km-iii"
+  },
+  {
+    "key": "teufelberger-km-iii-max-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "KM III Max 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "NFPA 2500",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 91,
+    "strength_kn": 33.3,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/e694e9c5b6/81440_kmiii_rev4_2023_multilingual_.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/km-iii-max"
+  },
+  {
+    "key": "teufelberger-km-pro-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "KM Pro 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "CI 1801"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 86,
+    "strength_kn": 35.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/km-pro"
+  },
+  {
+    "key": "teufelberger-ultrastatic-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Ultrastatic 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 88,
+    "strength_kn": 40.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/d01658c456/6800501_kernmantelseile_09-2023_druck.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/tb_fr_ultrastatic"
+  },
+  {
+    "key": "teufelberger-xstatic-11-7-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Xstatic 11.7 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 105.6,
+    "strength_kn": 32.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/620bdebf9a/6800453_kernmantelseile-treecare_01-24.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/xstatic"
+  },
+  {
+    "key": "teufelberger-tachyon-11-5-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Tachyon 11.5 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 94,
+    "strength_kn": 24.45,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/620bdebf9a/6800453_kernmantelseile-treecare_01-24.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/tachyon"
+  },
+  {
+    "key": "teufelberger-drenaline-11-8-mm",
+    "manufacturer": "Teufelberger",
+    "model": "drenaLINE 11.8 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 96.5,
+    "strength_kn": 35.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/620bdebf9a/6800453_kernmantelseile-treecare_01-24.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/drenaline"
+  },
+  {
+    "key": "teufelberger-fly-11-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Fly 11 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 87,
+    "strength_kn": 26.85,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/d59bd8f2e6/arborist_fly_ifu_formatted_81451_rev_5_2023.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/fly"
+  },
+  {
+    "key": "teufelberger-braided-safety-blue-12-7-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Braided Safety Blue 12.7 mm",
+    "part_number": "",
+    "category": "rope",
+    "standards": [
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 105.6,
+    "strength_kn": 25.8,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/da3503cb8a/80274_general_user_guide_card_aborist_4_2023.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/braided-safety-blue"
+  },
+  {
+    "key": "teufelberger-treemotion-pro-x",
+    "manufacturer": "Teufelberger",
+    "model": "treeMOTION Pro X",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 813",
+      "EN 358",
+      "ANSI Z133",
+      "ASTM F887",
+      "CSA Z259.1",
+      "AS/NZS 1891.1"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/x/745f23981f/6801485-rz_ifu_treemotion-essential-x-pro-x-limited-edition_25-04-22-print.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/treemotion-pro-x"
+  },
+  {
+    "key": "teufelberger-treemotion-essential-x",
+    "manufacturer": "Teufelberger",
+    "model": "treeMOTION Essential X",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 813",
+      "EN 358",
+      "ANSI Z133",
+      "ASTM F887",
+      "CSA Z259.1",
+      "AS/NZS 1891.1"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/x/745f23981f/6801485-rz_ifu_treemotion-essential-x-pro-x-limited-edition_25-04-22-print.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/treemotion-essential-x"
+  },
+  {
+    "key": "teufelberger-triplea-plus",
+    "manufacturer": "Teufelberger",
+    "model": "tripleA+",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2100,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/0f69cd9aba/rz_6800587_triplea_24-12-print.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/triplea-access-all-areas"
+  },
+  {
+    "key": "teufelberger-granit-light-7330338",
+    "manufacturer": "Teufelberger",
+    "model": "Granit Light",
+    "part_number": "7330338",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 1497"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1150,
+    "strength_kn": null,
+    "max_load_kg": 130,
+    "manual_url": "https://a.storyblok.com/f/312698/x/1a36066c58/instruction-manual_granit-pro-granit-light.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/granit-light"
+  },
+  {
+    "key": "teufelberger-granit-pro",
+    "manufacturer": "Teufelberger",
+    "model": "Granit Pro",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2040,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/1a36066c58/instruction-manual_granit-pro-granit-light.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/granit-pro"
+  },
+  {
+    "key": "teufelberger-ergo-v7330029",
+    "manufacturer": "Teufelberger",
+    "model": "Ergo",
+    "part_number": "V7330029",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 950,
+    "strength_kn": null,
+    "max_load_kg": 130,
+    "manual_url": "https://a.storyblok.com/f/312698/x/4c7a5a0658/instruction-manual_ergo_serie.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/ergo"
+  },
+  {
+    "key": "teufelberger-ergo-click-v7330037v",
+    "manufacturer": "Teufelberger",
+    "model": "Ergo Click",
+    "part_number": "V7330037V",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1000,
+    "strength_kn": null,
+    "max_load_kg": 130,
+    "manual_url": "https://a.storyblok.com/f/312698/x/4c7a5a0658/instruction-manual_ergo_serie.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/ergo-click"
+  },
+  {
+    "key": "teufelberger-expert",
+    "manufacturer": "Teufelberger",
+    "model": "Expert",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1450,
+    "strength_kn": null,
+    "max_load_kg": 130,
+    "manual_url": "https://a.storyblok.com/f/312698/x/0f449d8bd8/instruction-manual_expert_safety_safety-jun.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/expert"
+  },
+  {
+    "key": "teufelberger-energy-pro-evo-plus",
+    "manufacturer": "Teufelberger",
+    "model": "Energy Pro Evo+",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2100,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/7c400c8129/instruction-manual_energy-pro-evo.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/energy-pro-evo"
+  },
+  {
+    "key": "teufelberger-bmotion-pro",
+    "manufacturer": "Teufelberger",
+    "model": "bMOTION Pro",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/69326f19ce/manufacturer_s_information_and_instructions_for_use_-_bmotion.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/bmotion-pro"
+  },
+  {
+    "key": "teufelberger-bmotion-light",
+    "manufacturer": "Teufelberger",
+    "model": "bMOTION Light",
+    "part_number": "",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/69326f19ce/manufacturer_s_information_and_instructions_for_use_-_bmotion.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/bmotion-light"
+  },
+  {
+    "key": "teufelberger-fallsorb-i-webb",
+    "manufacturer": "Teufelberger",
+    "model": "FallSorb i-webb",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/27f511397e/instruction-manual_fallsorb.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/fallsorb-i-webb"
+  },
+  {
+    "key": "teufelberger-fallsorb-y-webb",
+    "manufacturer": "Teufelberger",
+    "model": "FallSorb y-webb",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/27f511397e/instruction-manual_fallsorb.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/fallsorb-y-webb"
+  },
+  {
+    "key": "teufelberger-multigrip-adjust",
+    "manufacturer": "Teufelberger",
+    "model": "Multigrip Adjust",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 358",
+      "EN 795 B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 11,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://a.storyblok.com/f/312698/x/5f307bcc66/instruction-manual_multigrip.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/multigrip-adjust"
+  },
+  {
+    "key": "teufelberger-hipstar-glide",
+    "manufacturer": "Teufelberger",
+    "model": "hipSTAR Glide",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 358",
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/86a6ebacd8/6801658_hipstar_glide_miniglide_04-25-pdf.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/hipstar-glide"
+  },
+  {
+    "key": "teufelberger-ceclimb",
+    "manufacturer": "Teufelberger",
+    "model": "CEclimb",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 23.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/be81202028/rz_6800440_ceclimb_04_21_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/ceclimb"
+  },
+  {
+    "key": "teufelberger-fimblclimb",
+    "manufacturer": "Teufelberger",
+    "model": "fImblCLIMB",
+    "part_number": "",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 5,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 28.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/174799f255/rz_6800200_fimblsaver_fimblclimb_07_18_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/fimblclimb"
+  },
+  {
+    "key": "teufelberger-multisaver",
+    "manufacturer": "Teufelberger",
+    "model": "multiSAVER",
+    "part_number": "",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 8,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 18.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/e5d3dbf634/rz_6801167_multisaver_06_18_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/multisaver"
+  },
+  {
+    "key": "teufelberger-pulleysaver",
+    "manufacturer": "Teufelberger",
+    "model": "pulleySAVER",
+    "part_number": "",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 24.1,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/99f90f53c1/rz_6801180_pulleysaver__nach_en_ansi_asnzs_07_18_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/pulleysaver"
+  },
+  {
+    "key": "teufelberger-multianchor",
+    "manufacturer": "Teufelberger",
+    "model": "multiANCHOR",
+    "part_number": "",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 8,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 44.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/f4140706f4/6801176_08-2018_multianchor.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/multianchor"
+  },
+  {
+    "key": "teufelberger-canopyanchor",
+    "manufacturer": "Teufelberger",
+    "model": "canopyANCHOR",
+    "part_number": "",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "CEN/TS 16415",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://a.storyblok.com/f/312698/db7af387d5/6801621_ifu_multitool_06-25.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/canopyanchor"
+  },
+  {
+    "key": "teufelberger-multisling",
+    "manufacturer": "Teufelberger",
+    "model": "multiSLING",
+    "part_number": "",
+    "category": "sling",
+    "standards": [
+      "EN 566",
+      "EN 795 B",
+      "EN 354",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 8,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 22.25,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/0c67198d7a/rz_6801161_multisling_08_18_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/multisling"
+  },
+  {
+    "key": "teufelberger-sirius-loop-10-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Sirius Loop 10 mm",
+    "part_number": "",
+    "category": "sling",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 24.5,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.teufelberger.com/en/products/sirius-loop"
+  },
+  {
+    "key": "teufelberger-ocean-polyester-loop-8-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Ocean Polyester Loop 8 mm",
+    "part_number": "",
+    "category": "sling",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 6,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/x/4b89df02d6/rz_6801181_op_loop_8mm_tn_08_18_web.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/ocean-polyester-loop"
+  },
+  {
+    "key": "teufelberger-ocean-polyester-loop-10-mm",
+    "manufacturer": "Teufelberger",
+    "model": "Ocean Polyester Loop 10 mm",
+    "part_number": "",
+    "category": "sling",
+    "standards": [
+      "EN 795 B",
+      "EN 566",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 27.0,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.teufelberger.com/en/products/ocean-polyester-loop"
+  },
+  {
+    "key": "teufelberger-ropstop-iii",
+    "manufacturer": "Teufelberger",
+    "model": "ROPSTOP III",
+    "part_number": "",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 130,
+    "manual_url": "https://a.storyblok.com/f/312698/x/661d2dd4f2/instruction-manual_ropstop-iii.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/ropstop-iii"
+  },
+  {
+    "key": "teufelberger-rescloop-7334205",
+    "manufacturer": "Teufelberger",
+    "model": "RescLoop",
+    "part_number": "7334205",
+    "category": "rescue",
+    "standards": [
+      "EN 1498 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 200,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": "https://www.teufelberger.com/en/products/rescloop"
+  },
+  {
+    "key": "teufelberger-glidehitch",
+    "manufacturer": "Teufelberger",
+    "model": "glideHITCH",
+    "part_number": "",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "UIAA 130"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 35.0,
+    "max_load_kg": null,
+    "manual_url": "https://a.storyblok.com/f/312698/c337a6c6b3/glidehitch.pdf",
+    "product_url": "https://www.teufelberger.com/en/products/glidehitch"
+  },
+  {
+    "key": "teufelberger-rescue-7331814",
+    "manufacturer": "Teufelberger",
+    "model": "RESCUE",
+    "part_number": "7331814",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 185,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.teufelberger.com/en/products/rescue"
+  }
+]

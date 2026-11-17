@@ -1,0 +1,3591 @@
+[
+  {
+    "key": "edelrid-flex-pro-82040",
+    "manufacturer": "Edelrid",
+    "model": "FLEX PRO",
+    "part_number": "82040",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1850,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Flex_Pro_II_Flex_Pro_Plus_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/flex-pro"
+  },
+  {
+    "key": "edelrid-flex-pro-plus-82041",
+    "manufacturer": "Edelrid",
+    "model": "FLEX PRO PLUS",
+    "part_number": "82041",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1920,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Flex_Pro_II_Flex_Pro_Plus_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/flex-pro-plus"
+  },
+  {
+    "key": "edelrid-flex-lite-82039",
+    "manufacturer": "Edelrid",
+    "model": "FLEX LITE",
+    "part_number": "82039",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1220,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_FLEX_Lite_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/flex-lite"
+  },
+  {
+    "key": "edelrid-vertic-triple-lock-88719",
+    "manufacturer": "Edelrid",
+    "model": "VERTIC TRIPLE LOCK",
+    "part_number": "88719",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2250,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54636_GAL_Vertic_II_PART_I_PART_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vertic-triple-lock"
+  },
+  {
+    "key": "edelrid-vertic-triple-lock-black-88733",
+    "manufacturer": "Edelrid",
+    "model": "VERTIC TRIPLE LOCK BLACK",
+    "part_number": "88733",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2050,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54636_GAL_Vertic_II_PART_I_PART_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vertic-triple-lock-black"
+  },
+  {
+    "key": "edelrid-vector-x-88727",
+    "manufacturer": "Edelrid",
+    "model": "VECTOR X",
+    "part_number": "88727",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1600,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54637_GAL_Vector_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vector-x"
+  },
+  {
+    "key": "edelrid-vector-y-88728",
+    "manufacturer": "Edelrid",
+    "model": "VECTOR Y",
+    "part_number": "88728",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1600,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54637_GAL_Vector_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vector-y"
+  },
+  {
+    "key": "edelrid-vector-hip-88726",
+    "manufacturer": "Edelrid",
+    "model": "VECTOR HIP",
+    "part_number": "88726",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1080,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54637_GAL_Vector_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vector-hip"
+  },
+  {
+    "key": "edelrid-vector-chest-x-88729",
+    "manufacturer": "Edelrid",
+    "model": "VECTOR CHEST X",
+    "part_number": "88729",
+    "category": "harness",
+    "standards": [
+      "EN 12277 D",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 400,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54637_GAL_Vector_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vector-chest-x"
+  },
+  {
+    "key": "edelrid-vector-chest-y-88730",
+    "manufacturer": "Edelrid",
+    "model": "VECTOR CHEST Y",
+    "part_number": "88730",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 400,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54637_GAL_Vector_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/vector-chest-y"
+  },
+  {
+    "key": "edelrid-treerex-ii-82025",
+    "manufacturer": "Edelrid",
+    "model": "TREEREX II",
+    "part_number": "82025",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813",
+      "ANSI Z133",
+      "ASTM F887"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1400,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_TreeRex_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/treerex"
+  },
+  {
+    "key": "edelrid-treeraptor-82024",
+    "manufacturer": "Edelrid",
+    "model": "TREERAPTOR",
+    "part_number": "82024",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813",
+      "ANSI Z133",
+      "ASTM F887"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1455,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_TREERAPTOR_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/treeraptor"
+  },
+  {
+    "key": "edelrid-radialis-comp-74925",
+    "manufacturer": "Edelrid",
+    "model": "RADIALIS COMP",
+    "part_number": "74925",
+    "category": "harness",
+    "standards": [
+      "EN 12277",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1076,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Adventure-Park-Harnesses_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/radialis-comp"
+  },
+  {
+    "key": "edelrid-radialis-comp-junior-74926",
+    "manufacturer": "Edelrid",
+    "model": "RADIALIS COMP JUNIOR",
+    "part_number": "74926",
+    "category": "harness",
+    "standards": [
+      "EN 12277",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 999,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Adventure-Park-Harnesses_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/radialis-comp-junior"
+  },
+  {
+    "key": "edelrid-radialis-air-74923",
+    "manufacturer": "Edelrid",
+    "model": "RADIALIS AIR",
+    "part_number": "74923",
+    "category": "harness",
+    "standards": [
+      "EN 12277",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1350,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Adventure-Park-Harnesses_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/radialis-air"
+  },
+  {
+    "key": "edelrid-radialis-air-junior-74924",
+    "manufacturer": "Edelrid",
+    "model": "RADIALIS AIR JUNIOR",
+    "part_number": "74924",
+    "category": "harness",
+    "standards": [
+      "EN 12277",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1239,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Adventure-Park-Harnesses_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/radialis-air-junior"
+  },
+  {
+    "key": "edelrid-zack-gym-74933",
+    "manufacturer": "Edelrid",
+    "model": "ZACK GYM",
+    "part_number": "74933",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 359,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/zack-gym"
+  },
+  {
+    "key": "edelrid-joker-74942",
+    "manufacturer": "Edelrid",
+    "model": "JOKER",
+    "part_number": "74942",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 485,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/joker"
+  },
+  {
+    "key": "edelrid-joker-junior-74943",
+    "manufacturer": "Edelrid",
+    "model": "JOKER JUNIOR",
+    "part_number": "74943",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 410,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/joker-junior"
+  },
+  {
+    "key": "edelrid-jay-74940",
+    "manufacturer": "Edelrid",
+    "model": "JAY",
+    "part_number": "74940",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 410,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/jay"
+  },
+  {
+    "key": "edelrid-jayne-74941",
+    "manufacturer": "Edelrid",
+    "model": "JAYNE",
+    "part_number": "74941",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 407,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/jayne"
+  },
+  {
+    "key": "edelrid-finn-74333",
+    "manufacturer": "Edelrid",
+    "model": "FINN",
+    "part_number": "74333",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 270,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/harnesses/finn"
+  },
+  {
+    "key": "edelrid-agent-71616",
+    "manufacturer": "Edelrid",
+    "model": "AGENT",
+    "part_number": "71616",
+    "category": "harness",
+    "standards": [
+      "EN 12277 D",
+      "UIAA 105"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 200,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/agent"
+  },
+  {
+    "key": "edelrid-wing-universal-88196",
+    "manufacturer": "Edelrid",
+    "model": "WING UNIVERSAL",
+    "part_number": "88196",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 750,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54507_GAL_Gurte_Sport_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/wing-universal"
+  },
+  {
+    "key": "edelrid-wing-universal-chest-82011",
+    "manufacturer": "Edelrid",
+    "model": "WING UNIVERSAL CHEST",
+    "part_number": "82011",
+    "category": "harness",
+    "standards": [
+      "EN 12277 D"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 570,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54525_GAL_WingUniversalChest_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/wing-universal-chest"
+  },
+  {
+    "key": "edelrid-mountain-rescue-chest-88734",
+    "manufacturer": "Edelrid",
+    "model": "MOUNTAIN RESCUE CHEST",
+    "part_number": "88734",
+    "category": "harness",
+    "standards": [
+      "EN 12277 D",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54591_GAL_SE_Tactical_Bipart_Chest_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/mountain-rescue-chest"
+  },
+  {
+    "key": "edelrid-fast-saver-88701",
+    "manufacturer": "Edelrid",
+    "model": "FAST SAVER",
+    "part_number": "88701",
+    "category": "rescue",
+    "standards": [
+      "EN 1498 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 800,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Rettungsschlaufe_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/fast-saver"
+  },
+  {
+    "key": "edelrid-fast-saver-air-88714",
+    "manufacturer": "Edelrid",
+    "model": "FAST SAVER AIR",
+    "part_number": "88714",
+    "category": "rescue",
+    "standards": [
+      "EN 1498 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 850,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Rettungsschlaufe_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/work-safety-harness/fast-saver-air"
+  },
+  {
+    "key": "edelrid-tectum-88514",
+    "manufacturer": "Edelrid",
+    "model": "TECTUM",
+    "part_number": "88514",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365 Type B, Class 1",
+      "ANSI Z89.1 Type 1 Class E"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Tectum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/helmet/tectum"
+  },
+  {
+    "key": "edelrid-tectum-air-88515",
+    "manufacturer": "Edelrid",
+    "model": "TECTUM AIR",
+    "part_number": "88515",
+    "category": "helmet",
+    "standards": [
+      "EN 12492",
+      "EN 397",
+      "ANSI Z89.1 Type 1 Class C",
+      "UIAA 106"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Tectum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/helmet/tectum-air"
+  },
+  {
+    "key": "edelrid-ultralight-72049",
+    "manufacturer": "Edelrid",
+    "model": "ULTRALIGHT",
+    "part_number": "72049",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 440,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54514_GAL_Helmets_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/helmet/ultralight"
+  },
+  {
+    "key": "edelrid-ultralight-junior-72050",
+    "manufacturer": "Edelrid",
+    "model": "ULTRALIGHT JUNIOR",
+    "part_number": "72050",
+    "category": "helmet",
+    "standards": [
+      "EN 12492",
+      "UIAA 106"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54514_GAL_Helmets_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/helmet/ultralight-junior"
+  },
+  {
+    "key": "edelrid-kids-shield-72045",
+    "manufacturer": "Edelrid",
+    "model": "KIDS SHIELD",
+    "part_number": "72045",
+    "category": "helmet",
+    "standards": [
+      "EN 12492",
+      "UIAA 106"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 248,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54514_GAL_Helmets_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/helmets/kids-shield"
+  },
+  {
+    "key": "edelrid-megawatt-88332",
+    "manufacturer": "Edelrid",
+    "model": "MEGAWATT",
+    "part_number": "88332",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 15151-1",
+      "EN 341 2A",
+      "ANSI Z359.4"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 495,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54656_GAL_MegaWatt_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/megawatt"
+  },
+  {
+    "key": "edelrid-pinch-73838",
+    "manufacturer": "Edelrid",
+    "model": "PINCH",
+    "part_number": "73838",
+    "category": "belay_device",
+    "standards": [
+      "EN 12841 C",
+      "EN 15151-1",
+      "UIAA 129"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 234,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54692_GAL_Pinch_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/pinch"
+  },
+  {
+    "key": "edelrid-rescue-8-88920",
+    "manufacturer": "Edelrid",
+    "model": "RESCUE 8",
+    "part_number": "88920",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 240,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Figure_of_Eight_DB_150721_1K_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/rescue-8"
+  },
+  {
+    "key": "edelrid-hannibal-72022",
+    "manufacturer": "Edelrid",
+    "model": "HANNIBAL",
+    "part_number": "72022",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 105,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54568_GAL_HANNIBAL_DINA4_Homepage_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/hannibal"
+  },
+  {
+    "key": "edelrid-bud-71762",
+    "manufacturer": "Edelrid",
+    "model": "BUD",
+    "part_number": "71762",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 110,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Figure_of_Eight_BUD_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/bud"
+  },
+  {
+    "key": "edelrid-safe-descent-9-8mm-88230",
+    "manufacturer": "Edelrid",
+    "model": "SAFE DESCENT 9,8MM",
+    "part_number": "88230",
+    "category": "rescue",
+    "standards": [
+      "EN 1496 B",
+      "EN 341 1A/1B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 200,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54608_GAL_SAFEDESCENT_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/safe-descent-9-8mm"
+  },
+  {
+    "key": "edelrid-safe-descent-pro-10-5mm-88231",
+    "manufacturer": "Edelrid",
+    "model": "SAFE DESCENT PRO 10,5MM",
+    "part_number": "88231",
+    "category": "rescue",
+    "standards": [
+      "EN 1496 B",
+      "EN 341 1A/1B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 200,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54619_GAL_SAFEDESCENT_PRO_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/descenders-shop/safe-descent-pro-10-5mm"
+  },
+  {
+    "key": "edelrid-giga-jul-73742",
+    "manufacturer": "Edelrid",
+    "model": "GIGA JUL",
+    "part_number": "73742",
+    "category": "belay_device",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 121,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_GIGAJUL_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/belay-devices/giga-jul"
+  },
+  {
+    "key": "edelrid-jul2-71832",
+    "manufacturer": "Edelrid",
+    "model": "JUL²",
+    "part_number": "71832",
+    "category": "belay_device",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 105,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54564_GAL_JUL2_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/belay-devices/jul-2"
+  },
+  {
+    "key": "edelrid-mega-jul-73831",
+    "manufacturer": "Edelrid",
+    "model": "MEGA JUL",
+    "part_number": "73831",
+    "category": "belay_device",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54685_GAL_MegaJul2_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/belay-devices/mega-jul"
+  },
+  {
+    "key": "edelrid-ohm-73829",
+    "manufacturer": "Edelrid",
+    "model": "OHM",
+    "part_number": "73829",
+    "category": "belay_device",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 405,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54738_GAL_OHM_II_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/belay-devices/ohm"
+  },
+  {
+    "key": "edelrid-ohmega-73840",
+    "manufacturer": "Edelrid",
+    "model": "OHMEGA",
+    "part_number": "73840",
+    "category": "belay_device",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 190,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54732_GAL_Part_I_und_Part_II_OHMEGA_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/belay-devices/ohmega"
+  },
+  {
+    "key": "edelrid-fuse-88256",
+    "manufacturer": "Edelrid",
+    "model": "FUSE",
+    "part_number": "88256",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 12841 A",
+      "EN 353-2",
+      "ANSI Z359.15",
+      "PPE-R/11.075"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 420,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54657_GAL_FUSE_PART_I_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/fall-arresters-shop/fuse"
+  },
+  {
+    "key": "edelrid-defuser-rescue-84018",
+    "manufacturer": "Edelrid",
+    "model": "DEFUSER RESCUE",
+    "part_number": "84018",
+    "category": "lanyard",
+    "standards": [
+      "EN 12841 A",
+      "EN 353-2",
+      "ANSI Z359.15"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 133,
+    "strength_kn": null,
+    "max_load_kg": 220,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54657_GAL_FUSE_PART_I_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/fall-arresters-shop/defuser-rescue"
+  },
+  {
+    "key": "edelrid-defuser-rescue-l-85303",
+    "manufacturer": "Edelrid",
+    "model": "DEFUSER RESCUE L",
+    "part_number": "85303",
+    "category": "lanyard",
+    "standards": [
+      "EN 12841 A",
+      "EN 353-2",
+      "ANSI Z359.15"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 145,
+    "strength_kn": null,
+    "max_load_kg": 220,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54657_GAL_FUSE_PART_I_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/fall-arresters-shop/defuser-rescue-l"
+  },
+  {
+    "key": "edelrid-ombilix-140-85302",
+    "manufacturer": "Edelrid",
+    "model": "OMBILIX 140",
+    "part_number": "85302",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2",
+      "EN 358",
+      "PPE-R/11.075"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2000,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54670_GAL_Ombilix140_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/fall-arresters-shop/ombilix-140"
+  },
+  {
+    "key": "edelrid-shockstop-pro-140-84024",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP PRO 140",
+    "part_number": "84024",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "ANSI Z359.13"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 133,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-pro-140"
+  },
+  {
+    "key": "edelrid-shockstop-i-140-giant-84023",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-I 140 GIANT",
+    "part_number": "84023",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 750,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-i-140-giant"
+  },
+  {
+    "key": "edelrid-shockstop-lite-i-140-giant-84020",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-LITE-I 140 GIANT",
+    "part_number": "84020",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 730,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-lite-i-140-giant"
+  },
+  {
+    "key": "edelrid-shockstop-lite-i-140-one-touch-84019",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-LITE-I 140 ONE TOUCH",
+    "part_number": "84019",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 245,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-lite-i-140-one-touch"
+  },
+  {
+    "key": "edelrid-shockstop-y-140-giant-84036",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-Y 140 GIANT",
+    "part_number": "84036",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1400,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-y-140-giant"
+  },
+  {
+    "key": "edelrid-shockstop-y-140-giant-ansi-84021",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-Y 140 GIANT ANSI",
+    "part_number": "84021",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "ANSI Z359.13"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1700,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-y-140-giant-ansi"
+  },
+  {
+    "key": "edelrid-shockstop-y-140-tie-back-giant-ansi-84022",
+    "manufacturer": "Edelrid",
+    "model": "SHOCKSTOP-Y 140 TIE-BACK GIANT ANSI",
+    "part_number": "84022",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "ANSI Z359.13"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1920,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54665_GAL_Shockstops_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/shockstop-y-140-tie-back-giant-ansi"
+  },
+  {
+    "key": "edelrid-ombilix-adjust-88281",
+    "manufacturer": "Edelrid",
+    "model": "OMBILIX ADJUST",
+    "part_number": "88281",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 800,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54670_GAL_Ombilix140_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/ombilix-adjust"
+  },
+  {
+    "key": "edelrid-extreme-xp-twister-triple-88188",
+    "manufacturer": "Edelrid",
+    "model": "EXTREME XP TWISTER TRIPLE",
+    "part_number": "88188",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1300,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54670_GAL_Ombilix140_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/extreme-xp-twister-triple"
+  },
+  {
+    "key": "edelrid-switch-pro-88221",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH PRO",
+    "part_number": "88221",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 220,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54626_GAL_SwitchPro_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/switch-pro"
+  },
+  {
+    "key": "edelrid-switch-pro-double-88220",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH PRO DOUBLE",
+    "part_number": "88220",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 125,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54626_GAL_SwitchPro_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/switch-pro-double"
+  },
+  {
+    "key": "edelrid-switch-pro-y-static-88283",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH PRO Y-STATIC",
+    "part_number": "88283",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 500,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/switch-pro-y-static"
+  },
+  {
+    "key": "edelrid-switch-pro-adjust-84025",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH PRO ADJUST",
+    "part_number": "84025",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 370,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54676_GAL_Switch_Pro_Adjust_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/switch-pro-adjust"
+  },
+  {
+    "key": "edelrid-switch-pro-double-adjust-84026",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH PRO DOUBLE ADJUST",
+    "part_number": "84026",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 390,
+    "strength_kn": 15,
+    "max_load_kg": 140,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54676_GAL_Switch_Pro_Adjust_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/switch-pro-double-adjust"
+  },
+  {
+    "key": "edelrid-switch-73908",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH",
+    "part_number": "73908",
+    "category": "lanyard",
+    "standards": [
+      "EN 17520"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 65,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54733_GAL_SWITCH_SPORT_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/lanyards-shop/switch"
+  },
+  {
+    "key": "edelrid-switch-double-73909",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH DOUBLE",
+    "part_number": "73909",
+    "category": "lanyard",
+    "standards": [
+      "EN 17520"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54733_GAL_SWITCH_SPORT_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/lanyards-shop/switch-double"
+  },
+  {
+    "key": "edelrid-switch-adjust-73907",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH ADJUST",
+    "part_number": "73907",
+    "category": "lanyard",
+    "standards": [
+      "EN 12275",
+      "EN 17520"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 242,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54733_GAL_SWITCH_SPORT_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/lanyards-shop/switch-adjust"
+  },
+  {
+    "key": "edelrid-switch-double-adjust-73915",
+    "manufacturer": "Edelrid",
+    "model": "SWITCH DOUBLE ADJUST",
+    "part_number": "73915",
+    "category": "lanyard",
+    "standards": [
+      "EN 12275",
+      "EN 17520"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 268,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54733_GAL_SWITCH_SPORT_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/lanyards-shop/switch-double-adjust"
+  },
+  {
+    "key": "edelrid-absorber-sling-71540",
+    "manufacturer": "Edelrid",
+    "model": "ABSORBER SLING",
+    "part_number": "71540",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 107,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54570_GAL_ABSORBER_SLING_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/lanyards-shop/absorber-sling"
+  },
+  {
+    "key": "edelrid-kaa-88132",
+    "manufacturer": "Edelrid",
+    "model": "KAA",
+    "part_number": "88132",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 575,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54612_GAL_KAA_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/kaa"
+  },
+  {
+    "key": "edelrid-power-steel-88168",
+    "manufacturer": "Edelrid",
+    "model": "POWER STEEL",
+    "part_number": "88168",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 420,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/power-steel"
+  },
+  {
+    "key": "edelrid-ancora-loop-88202",
+    "manufacturer": "Edelrid",
+    "model": "ANCORA LOOP",
+    "part_number": "88202",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 566",
+      "EN 795 B",
+      "CEN/TS 16415"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 132,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/ancora-loop"
+  },
+  {
+    "key": "edelrid-ancora-open-88201",
+    "manufacturer": "Edelrid",
+    "model": "ANCORA OPEN",
+    "part_number": "88201",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 566",
+      "EN 795 B",
+      "CEN/TS 16415"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 93,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/ancora-open"
+  },
+  {
+    "key": "edelrid-ancora-pro-88204",
+    "manufacturer": "Edelrid",
+    "model": "ANCORA PRO",
+    "part_number": "88204",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 566",
+      "EN 795 B",
+      "CEN/TS 16415"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 150,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/ancora-pro"
+  },
+  {
+    "key": "edelrid-match-sling-20mm-84042",
+    "manufacturer": "Edelrid",
+    "model": "MATCH SLING 20MM",
+    "part_number": "84042",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 566",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/match-sling-20mm"
+  },
+  {
+    "key": "edelrid-tibor-8mm-loop-88208",
+    "manufacturer": "Edelrid",
+    "model": "TIBOR 8MM LOOP",
+    "part_number": "88208",
+    "category": "sling",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 50,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/tibor-8mm-loop"
+  },
+  {
+    "key": "edelrid-tibor-8mm-open-88207",
+    "manufacturer": "Edelrid",
+    "model": "TIBOR 8MM OPEN",
+    "part_number": "88207",
+    "category": "sling",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 38,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/tibor-8mm-open"
+  },
+  {
+    "key": "edelrid-tibor-8mm-loop-w-ring-84004",
+    "manufacturer": "Edelrid",
+    "model": "TIBOR 8MM LOOP W RING",
+    "part_number": "84004",
+    "category": "sling",
+    "standards": [
+      "EN 795 B",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54526_GAL_Verbindungsmittel_ANSICHT_NEU.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/tibor-8mm-loop-w-ring"
+  },
+  {
+    "key": "edelrid-cambiumsaver-bicolor-83791",
+    "manufacturer": "Edelrid",
+    "model": "CAMBIUMSAVER BICOLOR",
+    "part_number": "83791",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 205,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54632_54639_GAL_CambiumSaver_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/cambiumsaver-bicolor"
+  },
+  {
+    "key": "edelrid-adjustable-cambium-saver-83805",
+    "manufacturer": "Edelrid",
+    "model": "ADJUSTABLE CAMBIUM SAVER",
+    "part_number": "83805",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "CEN/TS 16415",
+      "ANSI Z133"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 300,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54632_54639_GAL_CambiumSaver_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/adjustable-cambium-saver"
+  },
+  {
+    "key": "edelrid-aramid-cord-sling-6mm-73924",
+    "manufacturer": "Edelrid",
+    "model": "ARAMID CORD SLING 6MM",
+    "part_number": "73924",
+    "category": "sling",
+    "standards": [
+      "EN 354",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 40,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54651_GAL_SafetySlings_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/anchor-devices-shop/aramid-cord-sling-6mm"
+  },
+  {
+    "key": "edelrid-hmpe-cord-sling-6mm-73933",
+    "manufacturer": "Edelrid",
+    "model": "HMPE CORD SLING 6MM",
+    "part_number": "73933",
+    "category": "sling",
+    "standards": [
+      "EN 354",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 35,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54651_GAL_SafetySlings_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/anchor-devices-shop/hmpe-cord-sling-6mm"
+  },
+  {
+    "key": "edelrid-multichain-84007",
+    "manufacturer": "Edelrid",
+    "model": "MULTICHAIN",
+    "part_number": "84007",
+    "category": "sling",
+    "standards": [
+      "EN 354",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 115,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54651_GAL_SafetySlings_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/anchor-devices-shop/multichain"
+  },
+  {
+    "key": "edelrid-pes-sling-3r-16mm-73932",
+    "manufacturer": "Edelrid",
+    "model": "PES SLING 3R 16MM",
+    "part_number": "73932",
+    "category": "sling",
+    "standards": [
+      "EN 354",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 45,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54651_GAL_SafetySlings_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/slings-and-webbings-shop/pes-sling-3r-16mm"
+  },
+  {
+    "key": "edelrid-tech-web-sling-12mm-73922",
+    "manufacturer": "Edelrid",
+    "model": "TECH WEB SLING 12MM",
+    "part_number": "73922",
+    "category": "sling",
+    "standards": [
+      "EN 354",
+      "EN 566",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 43,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54559_GAL_SLINGS_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/anchor-devices-shop/tech-web-sling-12mm"
+  },
+  {
+    "key": "edelrid-dyneema-sling-11mm-73921",
+    "manufacturer": "Edelrid",
+    "model": "DYNEEMA® SLING 11MM",
+    "part_number": "73921",
+    "category": "sling",
+    "standards": [
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 37,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54559_GAL_SLINGS_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/slings-and-webbings-shop/dyneema-sling-11mm"
+  },
+  {
+    "key": "edelrid-belay-station-sling-tech-web-12mm-73937",
+    "manufacturer": "Edelrid",
+    "model": "BELAY STATION SLING TECH WEB 12MM",
+    "part_number": "73937",
+    "category": "sling",
+    "standards": [
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54559_GAL_SLINGS_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/slings-and-webbings-shop/belay-station-sling-tech-web-12mm"
+  },
+  {
+    "key": "edelrid-adjustable-belay-station-sling-73936",
+    "manufacturer": "Edelrid",
+    "model": "ADJUSTABLE BELAY STATION SLING",
+    "part_number": "73936",
+    "category": "sling",
+    "standards": [
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 145,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54559_GAL_SLINGS_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/slings-and-webbings-shop/adjustable-belay-station-sling"
+  },
+  {
+    "key": "edelrid-maggi-rig-88944",
+    "manufacturer": "Edelrid",
+    "model": "MAGGI RIG",
+    "part_number": "88944",
+    "category": "anchor",
+    "standards": [
+      "CNB/P/11.114"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 140,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54574_GAL_MAGGI_RIG_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/maggi-rig"
+  },
+  {
+    "key": "edelrid-master-rig-88943",
+    "manufacturer": "Edelrid",
+    "model": "MASTER RIG",
+    "part_number": "88943",
+    "category": "anchor",
+    "standards": [
+      "CNB/P/11.114"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 165,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_RiggingPlates_general_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/master-rig"
+  },
+  {
+    "key": "edelrid-mini-rig-88942",
+    "manufacturer": "Edelrid",
+    "model": "MINI RIG",
+    "part_number": "88942",
+    "category": "anchor",
+    "standards": [
+      "CNB/P/11.114"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_RiggingPlates_general_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/mini-rig"
+  },
+  {
+    "key": "edelrid-ring-alu-84006",
+    "manufacturer": "Edelrid",
+    "model": "RING ALU",
+    "part_number": "84006",
+    "category": "connector",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 55,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54634_GAL_RING_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/ring-alu"
+  },
+  {
+    "key": "edelrid-cupid-88218",
+    "manufacturer": "Edelrid",
+    "model": "CUPID",
+    "part_number": "88218",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 65,
+    "strength_kn": 20,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54693_GAL_CUPID_CUPID-STEEL_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/cupid"
+  },
+  {
+    "key": "edelrid-cupid-steel-85213",
+    "manufacturer": "Edelrid",
+    "model": "CUPID STEEL",
+    "part_number": "85213",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54693_GAL_CUPID_CUPID-STEEL_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/cupid-steel"
+  },
+  {
+    "key": "edelrid-cupid-swivel-84015",
+    "manufacturer": "Edelrid",
+    "model": "CUPID SWIVEL",
+    "part_number": "84015",
+    "category": "connector",
+    "standards": [
+      "PPE-R/11.135"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 105,
+    "strength_kn": 20,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54729_GAL_SWIVELs_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/cupid-swivel"
+  },
+  {
+    "key": "edelrid-cupid-swivel-mini-84037",
+    "manufacturer": "Edelrid",
+    "model": "CUPID SWIVEL MINI",
+    "part_number": "84037",
+    "category": "connector",
+    "standards": [
+      "PPE-R/11.135"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 81,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54729_GAL_SWIVELs_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/cupid-swivel-mini"
+  },
+  {
+    "key": "edelrid-cupid-swivel-mix-84038",
+    "manufacturer": "Edelrid",
+    "model": "CUPID SWIVEL MIX",
+    "part_number": "84038",
+    "category": "connector",
+    "standards": [
+      "PPE-R/11.135"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 95,
+    "strength_kn": 20,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54729_GAL_SWIVELs_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors/cupid-swivel-mix"
+  },
+  {
+    "key": "edelrid-d-classic-3000-screw-85206",
+    "manufacturer": "Edelrid",
+    "model": "D-CLASSIC 3000 SCREW",
+    "part_number": "85206",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/d-classic-3000-screw"
+  },
+  {
+    "key": "edelrid-d-classic-3000-triple-85207",
+    "manufacturer": "Edelrid",
+    "model": "D-CLASSIC 3000 TRIPLE",
+    "part_number": "85207",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/d-classic-3000-triple"
+  },
+  {
+    "key": "edelrid-dsg-4000-steel-88299",
+    "manufacturer": "Edelrid",
+    "model": "DSG 4000 STEEL",
+    "part_number": "88299",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 263,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/dsg-4000-steel"
+  },
+  {
+    "key": "edelrid-dsg-triton-88242",
+    "manufacturer": "Edelrid",
+    "model": "DSG TRITON",
+    "part_number": "88242",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 130,
+    "strength_kn": 33,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/dsg-triton"
+  },
+  {
+    "key": "edelrid-foras-triple-lock-85208",
+    "manufacturer": "Edelrid",
+    "model": "FORAS TRIPLE LOCK",
+    "part_number": "85208",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 51,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/foras-triple-lock"
+  },
+  {
+    "key": "edelrid-hms-bullet-permalock-73760",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLET PERMALOCK",
+    "part_number": "73760",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-bullet-permalock"
+  },
+  {
+    "key": "edelrid-hms-bullet-screw-73816",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLET SCREW",
+    "part_number": "73816",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 74,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-bullet-screw"
+  },
+  {
+    "key": "edelrid-hms-bullet-triple-73817",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLET TRIPLE",
+    "part_number": "73817",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 79,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-bullet-triple"
+  },
+  {
+    "key": "edelrid-hms-bulletproof-screw-73812",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLETPROOF SCREW",
+    "part_number": "73812",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-bulletproof-screw"
+  },
+  {
+    "key": "edelrid-hms-bulletproof-triple-73814",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLETPROOF TRIPLE",
+    "part_number": "73814",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 89,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-bulletproof-triple"
+  },
+  {
+    "key": "edelrid-hms-bulletproof-screw-fg-73813",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLETPROOF SCREW FG",
+    "part_number": "73813",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 84,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/carabiners-and-quickdraws/hms-bulletproof-screw-fg"
+  },
+  {
+    "key": "edelrid-hms-bulletproof-triple-fg-73815",
+    "manufacturer": "Edelrid",
+    "model": "HMS BULLETPROOF TRIPLE FG",
+    "part_number": "73815",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 91,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/carabiners-and-quickdraws/hms-bulletproof-triple-fg"
+  },
+  {
+    "key": "edelrid-hms-bruce-steel-screw-fg-73805",
+    "manufacturer": "Edelrid",
+    "model": "HMS BRUCE STEEL SCREW FG",
+    "part_number": "73805",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 140,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/carabiners-and-quickdraws/hms-bruce-steel-screw-fg"
+  },
+  {
+    "key": "edelrid-hms-bruce-steel-triple-fg-73807",
+    "manufacturer": "Edelrid",
+    "model": "HMS BRUCE STEEL TRIPLE FG",
+    "part_number": "73807",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 142,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/carabiners-and-quickdraws/hms-bruce-steel-triple-fg"
+  },
+  {
+    "key": "edelrid-hms-magnum-screw-73799",
+    "manufacturer": "Edelrid",
+    "model": "HMS MAGNUM SCREW",
+    "part_number": "73799",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-magnum-screw"
+  },
+  {
+    "key": "edelrid-hms-magnum-triple-73818",
+    "manufacturer": "Edelrid",
+    "model": "HMS MAGNUM TRIPLE",
+    "part_number": "73818",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 89,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-magnum-triple"
+  },
+  {
+    "key": "edelrid-hms-magnum-twist-73800",
+    "manufacturer": "Edelrid",
+    "model": "HMS MAGNUM TWIST",
+    "part_number": "73800",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 88,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-magnum-twist"
+  },
+  {
+    "key": "edelrid-hms-strike-screw-73769",
+    "manufacturer": "Edelrid",
+    "model": "HMS STRIKE SCREW",
+    "part_number": "73769",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 57,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-strike-screw"
+  },
+  {
+    "key": "edelrid-hms-strike-triple-73770",
+    "manufacturer": "Edelrid",
+    "model": "HMS STRIKE TRIPLE",
+    "part_number": "73770",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/hms-strike-triple"
+  },
+  {
+    "key": "edelrid-hms-strike-screw-fg-73772",
+    "manufacturer": "Edelrid",
+    "model": "HMS STRIKE SCREW FG",
+    "part_number": "73772",
+    "category": "connector",
+    "standards": [
+      "EN 12275"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/carabiners-and-quickdraws/hms-strike-screw-fg"
+  },
+  {
+    "key": "edelrid-kiwi-screw-73765",
+    "manufacturer": "Edelrid",
+    "model": "KIWI SCREW",
+    "part_number": "73765",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 60,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/kiwi-screw"
+  },
+  {
+    "key": "edelrid-kiwi-triple-73767",
+    "manufacturer": "Edelrid",
+    "model": "KIWI TRIPLE",
+    "part_number": "73767",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/kiwi-triple"
+  },
+  {
+    "key": "edelrid-kiwi-slider-73755",
+    "manufacturer": "Edelrid",
+    "model": "KIWI SLIDER",
+    "part_number": "73755",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 59,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/kiwi-slider"
+  },
+  {
+    "key": "edelrid-oval-power-2500-permalock-85203",
+    "manufacturer": "Edelrid",
+    "model": "OVAL POWER 2500 PERMALOCK",
+    "part_number": "85203",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 73,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/oval-power-2500-permalock"
+  },
+  {
+    "key": "edelrid-oval-power-2500-screw-85204",
+    "manufacturer": "Edelrid",
+    "model": "OVAL POWER 2500 SCREW",
+    "part_number": "85204",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 71,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/oval-power-2500-screw"
+  },
+  {
+    "key": "edelrid-oval-power-2500-triple-85205",
+    "manufacturer": "Edelrid",
+    "model": "OVAL POWER 2500 TRIPLE",
+    "part_number": "85205",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 76,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/oval-power-2500-triple"
+  },
+  {
+    "key": "edelrid-oval-power-steel-ansi-85210",
+    "manufacturer": "Edelrid",
+    "model": "OVAL POWER STEEL ANSI",
+    "part_number": "85210",
+    "category": "connector",
+    "standards": [
+      "EN 362",
+      "ANSI Z359.12"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 240,
+    "strength_kn": 37,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/oval-power-steel-ansi"
+  },
+  {
+    "key": "edelrid-oval-power-steel-triple-85209",
+    "manufacturer": "Edelrid",
+    "model": "OVAL POWER STEEL TRIPLE",
+    "part_number": "85209",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 168,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/oval-power-steel-triple"
+  },
+  {
+    "key": "edelrid-screwlink-10-mm-73798",
+    "manufacturer": "Edelrid",
+    "model": "SCREWLINK 10 MM",
+    "part_number": "73798",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 137,
+    "strength_kn": 55,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/screwlink-10mm"
+  },
+  {
+    "key": "edelrid-screwlink-8-mm-73806",
+    "manufacturer": "Edelrid",
+    "model": "SCREWLINK 8 MM",
+    "part_number": "73806",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 77,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/screwlink-8mm"
+  },
+  {
+    "key": "edelrid-steel-d-twist-88245",
+    "manufacturer": "Edelrid",
+    "model": "STEEL-D TWIST",
+    "part_number": "88245",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 190,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/steel-d-twist"
+  },
+  {
+    "key": "edelrid-steel-hms-screw-88291",
+    "manufacturer": "Edelrid",
+    "model": "STEEL HMS SCREW",
+    "part_number": "88291",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 236,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/steel-hms-screw"
+  },
+  {
+    "key": "edelrid-steel-hms-triple-88292",
+    "manufacturer": "Edelrid",
+    "model": "STEEL HMS TRIPLE",
+    "part_number": "88292",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/steel-hms-triple"
+  },
+  {
+    "key": "edelrid-steel-oval-screw-88248",
+    "manufacturer": "Edelrid",
+    "model": "STEEL OVAL SCREW",
+    "part_number": "88248",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 176,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/steel-oval-screw"
+  },
+  {
+    "key": "edelrid-steel-strong-triple-88247",
+    "manufacturer": "Edelrid",
+    "model": "STEEL STRONG TRIPLE",
+    "part_number": "88247",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 267,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/steel-strong-triple"
+  },
+  {
+    "key": "edelrid-triangle-88294",
+    "manufacturer": "Edelrid",
+    "model": "TRIANGLE",
+    "part_number": "88294",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/triangle"
+  },
+  {
+    "key": "edelrid-twister-triple-21mm-88269",
+    "manufacturer": "Edelrid",
+    "model": "TWISTER TRIPLE 21MM",
+    "part_number": "88269",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 170,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/twister-triple-21mm"
+  },
+  {
+    "key": "edelrid-bulletproof-screw-73811",
+    "manufacturer": "Edelrid",
+    "model": "BULLETPROOF SCREW",
+    "part_number": "73811",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 60,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54530_GAL_KARABINER_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/bulletproof-screw"
+  },
+  {
+    "key": "edelrid-axiom-slider-88272",
+    "manufacturer": "Edelrid",
+    "model": "AXIOM SLIDER",
+    "part_number": "88272",
+    "category": "connector",
+    "standards": [
+      "EN 12275",
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 68,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54640_GAL_Axiom_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/connectors-shop/axiom-slider"
+  },
+  {
+    "key": "edelrid-hand-cruiser-left-88253",
+    "manufacturer": "Edelrid",
+    "model": "HAND CRUISER LEFT",
+    "part_number": "88253",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 200,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54736_GAL_HandCruiser_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/hand-cruiser-left"
+  },
+  {
+    "key": "edelrid-hand-cruiser-right-88254",
+    "manufacturer": "Edelrid",
+    "model": "HAND CRUISER RIGHT",
+    "part_number": "88254",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 200,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54736_GAL_HandCruiser_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/hand-cruiser-right"
+  },
+  {
+    "key": "edelrid-chest-cruiser-88255",
+    "manufacturer": "Edelrid",
+    "model": "CHEST CRUISER",
+    "part_number": "88255",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 120,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54737_GAL_ChestUniCruiser_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/chest-cruiser"
+  },
+  {
+    "key": "edelrid-uni-cruiser-88259",
+    "manufacturer": "Edelrid",
+    "model": "UNI CRUISER",
+    "part_number": "88259",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 126,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54737_GAL_ChestUniCruiser_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/uni-cruiser"
+  },
+  {
+    "key": "edelrid-knee-cruiser-85606",
+    "manufacturer": "Edelrid",
+    "model": "KNEE CRUISER",
+    "part_number": "85606",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 256,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54737_GAL_ChestUniCruiser_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/knee-cruiser"
+  },
+  {
+    "key": "edelrid-foot-cruiser-left-88249",
+    "manufacturer": "Edelrid",
+    "model": "FOOT CRUISER LEFT",
+    "part_number": "88249",
+    "category": "ascender",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 165,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54616_GAL_240x160_Foot_Tree_Cruiser_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/foot-cruiser-left"
+  },
+  {
+    "key": "edelrid-foot-cruiser-right-88250",
+    "manufacturer": "Edelrid",
+    "model": "FOOT CRUISER RIGHT",
+    "part_number": "88250",
+    "category": "ascender",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 165,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54616_GAL_240x160_Foot_Tree_Cruiser_DRUCK.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/rope-clamps-shop/foot-cruiser-right"
+  },
+  {
+    "key": "edelrid-flux-85401",
+    "manufacturer": "Edelrid",
+    "model": "FLUX",
+    "part_number": "85401",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 26,
+    "max_load_kg": 500,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/flux"
+  },
+  {
+    "key": "edelrid-neelix-85400",
+    "manufacturer": "Edelrid",
+    "model": "NEELIX",
+    "part_number": "85400",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 122,
+    "strength_kn": 30,
+    "max_load_kg": 600,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/neelix"
+  },
+  {
+    "key": "edelrid-pike-rescue-85403",
+    "manufacturer": "Edelrid",
+    "model": "PIKE RESCUE",
+    "part_number": "85403",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 262,
+    "strength_kn": 46,
+    "max_load_kg": 900,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/pike-rescue"
+  },
+  {
+    "key": "edelrid-pike-rescue-double-85404",
+    "manufacturer": "Edelrid",
+    "model": "PIKE RESCUE DOUBLE",
+    "part_number": "85404",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 461,
+    "strength_kn": 46,
+    "max_load_kg": 900,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/pike-rescue-double"
+  },
+  {
+    "key": "edelrid-puck-85405",
+    "manufacturer": "Edelrid",
+    "model": "PUCK",
+    "part_number": "85405",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 164,
+    "strength_kn": 40,
+    "max_load_kg": 800,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/puck"
+  },
+  {
+    "key": "edelrid-warp-85402",
+    "manufacturer": "Edelrid",
+    "model": "WARP",
+    "part_number": "85402",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 300,
+    "strength_kn": 32,
+    "max_load_kg": 1000,
+    "manual_url": "https://avs.edelrid.com/images/attribut/5XXXX_GAL_Pulleys_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/warp"
+  },
+  {
+    "key": "edelrid-spoc-73743",
+    "manufacturer": "Edelrid",
+    "model": "SPOC",
+    "part_number": "73743",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 60,
+    "strength_kn": 15,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54477_GAL_SPOC_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/pulleys-shop/spoc"
+  },
+  {
+    "key": "edelrid-bucco-11-6mm-83258",
+    "manufacturer": "Edelrid",
+    "model": "BUCCO 11.6MM",
+    "part_number": "83258",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 92,
+    "strength_kn": 38,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/bucco-11-6mm"
+  },
+  {
+    "key": "edelrid-enduro-static-9-5mm-83249",
+    "manufacturer": "Edelrid",
+    "model": "ENDURO STATIC 9,5MM",
+    "part_number": "83249",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 64,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/enduro-static-9-5mm"
+  },
+  {
+    "key": "edelrid-enduro-static-10-0mm-83250",
+    "manufacturer": "Edelrid",
+    "model": "ENDURO STATIC 10,0MM",
+    "part_number": "83250",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 70,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/enduro-static-10-0mm"
+  },
+  {
+    "key": "edelrid-enduro-static-10-5mm-83251",
+    "manufacturer": "Edelrid",
+    "model": "ENDURO STATIC 10,5MM",
+    "part_number": "83251",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 74,
+    "strength_kn": 34,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/enduro-static-10-5mm"
+  },
+  {
+    "key": "edelrid-enduro-static-11-0-mm-83252",
+    "manufacturer": "Edelrid",
+    "model": "ENDURO STATIC 11,0 MM",
+    "part_number": "83252",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/enduro-static-11-0mm"
+  },
+  {
+    "key": "edelrid-interstatic-protect-11-0mm-83238",
+    "manufacturer": "Edelrid",
+    "model": "INTERSTATIC PROTECT 11,0MM",
+    "part_number": "83238",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 77,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/interstatic-protect-11-0mm"
+  },
+  {
+    "key": "edelrid-jacamar-12-6mm-83248",
+    "manufacturer": "Edelrid",
+    "model": "JACAMAR 12.6MM",
+    "part_number": "83248",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 110,
+    "strength_kn": 34,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/jacamar-12-6mm"
+  },
+  {
+    "key": "edelrid-performance-static-9-0-mm-83257",
+    "manufacturer": "Edelrid",
+    "model": "PERFORMANCE STATIC 9.0 MM",
+    "part_number": "83257",
+    "category": "rope",
+    "standards": [
+      "EN 1891 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 53,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/performance-static-9-0mm"
+  },
+  {
+    "key": "edelrid-performance-static-10-0mm-83204",
+    "manufacturer": "Edelrid",
+    "model": "PERFORMANCE STATIC 10,0MM",
+    "part_number": "83204",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 64,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/performance-static-10-0mm"
+  },
+  {
+    "key": "edelrid-performance-static-10-5mm-83205",
+    "manufacturer": "Edelrid",
+    "model": "PERFORMANCE STATIC 10.5MM",
+    "part_number": "83205",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/performance-static-10-5mm-83205"
+  },
+  {
+    "key": "edelrid-performance-static-11-0-mm-83256",
+    "manufacturer": "Edelrid",
+    "model": "PERFORMANCE STATIC 11.0 MM",
+    "part_number": "83256",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 79,
+    "strength_kn": 34,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/performance-static-11-0mm"
+  },
+  {
+    "key": "edelrid-performance-static-12-0mm-83208",
+    "manufacturer": "Edelrid",
+    "model": "PERFORMANCE STATIC 12,0MM",
+    "part_number": "83208",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 93,
+    "strength_kn": 38,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/performance-static-12-0mm"
+  },
+  {
+    "key": "edelrid-powerstatic-11-0mm-83225",
+    "manufacturer": "Edelrid",
+    "model": "POWERSTATIC 11,0MM",
+    "part_number": "83225",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 81,
+    "strength_kn": 29,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/powerstatic-11-0mm"
+  },
+  {
+    "key": "edelrid-prostatic-synctec-10-5mm-83236",
+    "manufacturer": "Edelrid",
+    "model": "PROSTATIC SYNCTEC 10,5MM",
+    "part_number": "83236",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 79,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/prostatic-synctec-10-5mm"
+  },
+  {
+    "key": "edelrid-prostatic-synctec-11-0mm-83237",
+    "manufacturer": "Edelrid",
+    "model": "PROSTATIC SYNCTEC 11,0MM",
+    "part_number": "83237",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": 38,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/prostatic-synctec-11-0mm"
+  },
+  {
+    "key": "edelrid-static-low-stretch-10-5mm-83211",
+    "manufacturer": "Edelrid",
+    "model": "STATIC LOW STRETCH 10,5MM",
+    "part_number": "83211",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 74,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/static-low-stretch-10-5mm"
+  },
+  {
+    "key": "edelrid-static-low-stretch-11-0mm-83213",
+    "manufacturer": "Edelrid",
+    "model": "STATIC LOW STRETCH 11,0MM",
+    "part_number": "83213",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 34,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/static-low-stretch-11-0mm"
+  },
+  {
+    "key": "edelrid-woodpecker-11-7mm-83235",
+    "manufacturer": "Edelrid",
+    "model": "WOODPECKER 11,7MM",
+    "part_number": "83235",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 94,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/woodpecker-11-7mm"
+  },
+  {
+    "key": "edelrid-x-p-e-12-3mm-88951",
+    "manufacturer": "Edelrid",
+    "model": "X-P*E 12,3MM",
+    "part_number": "88951",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 118,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/x-p-e-12-3mm"
+  },
+  {
+    "key": "edelrid-pintail-10-0mm-71349",
+    "manufacturer": "Edelrid",
+    "model": "PINTAIL 10,0MM",
+    "part_number": "71349",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 70,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/pintail-10-0mm"
+  },
+  {
+    "key": "edelrid-pintail-lite-9-0mm-71348",
+    "manufacturer": "Edelrid",
+    "model": "PINTAIL LITE 9,0MM",
+    "part_number": "71348",
+    "category": "rope",
+    "standards": [
+      "EN 1891 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 58,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54518_GAL_Static_Seil_ANSICHT_DINA4_Homepage_1.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/pintail-lite-9-0mm"
+  },
+  {
+    "key": "edelrid-dynamite-11-0mm-83241",
+    "manufacturer": "Edelrid",
+    "model": "DYNAMITE 11,0MM",
+    "part_number": "83241",
+    "category": "rope",
+    "standards": [
+      "EN 892"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 78,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/ropes/dynamite-11-0mm"
+  },
+  {
+    "key": "edelrid-boa-9-8mm-71079",
+    "manufacturer": "Edelrid",
+    "model": "BOA 9,8MM",
+    "part_number": "71079",
+    "category": "rope",
+    "standards": [
+      "EN 892",
+      "UIAA 101"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/ropes/boa-9-8mm"
+  },
+  {
+    "key": "edelrid-boa-gym-9-8mm-71281",
+    "manufacturer": "Edelrid",
+    "model": "BOA GYM 9,8MM",
+    "part_number": "71281",
+    "category": "rope",
+    "standards": [
+      "EN 892",
+      "UIAA 101"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 68,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/ropes/boa-gym-9-8mm"
+  },
+  {
+    "key": "edelrid-python-10-0mm-71080",
+    "manufacturer": "Edelrid",
+    "model": "PYTHON 10,0MM",
+    "part_number": "71080",
+    "category": "rope",
+    "standards": [
+      "EN 892",
+      "UIAA 101"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 64,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/ropes/python-10-0mm"
+  },
+  {
+    "key": "edelrid-tower-10-5mm-71057",
+    "manufacturer": "Edelrid",
+    "model": "TOWER 10,5MM",
+    "part_number": "71057",
+    "category": "rope",
+    "standards": [
+      "EN 892",
+      "UIAA 101"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 69,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/ropes/tower-10-5mm"
+  },
+  {
+    "key": "edelrid-tower-lite-10-0mm-71220",
+    "manufacturer": "Edelrid",
+    "model": "TOWER LITE 10,0MM",
+    "part_number": "71220",
+    "category": "rope",
+    "standards": [
+      "EN 892",
+      "UIAA 101"
+    ],
+    "material": "textile",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 66,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54517_GAL_Dynamic_Ropes_ANSICHT_DINA4_Homepage.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/ropes/tower-lite-10-0mm"
+  },
+  {
+    "key": "edelrid-smart-belay-x-76035",
+    "manufacturer": "Edelrid",
+    "model": "SMART BELAY X",
+    "part_number": "76035",
+    "category": "lanyard",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1400,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54624_GAL_SmartBelay_X_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/professional/smart-belay/smart-belay-x"
+  },
+  {
+    "key": "edelrid-cable-comfort-vi-74340",
+    "manufacturer": "Edelrid",
+    "model": "CABLE COMFORT VI",
+    "part_number": "74340",
+    "category": "via_ferrata",
+    "standards": [
+      "EN 12275",
+      "EN 958"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 577,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54743_GAL_Klettersteigset_Addendum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/via-ferrata/cable-comfort"
+  },
+  {
+    "key": "edelrid-cable-comfort-tri-74370",
+    "manufacturer": "Edelrid",
+    "model": "CABLE COMFORT TRI",
+    "part_number": "74370",
+    "category": "via_ferrata",
+    "standards": [
+      "EN 12275",
+      "EN 958"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 532,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54743_GAL_Klettersteigset_Addendum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/via-ferrata/cable-comfort-tri"
+  },
+  {
+    "key": "edelrid-cable-kit-vi-74341",
+    "manufacturer": "Edelrid",
+    "model": "CABLE KIT VI",
+    "part_number": "74341",
+    "category": "via_ferrata",
+    "standards": [
+      "EN 12275",
+      "EN 958"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 514,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54743_GAL_Klettersteigset_Addendum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/via-ferrata/cable-kit"
+  },
+  {
+    "key": "edelrid-cable-kit-ultralite-vii-74371",
+    "manufacturer": "Edelrid",
+    "model": "CABLE KIT ULTRALITE VII",
+    "part_number": "74371",
+    "category": "via_ferrata",
+    "standards": [
+      "EN 12275",
+      "EN 958"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 299,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54743_GAL_Klettersteigset_Addendum_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/via-ferrata/cable-kit-ultralite"
+  },
+  {
+    "key": "edelrid-via-ferrata-belay-kit-71678",
+    "manufacturer": "Edelrid",
+    "model": "VIA FERRATA BELAY KIT",
+    "part_number": "71678",
+    "category": "via_ferrata",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "mixed",
+    "lifespan_years": 14,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://avs.edelrid.com/images/attribut/54509_GAL_Via_Ferrata_Belay_Kit_ANSICHT.pdf",
+    "product_url": "https://edelrid.com/int-en/sport/via-ferrata/via-ferrata-belay-kit"
+  }
+]

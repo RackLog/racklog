@@ -1,0 +1,41 @@
+[
+  {
+    "key": "coudou-pro-zaza2-cs-evo-629-084",
+    "manufacturer": "Coudou Pro",
+    "model": "ZAZA2 CS EVO",
+    "part_number": "629.084",
+    "category": "connector",
+    "standards": [
+      "EN 17109",
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://www.coudoupro.com/_files/ugd/9d7538_e6a24f4c762846078ce59b11a52a466e.pdf",
+    "product_url": "https://www.coudoupro.com/en/ligne-de-vie-adultes-zaza2"
+  },
+  {
+    "key": "coudou-pro-zaza-cs-evo",
+    "manufacturer": "Coudou Pro",
+    "model": "ZAZA CS EVO",
+    "part_number": "",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.coudoupro.com/_files/ugd/9d7538_02524bf15f6948769110c64800b4cec9.pdf",
+    "product_url": "https://www.coudoupro.com/en/ligne-de-vie-enfants-zaza1"
+  }
+]

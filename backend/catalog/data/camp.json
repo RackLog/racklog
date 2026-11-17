@@ -1,0 +1,1663 @@
+[
+  {
+    "key": "camp-gt-turbo-278001",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GT TURBO",
+    "part_number": "278001",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813",
+      "EN 12277"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2200,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1950"
+  },
+  {
+    "key": "camp-gt-219301",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GT",
+    "part_number": "219301",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2080,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2172"
+  },
+  {
+    "key": "camp-gt-xt-266101",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GT XT",
+    "part_number": "266101",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813",
+      "ANSI Z359.11"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2600,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1781"
+  },
+  {
+    "key": "camp-access-sit-196205",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ACCESS SIT",
+    "part_number": "196205",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1500,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/389"
+  },
+  {
+    "key": "camp-gt-sit-216501",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GT SIT",
+    "part_number": "216501",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1360,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1519"
+  },
+  {
+    "key": "camp-gt-chest-216602",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GT CHEST",
+    "part_number": "216602",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 655,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1520"
+  },
+  {
+    "key": "camp-golden-top-evo-alu-094122",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GOLDEN TOP EVO ALU",
+    "part_number": "094122",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2020,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/393"
+  },
+  {
+    "key": "camp-golden-top-plus-092121",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GOLDEN TOP PLUS",
+    "part_number": "092121",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2040,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/396"
+  },
+  {
+    "key": "camp-gravity-126501",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GRAVITY",
+    "part_number": "126501",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1810,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/404"
+  },
+  {
+    "key": "camp-orbital-2120",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ORBITAL",
+    "part_number": "2120",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1330,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/861"
+  },
+  {
+    "key": "camp-vertical-plus-370801",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "VERTICAL PLUS",
+    "part_number": "370801",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1610,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/4024"
+  },
+  {
+    "key": "camp-vertical-370701",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "VERTICAL",
+    "part_number": "370701",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1120,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/4023"
+  },
+  {
+    "key": "camp-swifty-vest-216801",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SWIFTY VEST",
+    "part_number": "216801",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1420,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1522"
+  },
+  {
+    "key": "camp-swifty-light-216701",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SWIFTY LIGHT",
+    "part_number": "216701",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1080,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1521"
+  },
+  {
+    "key": "camp-quantum-2121",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "QUANTUM",
+    "part_number": "2121",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 900,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/862"
+  },
+  {
+    "key": "camp-basic-duo-1275t",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "BASIC DUO",
+    "part_number": "1275T",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 800,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/414"
+  },
+  {
+    "key": "camp-easy-belt-1268",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "EASY BELT",
+    "part_number": "1268",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 520,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/417"
+  },
+  {
+    "key": "camp-tree-access-evo-2163t",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TREE ACCESS EVO",
+    "part_number": "2163T",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813",
+      "ANSI Z133"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1960,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1948"
+  },
+  {
+    "key": "camp-ares-0747",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ARES",
+    "part_number": "0747",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365",
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1524"
+  },
+  {
+    "key": "camp-ares-air-0748",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ARES AIR",
+    "part_number": "0748",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 475,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1525"
+  },
+  {
+    "key": "camp-skylor-plus-0209",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SKYLOR PLUS",
+    "part_number": "0209",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 495,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/497"
+  },
+  {
+    "key": "camp-safety-star-0211",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SAFETY STAR",
+    "part_number": "0211",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/495"
+  },
+  {
+    "key": "camp-armour-pro-2644",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ARMOUR PRO",
+    "part_number": "2644",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 360,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2184"
+  },
+  {
+    "key": "camp-titan-212701",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TITAN",
+    "part_number": "212701",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 385,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1804"
+  },
+  {
+    "key": "camp-retexo-5000",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "RETEXO",
+    "part_number": "5000",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 245,
+    "strength_kn": 15,
+    "max_load_kg": 130,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2302"
+  },
+  {
+    "key": "camp-retexo-rewind-7050101",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "RETEXO REWIND",
+    "part_number": "7050101",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 980,
+    "strength_kn": 15,
+    "max_load_kg": 130,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2303"
+  },
+  {
+    "key": "camp-retexo-rope-5050101",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "RETEXO ROPE",
+    "part_number": "5050101",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 710,
+    "strength_kn": 15,
+    "max_load_kg": 130,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2305"
+  },
+  {
+    "key": "camp-shock-absorber-25-cm-2029",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SHOCK ABSORBER 25 cm",
+    "part_number": "2029",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 225,
+    "strength_kn": 15,
+    "max_load_kg": 100,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/534"
+  },
+  {
+    "key": "camp-shock-absorber-rewind-7030101",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SHOCK ABSORBER REWIND",
+    "part_number": "7030101",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 980,
+    "strength_kn": 15,
+    "max_load_kg": 100,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/966"
+  },
+  {
+    "key": "camp-rope-lanyard-2030050c",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ROPE LANYARD",
+    "part_number": "2030050C",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 95,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/538"
+  },
+  {
+    "key": "camp-webbing-lanyard-2030050f",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "WEBBING LANYARD",
+    "part_number": "2030050F",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 55,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/539"
+  },
+  {
+    "key": "camp-rope-adjuster-203111",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ROPE ADJUSTER",
+    "part_number": "203111",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 525,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/429"
+  },
+  {
+    "key": "camp-gyro-lanyard-single-348401",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GYRO LANYARD SINGLE",
+    "part_number": "348401",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 540,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3774"
+  },
+  {
+    "key": "camp-temporary-lifeline-18-m-1095",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TEMPORARY LIFELINE 18 m",
+    "part_number": "1095",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B/C",
+      "CEN/TS 16415"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 3000,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1764"
+  },
+  {
+    "key": "camp-truck-loop-2034060",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TRUCK LOOP",
+    "part_number": "2034060",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B",
+      "CEN/TS 16415",
+      "ANSI Z359.1"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 110,
+    "strength_kn": 45,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/505"
+  },
+  {
+    "key": "camp-express-sling-3130060",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "EXPRESS SLING",
+    "part_number": "3130060",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B",
+      "EN 566",
+      "CEN/TS 16415",
+      "ANSI Z359.18"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 55,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3336"
+  },
+  {
+    "key": "camp-anchor-webbing-2032080",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ANCHOR WEBBING",
+    "part_number": "2032080",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B",
+      "CEN/TS 16415",
+      "ANSI Z359.1"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 300,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/501"
+  },
+  {
+    "key": "camp-anchor-cable-3376050",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ANCHOR CABLE",
+    "part_number": "3376050",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B",
+      "EN 566",
+      "CEN/TS 16415",
+      "ANSI Z359.18"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 220,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/875"
+  },
+  {
+    "key": "camp-gyro3-2940",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GYRO3",
+    "part_number": "2940",
+    "category": "other",
+    "standards": [
+      "ANSI Z359.12"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 155,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2307"
+  },
+  {
+    "key": "camp-swivel-1393",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SWIVEL",
+    "part_number": "1393",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 150,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/504"
+  },
+  {
+    "key": "camp-anchorpro-4-371201",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ANCHORPRO 4",
+    "part_number": "371201",
+    "category": "anchor",
+    "standards": [
+      "EN 17961",
+      "ANSI Z359.12"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 77,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/4045"
+  },
+  {
+    "key": "camp-giant-0997",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GIANT",
+    "part_number": "0997",
+    "category": "descender",
+    "standards": [
+      "EN 12841 A/B/C",
+      "EN 341 2A",
+      "EN 15151-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 540,
+    "strength_kn": 20,
+    "max_load_kg": 250,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2042"
+  },
+  {
+    "key": "camp-wizard-3499",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "WIZARD",
+    "part_number": "3499",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2A",
+      "EN 15151-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 315,
+    "strength_kn": 12,
+    "max_load_kg": 200,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3895"
+  },
+  {
+    "key": "camp-druid-2232",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "DRUID",
+    "part_number": "2232",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2A",
+      "EN 15151-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 12,
+    "max_load_kg": 200,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1265"
+  },
+  {
+    "key": "camp-druid-pro-2233",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "DRUID PRO",
+    "part_number": "2233",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2A",
+      "EN 15151-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 12,
+    "max_load_kg": 200,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1691"
+  },
+  {
+    "key": "camp-otto-wings-1232",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OTTO WINGS",
+    "part_number": "1232",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/517"
+  },
+  {
+    "key": "camp-goblin-0999",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GOBLIN",
+    "part_number": "0999",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 12841 A/B",
+      "EN 353-2",
+      "ANSI Z359.1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 15,
+    "max_load_kg": 200,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/983"
+  },
+  {
+    "key": "camp-turbohand-2634",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TURBOHAND",
+    "part_number": "2634",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 185,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2154"
+  },
+  {
+    "key": "camp-solo-2-2257v",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SOLO 2",
+    "part_number": "2257V",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1335"
+  },
+  {
+    "key": "camp-turbochest-2256v",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TURBOCHEST",
+    "part_number": "2256V",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 105,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1334"
+  },
+  {
+    "key": "camp-lift-1175",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "LIFT",
+    "part_number": "1175",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 95,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/462"
+  },
+  {
+    "key": "camp-turbofoot-evo-3261v",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TURBOFOOT EVO",
+    "part_number": "3261V",
+    "category": "ascender",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3563"
+  },
+  {
+    "key": "camp-turbolock-3185",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TURBOLOCK",
+    "part_number": "3185",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 198,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3399"
+  },
+  {
+    "key": "camp-sphinx-2152",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SPHINX",
+    "part_number": "2152",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 95,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1508"
+  },
+  {
+    "key": "camp-sphinx-pro-2153",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "SPHINX PRO",
+    "part_number": "2153",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1509"
+  },
+  {
+    "key": "camp-tethys-2154",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TETHYS",
+    "part_number": "2154",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 100,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1510"
+  },
+  {
+    "key": "camp-dryad-2156",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "DRYAD",
+    "part_number": "2156",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 170,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1512"
+  },
+  {
+    "key": "camp-naiad-2158",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "NAIAD",
+    "part_number": "2158",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 44,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1514"
+  },
+  {
+    "key": "camp-janus-2160",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "JANUS",
+    "part_number": "2160",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 400,
+    "strength_kn": 38,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1516"
+  },
+  {
+    "key": "camp-cobra-2-2074",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "COBRA 2",
+    "part_number": "2074",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1025,
+    "strength_kn": null,
+    "max_load_kg": 110,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/471"
+  },
+  {
+    "key": "camp-cobra-10-2076v",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "COBRA 10",
+    "part_number": "2076V",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 4800,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/472"
+  },
+  {
+    "key": "camp-tripos-3507",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TRIPOS",
+    "part_number": "3507",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 20000,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3787"
+  },
+  {
+    "key": "camp-tripod-evo-1883",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "TRIPOD EVO",
+    "part_number": "1883",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 17000,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/477"
+  },
+  {
+    "key": "camp-rescue-lifting-device-0284",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "RESCUE LIFTING DEVICE",
+    "part_number": "0284",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 13000,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/459"
+  },
+  {
+    "key": "camp-iridium-10-5-mm-2810",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "IRIDIUM 10.5 mm",
+    "part_number": "2810",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 68,
+    "strength_kn": 29.2,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2003"
+  },
+  {
+    "key": "camp-iridium-11-mm-2811",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "IRIDIUM 11 mm",
+    "part_number": "2811",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 76,
+    "strength_kn": 34.8,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2004"
+  },
+  {
+    "key": "camp-prium-10-5-mm-2815",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "PRIUM 10.5 mm",
+    "part_number": "2815",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 28.5,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2190"
+  },
+  {
+    "key": "camp-oval-pro-lock-1455",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL PRO LOCK",
+    "part_number": "1455",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 180,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/955"
+  },
+  {
+    "key": "camp-oval-pro-3lock-1456",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL PRO 3LOCK",
+    "part_number": "1456",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 210,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/956"
+  },
+  {
+    "key": "camp-oval-standard-lock-0981e",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL STANDARD LOCK",
+    "part_number": "0981E",
+    "category": "connector",
+    "standards": [
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/94"
+  },
+  {
+    "key": "camp-d-pro-lock-1877",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "D PRO LOCK",
+    "part_number": "1877",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/95"
+  },
+  {
+    "key": "camp-d-pro-3lock-187702",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "D PRO 3LOCK",
+    "part_number": "187702",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1609"
+  },
+  {
+    "key": "camp-atom-lock-292101",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ATOM LOCK",
+    "part_number": "292101",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/2276"
+  },
+  {
+    "key": "camp-orbit-lock-292901",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ORBIT LOCK",
+    "part_number": "292901",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 45,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/79"
+  },
+  {
+    "key": "camp-oval-xl-lock-2123",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL XL LOCK",
+    "part_number": "2123",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 71,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1531"
+  },
+  {
+    "key": "camp-oval-xl-3lock-2125",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL XL 3LOCK",
+    "part_number": "2125",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 77,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1533"
+  },
+  {
+    "key": "camp-atlas-lock-137304",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "ATLAS LOCK",
+    "part_number": "137304",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 87,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/948"
+  },
+  {
+    "key": "camp-guide-xl-lock-136301",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "GUIDE XL LOCK",
+    "part_number": "136301",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/945"
+  },
+  {
+    "key": "camp-hms-belay-lock-1176",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "HMS BELAY LOCK",
+    "part_number": "1176",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/87"
+  },
+  {
+    "key": "camp-hook-54-mm-2017",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "HOOK 54 mm",
+    "part_number": "2017",
+    "category": "connector",
+    "standards": [
+      "EN 362 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 470,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/432"
+  },
+  {
+    "key": "camp-hook-60-mm-0984",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "HOOK 60 mm",
+    "part_number": "0984",
+    "category": "connector",
+    "standards": [
+      "EN 362 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 480,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/433"
+  },
+  {
+    "key": "camp-hook-110-mm-098401e",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "HOOK 110 mm",
+    "part_number": "098401E",
+    "category": "connector",
+    "standards": [
+      "EN 362 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 985,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/434"
+  },
+  {
+    "key": "camp-oval-quick-link-steel-8-mm-0934",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "OVAL QUICK LINK STEEL 8 mm",
+    "part_number": "0934",
+    "category": "connector",
+    "standards": [
+      "EN 12275 Q",
+      "EN 362 Q"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 81,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/1611"
+  },
+  {
+    "key": "camp-thor-3242",
+    "manufacturer": "C.A.M.P. Safety",
+    "model": "THOR",
+    "part_number": "3242",
+    "category": "connector",
+    "standards": [
+      "EN 12275 Q",
+      "EN 362 M",
+      "EN 17109",
+      "EN 17961",
+      "ANSI Z359.12"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 73,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://www.camp.it/d/ot/en/work/product/3541"
+  }
+]

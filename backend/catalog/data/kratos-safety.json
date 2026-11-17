@@ -1,0 +1,675 @@
+[
+  {
+    "key": "kratos-safety-hybrid-airtech-2-fa-10-218-00",
+    "manufacturer": "Kratos Safety",
+    "model": "HYBRID AIRTECH 2",
+    "part_number": "FA 10 218 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2400,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/hybrid-airtech-2-harnais-antichute-3-points-daccrochage-avec-ceinture-extra-confort"
+  },
+  {
+    "key": "kratos-safety-tower-hybrid-airtech-fa-10-218-00p",
+    "manufacturer": "Kratos Safety",
+    "model": "TOWER HYBRID AIRTECH",
+    "part_number": "FA 10 218 00P",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2420,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/tower-hybrid-airtech-harnais-antichute-3-points-daccrochage-avec-ceinture-extra-confort-pour-travail-sur-pylone"
+  },
+  {
+    "key": "kratos-safety-wind-hybrid-airtech-fa-10-218-00w",
+    "manufacturer": "Kratos Safety",
+    "model": "WIND HYBRID AIRTECH",
+    "part_number": "FA 10 218 00W",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/wind-hybrid-airtech-harnais-antichute-4-points-daccrochage-avec-ceinture-extra-confort-pour-travail-sur-eolienne"
+  },
+  {
+    "key": "kratos-safety-airtech-2-fa-10-219-00",
+    "manufacturer": "Kratos Safety",
+    "model": "AIRTECH 2",
+    "part_number": "FA 10 219 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2230,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/airtech-2-harnais-antichute-2-points-daccrochage-avec-ceinture-extra-confort-pour-travail-en-suspension"
+  },
+  {
+    "key": "kratos-safety-adventure-fa-10-305-01",
+    "manufacturer": "Kratos Safety",
+    "model": "ADVENTURE",
+    "part_number": "FA 10 305 01",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1880,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/adventure-harnais-antichute-avec-sac-a-dos-integre"
+  },
+  {
+    "key": "kratos-safety-flyin-1-fa-10-101-00",
+    "manufacturer": "Kratos Safety",
+    "model": "FLY'IN 1",
+    "part_number": "FA 10 101 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1670,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/flyin-1-harnais-antichute-extra-confort-2-points-daccrochage"
+  },
+  {
+    "key": "kratos-safety-flyin-2-fa-10-201-00",
+    "manufacturer": "Kratos Safety",
+    "model": "FLY'IN 2",
+    "part_number": "FA 10 201 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/flyin-2-harnais-antichute-2-pts-daccrochage-avec-ceinture-extra-confort"
+  },
+  {
+    "key": "kratos-safety-flyin-3-fa-10-202-00",
+    "manufacturer": "Kratos Safety",
+    "model": "FLY'IN 3",
+    "part_number": "FA 10 202 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/flyin-3-harnais-de-suspension-2-pts-daccrochage-avec-ceinture-extra-confort"
+  },
+  {
+    "key": "kratos-safety-flyin-4-fa-10-404-00",
+    "manufacturer": "Kratos Safety",
+    "model": "FLY'IN 4",
+    "part_number": "FA 10 404 00",
+    "category": "harness",
+    "standards": [
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1540,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/flyin-4-baudrier-de-maintien-au-travail"
+  },
+  {
+    "key": "kratos-safety-speedair-2-fa-10-117-00",
+    "manufacturer": "Kratos Safety",
+    "model": "SPEED'AIR 2",
+    "part_number": "FA 10 117 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1500,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/speedair-2-harnais-antichute-2-points-daccrochage"
+  },
+  {
+    "key": "kratos-safety-speedair-3-fa-10-217-00",
+    "manufacturer": "Kratos Safety",
+    "model": "SPEED'AIR 3",
+    "part_number": "FA 10 217 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2140,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/speedair-3-harnais-antichute-2-points-daccrochage-avec-ceinture-confort"
+  },
+  {
+    "key": "kratos-safety-speedair-4-fa-10-207-00",
+    "manufacturer": "Kratos Safety",
+    "model": "SPEED'AIR 4",
+    "part_number": "FA 10 207 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/speedair-4-harnais-antichute-2-points-daccrochage-avec-ceinture-rotative"
+  },
+  {
+    "key": "kratos-safety-speed-air-5-fa-10-206-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "SPEED AIR 5",
+    "part_number": "FA 10 206 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2460,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/speed-air-5-harnais-antichute-2-points-daccrochage-avec-ceinture-confort-pour-travail-en-suspension"
+  },
+  {
+    "key": "kratos-safety-ximo-1-fa-10-104-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "XIMO 1",
+    "part_number": "FA 10 104 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/ximo-1-harnais-antichute-confortable-avec-2-points-dattache-et-coussinets-de-cuisses"
+  },
+  {
+    "key": "kratos-safety-ximo-2-fa-10-204-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "XIMO 2",
+    "part_number": "FA 10 204 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/ximo-2-harnais-a-2-points-avec-ceinture-confort-et-coussinets-pour-les-jambes"
+  },
+  {
+    "key": "kratos-safety-akros-1-fa-10-105-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "AKROS 1",
+    "part_number": "FA 10 105 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/akros-1-harnais-antichute-2-points-daccrochage-avec-boucles-automatiques"
+  },
+  {
+    "key": "kratos-safety-akros-2-fa-10-111-00",
+    "manufacturer": "Kratos Safety",
+    "model": "AKROS 2",
+    "part_number": "FA 10 111 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1590,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/akros-2-harnais-antichute-3-points-daccrochage"
+  },
+  {
+    "key": "kratos-safety-akros-3-fa-10-205-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "AKROS 3",
+    "part_number": "FA 10 205 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/akros-3-harnais-antichute-2-points-daccrochage-ceinture-et-boucles-automatiques"
+  },
+  {
+    "key": "kratos-safety-akros-4-fa-10-401-00",
+    "manufacturer": "Kratos Safety",
+    "model": "AKROS 4",
+    "part_number": "FA 10 401 00",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 650,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/akros-4-ceinture-de-maintien-au-travail-confort-avec-boucle-automatique"
+  },
+  {
+    "key": "kratos-safety-move-3-fa-10-107-00a",
+    "manufacturer": "Kratos Safety",
+    "model": "MOVE 3",
+    "part_number": "FA 10 107 00A",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1540,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/move-3-harnais-specifique-echafaudage"
+  },
+  {
+    "key": "kratos-safety-karl-fa-10-301-00",
+    "manufacturer": "Kratos Safety",
+    "model": "KARL",
+    "part_number": "FA 10 301 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1730,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/karl-harnais-gilet-multi-poches"
+  },
+  {
+    "key": "kratos-safety-reflex-fa-10-302-00",
+    "manufacturer": "Kratos Safety",
+    "model": "REFLEX",
+    "part_number": "FA 10 302 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN ISO 20471"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1780,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/reflex-harnais-gilet-haute-visibilite"
+  },
+  {
+    "key": "kratos-safety-reflex-3-fa-10-304-00",
+    "manufacturer": "Kratos Safety",
+    "model": "REFLEX 3",
+    "part_number": "FA 10 304 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1720,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/reflex-3-harnais-antichute-2-points-daccrochage-avec-sangle-et-gilet-haute-visibilite"
+  },
+  {
+    "key": "kratos-safety-reflex-4-fa-10-115-00",
+    "manufacturer": "Kratos Safety",
+    "model": "REFLEX 4",
+    "part_number": "FA 10 115 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1490,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/reflex-4-harnais-antichute-2-points-daccrochage-avec-sangle-haute-visibilite"
+  },
+  {
+    "key": "kratos-safety-mune-3-fa-10-105-00",
+    "manufacturer": "Kratos Safety",
+    "model": "MUNE 3",
+    "part_number": "FA 10 105 00",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1190,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/mune-3-harnais-antichute-2-points-daccrochage"
+  },
+  {
+    "key": "kratos-safety-mune-3r-fa-10-106-00",
+    "manufacturer": "Kratos Safety",
+    "model": "MUNE 3R",
+    "part_number": "FA 10 106 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 1497"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1360,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/mune-3r-harnais-antichute-2-points-daccrochage-avec-sangle-devacuation"
+  },
+  {
+    "key": "kratos-safety-mune-4-fa-10-204-00",
+    "manufacturer": "Kratos Safety",
+    "model": "MUNE 4",
+    "part_number": "FA 10 204 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1760,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/mune-4-harnais-antichute-2-points-daccrochage-et-ceinture"
+  },
+  {
+    "key": "kratos-safety-mune-5-fa-10-205-00",
+    "manufacturer": "Kratos Safety",
+    "model": "MUNE 5",
+    "part_number": "FA 10 205 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1920,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/mune-5-harnais-antichute-2-points-daccrochage-et-ceinture"
+  },
+  {
+    "key": "kratos-safety-mune-6-fa-10-213-00",
+    "manufacturer": "Kratos Safety",
+    "model": "MUNE 6",
+    "part_number": "FA 10 213 00",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2150,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/mune-6-harnais-antichute-pour-travail-en-suspension"
+  },
+  {
+    "key": "kratos-safety-kalypso-10-m-galvanised-cable-integrated-rescue-winch-fa-20-401-10",
+    "manufacturer": "Kratos Safety",
+    "model": "KALYPSO 10 m (galvanised cable, integrated rescue winch)",
+    "part_number": "FA 20 401 10",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 7400,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/kalypso-cable-acier-galvanise-antichute-a-rappel-automatique-10-m-avec-treuil-de-sauvetage-integre"
+  },
+  {
+    "key": "kratos-safety-kalypso-20-m-galvanised-cable-integrated-rescue-winch-fa-20-401-20",
+    "manufacturer": "Kratos Safety",
+    "model": "KALYPSO 20 m (galvanised cable, integrated rescue winch)",
+    "part_number": "FA 20 401 20",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 9200,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/kalypso-antichute-a-rappel-automatique-avec-cable-acier-galvanise-lg-20-m-avec-treuil-de-sauvetage-integre"
+  },
+  {
+    "key": "kratos-safety-kalypso-30-m-galvanised-cable-integrated-rescue-winch-fa-20-401-30",
+    "manufacturer": "Kratos Safety",
+    "model": "KALYPSO 30 m (galvanised cable, integrated rescue winch)",
+    "part_number": "FA 20 401 30",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "EN 1496 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 14800,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/kalypso-antichute-a-rappel-automatique-avec-systeme-de-recuperation-integre-lg-30-m"
+  },
+  {
+    "key": "kratos-safety-fox-hp1020000b",
+    "manufacturer": "Kratos Safety",
+    "model": "FOX",
+    "part_number": "HP1020000B",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/casque-de-securite-fox-en-12492"
+  },
+  {
+    "key": "kratos-safety-wolf-hp1030000b",
+    "manufacturer": "Kratos Safety",
+    "model": "WOLF",
+    "part_number": "HP1030000B",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://kratossafety.com/products/casque-de-chantier-wolf-en397"
+  }
+]

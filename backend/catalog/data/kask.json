@@ -1,0 +1,685 @@
+[
+  {
+    "key": "kask-primero-air-hi-viz-whe00114",
+    "manufacturer": "Kask",
+    "model": "PRIMERO AIR HI VIZ",
+    "part_number": "WHE00114",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_primero-air_hi-viz_after-01-25.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-air-hi-viz_24_94.htm"
+  },
+  {
+    "key": "kask-primero-air-whe00113",
+    "manufacturer": "Kask",
+    "model": "PRIMERO AIR",
+    "part_number": "WHE00113",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_primero-air_after-01-25.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-air_24_93.htm"
+  },
+  {
+    "key": "kask-primero-hi-viz-whe00112",
+    "manufacturer": "Kask",
+    "model": "PRIMERO HI VIZ",
+    "part_number": "WHE00112",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_primero_hi-viz_after-01-25.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-hi-viz_24_116.htm"
+  },
+  {
+    "key": "kask-primero-pl-hi-viz-whe00116",
+    "manufacturer": "Kask",
+    "model": "PRIMERO PL HI VIZ",
+    "part_number": "WHE00116",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual-primero-en12492-after-2025.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-pl-hi-viz_24_96.htm"
+  },
+  {
+    "key": "kask-primero-pl-whe00115",
+    "manufacturer": "Kask",
+    "model": "PRIMERO PL",
+    "part_number": "WHE00115",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual-primero-en12492-after-2025.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-pl_24_95.htm"
+  },
+  {
+    "key": "kask-primero-whe00111",
+    "manufacturer": "Kask",
+    "model": "PRIMERO",
+    "part_number": "WHE00111",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 460,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_primero_after-01-25.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero.htm"
+  },
+  {
+    "key": "kask-quantum-cabrio-whe00143",
+    "manufacturer": "Kask",
+    "model": "QUANTUM CABRIO",
+    "part_number": "WHE00143",
+    "category": "helmet",
+    "standards": [
+      "EN 16471",
+      "EN 16473",
+      "EN 12492",
+      "EN 1385"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 670,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_quantum-cabrio.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/quantum-cabrio_24_137.htm"
+  },
+  {
+    "key": "kask-quantum-whe00142",
+    "manufacturer": "Kask",
+    "model": "QUANTUM",
+    "part_number": "WHE00142",
+    "category": "helmet",
+    "standards": [
+      "EN 16471",
+      "EN 16473",
+      "EN 1385",
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 670,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_quantum.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/quantum_24_136.htm"
+  },
+  {
+    "key": "kask-superplasma-aq-hi-viz-whe00105",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA AQ HI VIZ",
+    "part_number": "WHE00105",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 390,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/superplasma-aq-hi-viz-ce-after-06-24-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-aq-hi-viz_24_98.htm"
+  },
+  {
+    "key": "kask-superplasma-aq-whe00104",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA AQ",
+    "part_number": "WHE00104",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 390,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/superplasma-aq-ce-after-06-24-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-aq_24_97.htm"
+  },
+  {
+    "key": "kask-superplasma-hp-visor-whe00107",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA HP VISOR",
+    "part_number": "WHE00107",
+    "category": "helmet",
+    "standards": [
+      "EN 14052"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_superplasma-hp-visor-after-06-24.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-hp-visor_24_100.htm"
+  },
+  {
+    "key": "kask-superplasma-hp-whe00106",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA HP",
+    "part_number": "WHE00106",
+    "category": "helmet",
+    "standards": [
+      "EN 14052"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_superplasma-hp-after-06-24.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-hp_24_99.htm"
+  },
+  {
+    "key": "kask-superplasma-pl-hi-viz-whe00109",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA PL HI VIZ",
+    "part_number": "WHE00109",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 420,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/superplasma-pl-hi-viz-ce-after-06-24-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-pl-hi-viz_24_102.htm"
+  },
+  {
+    "key": "kask-superplasma-pl-whe00108",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA PL",
+    "part_number": "WHE00108",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 420,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/superplasma-pl-ce-after-06-24-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-pl_24_101.htm"
+  },
+  {
+    "key": "kask-zenith-x-air-combo-whe00153",
+    "manufacturer": "Kask",
+    "model": "ZENITH X AIR COMBO",
+    "part_number": "WHE00153",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-combo-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x-air-combo_24_143.htm"
+  },
+  {
+    "key": "kask-zenith-x-max-air-hi-viz-whe00133",
+    "manufacturer": "Kask",
+    "model": "ZENITH X MAX AIR HI VIZ",
+    "part_number": "WHE00133",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 570,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x-max-air_hiviz.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x-air-hi-viz_24_135.htm"
+  },
+  {
+    "key": "kask-zenith-x-max-air-whe00132",
+    "manufacturer": "Kask",
+    "model": "ZENITH X MAX AIR",
+    "part_number": "WHE00132",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 570,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x-max-air.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x-air_24_134.htm"
+  },
+  {
+    "key": "kask-zenith-x-combo-whe00152",
+    "manufacturer": "Kask",
+    "model": "ZENITH X COMBO",
+    "part_number": "WHE00152",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-combo-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x-combo_24_142.htm"
+  },
+  {
+    "key": "kask-zenith-x-max-hi-viz-whe00131",
+    "manufacturer": "Kask",
+    "model": "ZENITH X MAX HI VIZ",
+    "part_number": "WHE00131",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 570,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x-max-hiviz.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x-hi-viz_24_133.htm"
+  },
+  {
+    "key": "kask-zenith-x-max-whe00130",
+    "manufacturer": "Kask",
+    "model": "ZENITH X MAX",
+    "part_number": "WHE00130",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 570,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/usermanual_zenith-x-max.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x_24_132.htm"
+  },
+  {
+    "key": "kask-zenith-x-air-hi-viz-whe00076",
+    "manufacturer": "Kask",
+    "model": "ZENITH X AIR HI VIZ",
+    "part_number": "WHE00076",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-air-hi-viz-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x-air-hi-viz_24_61.htm"
+  },
+  {
+    "key": "kask-zenith-x-air-whe00075",
+    "manufacturer": "Kask",
+    "model": "ZENITH X AIR",
+    "part_number": "WHE00075",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-air-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x-air_24_59.htm"
+  },
+  {
+    "key": "kask-zenith-x-hi-viz-whe00074",
+    "manufacturer": "Kask",
+    "model": "ZENITH X HI VIZ",
+    "part_number": "WHE00074",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-hi-viz-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x-hi-viz_24_63.htm"
+  },
+  {
+    "key": "kask-zenith-x-pl-hi-viz-whe00080",
+    "manufacturer": "Kask",
+    "model": "ZENITH X PL HI VIZ",
+    "part_number": "WHE00080",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 480,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-pl-hi-viz-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x-pl-hi-viz_24_66.htm"
+  },
+  {
+    "key": "kask-zenith-x-pl-whe00079",
+    "manufacturer": "Kask",
+    "model": "ZENITH X PL",
+    "part_number": "WHE00079",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-pl-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x-pl_24_64.htm"
+  },
+  {
+    "key": "kask-zenith-x-whe00073",
+    "manufacturer": "Kask",
+    "model": "ZENITH X",
+    "part_number": "WHE00073",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 490,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/zenith-x-ce-user-manual.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x/zenith-x_24_58.htm"
+  },
+  {
+    "key": "kask-primero-ansi-whe00117",
+    "manufacturer": "Kask",
+    "model": "PRIMERO (ANSI)",
+    "part_number": "WHE00117",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 440,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/img_4240.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/primero-ansi.htm"
+  },
+  {
+    "key": "kask-superplasma-hd-whe00138",
+    "manufacturer": "Kask",
+    "model": "SUPERPLASMA HD",
+    "part_number": "WHE00138",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 449,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual-superplasma-hd.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/superplasma-aq_24_120.htm"
+  },
+  {
+    "key": "kask-zenith-x2-fr-whe00102",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 FR",
+    "part_number": "WHE00102",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x2-fr_24_117.htm"
+  },
+  {
+    "key": "kask-zenith-x2-full-brim-whe00146",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 FULL BRIM",
+    "part_number": "WHE00146",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 540,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/kask_user-manual_zenith-x2-full-brim_ansi.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x2-full-brim.htm"
+  },
+  {
+    "key": "kask-zenith-x2-max-whe00134",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 MAX",
+    "part_number": "WHE00134",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 540,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2-max.pdf",
+    "product_url": "https://www.kask-safety.com/en/head-protection/zenith-x2_24_126.htm"
+  },
+  {
+    "key": "kask-zenith-x2-air-hi-viz-whe00100",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 AIR HI VIZ",
+    "part_number": "WHE00100",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x2/zenith-x2-air-hi-viz_24_86.htm"
+  },
+  {
+    "key": "kask-zenith-x2-air-whe00099",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 AIR",
+    "part_number": "WHE00099",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x2/zenith-x2-air_24_85.htm"
+  },
+  {
+    "key": "kask-zenith-x2-hi-viz-whe00098",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2 HI VIZ",
+    "part_number": "WHE00098",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x2/zenith-x2-hi-viz_24_84.htm"
+  },
+  {
+    "key": "kask-zenith-x2-whe00097",
+    "manufacturer": "Kask",
+    "model": "ZENITH X2",
+    "part_number": "WHE00097",
+    "category": "helmet",
+    "standards": [
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.kask-safety.com/media/download/user-manual_zenith-x2.pdf",
+    "product_url": "https://www.kask-safety.com/en/helmets/zenith-x2/zenith-x2_24_82.htm"
+  }
+]

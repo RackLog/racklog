@@ -1,0 +1,115 @@
+[
+  {
+    "key": "perfect-descent-direct-drive-auto-belay-model-230",
+    "manufacturer": "Perfect Descent",
+    "model": "Direct Drive Auto Belay (Model 230)",
+    "part_number": "",
+    "category": "auto_belay",
+    "standards": [
+      "EN 341 1A",
+      "EN 360",
+      "ANSI Z359.4",
+      "CSA Z259.2.3",
+      "AS/NZS 1891.3"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 13600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://perfectdescent.com/wp-content/uploads/2025/12/100125-Rev-12-2025-compressed.pdf",
+    "product_url": "https://perfectdescent.com/product/direct-drive/"
+  },
+  {
+    "key": "perfect-descent-speed-drive-auto-belay-model-230",
+    "manufacturer": "Perfect Descent",
+    "model": "Speed Drive Auto Belay (Model 230)",
+    "part_number": "",
+    "category": "auto_belay",
+    "standards": [
+      "EN 341 1A",
+      "EN 360",
+      "ANSI Z359.4",
+      "CSA Z259.2.3",
+      "AS/NZS 1891.3"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 13600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://perfectdescent.com/wp-content/uploads/2025/12/100125-Rev-12-2025-compressed.pdf",
+    "product_url": "https://perfectdescent.com/product/speed-drive-auto-belay/"
+  },
+  {
+    "key": "perfect-descent-speed-pro-auto-belay-model-230",
+    "manufacturer": "Perfect Descent",
+    "model": "Speed Pro Auto Belay (Model 230)",
+    "part_number": "",
+    "category": "auto_belay",
+    "standards": [
+      "EN 341 1A",
+      "EN 360",
+      "ANSI Z359.4",
+      "CSA Z259.2.3",
+      "AS/NZS 1891.3"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 13600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://perfectdescent.com/wp-content/uploads/2025/12/100125-Rev-12-2025-compressed.pdf",
+    "product_url": "https://perfectdescent.com/shop/speed-pro/"
+  },
+  {
+    "key": "perfect-descent-direct-drive-auto-belay-model-220",
+    "manufacturer": "Perfect Descent",
+    "model": "Direct Drive Auto Belay (Model 220)",
+    "part_number": "",
+    "category": "auto_belay",
+    "standards": [
+      "EN 341 C",
+      "ANSI Z359.4",
+      "CSA Z259.2.3",
+      "AS/NZS 1891.3"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 24,
+    "weight_g": 13600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://perfectdescent.com/wp-content/uploads/2018/05/EN-Perfect-Descent-Operations-Manual-220-Series-Rev-122018.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "perfect-descent-speed-drive-auto-belay-model-220",
+    "manufacturer": "Perfect Descent",
+    "model": "Speed Drive Auto Belay (Model 220)",
+    "part_number": "",
+    "category": "auto_belay",
+    "standards": [
+      "EN 341 C",
+      "ANSI Z359.4",
+      "CSA Z259.2.3",
+      "AS/NZS 1891.3"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 24,
+    "weight_g": 13600,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://perfectdescent.com/wp-content/uploads/2018/05/EN-Perfect-Descent-Operations-Manual-220-Series-Rev-122018.pdf",
+    "product_url": ""
+  }
+]

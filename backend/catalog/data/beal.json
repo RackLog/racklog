@@ -1,0 +1,632 @@
+[
+  {
+    "key": "beal-hero-pro-bhph",
+    "manufacturer": "Beal",
+    "model": "HERO PRO",
+    "part_number": "BHPH",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2125,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPH_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/hero-pro"
+  },
+  {
+    "key": "beal-hero-pro-hold-up-bhpho",
+    "manufacturer": "Beal",
+    "model": "HERO PRO HOLD UP",
+    "part_number": "BHPHO",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813",
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2225,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPHO_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/hero-pro-hold-up"
+  },
+  {
+    "key": "beal-hero-sit-bhphs",
+    "manufacturer": "Beal",
+    "model": "HERO SIT",
+    "part_number": "BHPHS",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1478,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPHS_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/hero-sit"
+  },
+  {
+    "key": "beal-shaolin-bhpsh",
+    "manufacturer": "Beal",
+    "model": "SHAOLIN",
+    "part_number": "BHPSH",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 760,
+    "strength_kn": null,
+    "max_load_kg": 100,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPSH_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/shaolin"
+  },
+  {
+    "key": "beal-dragon-bhpd",
+    "manufacturer": "Beal",
+    "model": "DRAGON",
+    "part_number": "BHPD",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 960,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://www.beal-planet.com/en/products/dragon"
+  },
+  {
+    "key": "beal-top-dragon-bhptd",
+    "manufacturer": "Beal",
+    "model": "TOP DRAGON",
+    "part_number": "BHPTD",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 470,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "",
+    "product_url": "https://www.beal-planet.com/en/products/top-dragon"
+  },
+  {
+    "key": "beal-solace-bhpso",
+    "manufacturer": "Beal",
+    "model": "SOLACE",
+    "part_number": "BHPSO",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/e09b55c_BAT_Solace%20Harness%20-%20notice%20100x160%20itd.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/solace"
+  },
+  {
+    "key": "beal-styx-fast-bhpstf",
+    "manufacturer": "Beal",
+    "model": "STYX FAST",
+    "part_number": "BHPSTF",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1255,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPSTF_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/styx-fast"
+  },
+  {
+    "key": "beal-styx-rescue-bhpstr",
+    "manufacturer": "Beal",
+    "model": "STYX RESCUE",
+    "part_number": "BHPSTR",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1062,
+    "strength_kn": null,
+    "max_load_kg": 100,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPSTR_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/styx-rescue"
+  },
+  {
+    "key": "beal-styx-jacket-bhpstjr",
+    "manufacturer": "Beal",
+    "model": "STYX RESCUE JACKET",
+    "part_number": "BHPSTJR",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1062,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPSTJR_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/styx-rescue-jacket"
+  },
+  {
+    "key": "beal-styx-belt-bhpstb",
+    "manufacturer": "Beal",
+    "model": "STYX BELT",
+    "part_number": "BHPSTB",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 780,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPSTB_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/styx-belt"
+  },
+  {
+    "key": "beal-offshore-bhpoff",
+    "manufacturer": "Beal",
+    "model": "OFFSHORE",
+    "part_number": "BHPOFF",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2080,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPOFF_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/offshore"
+  },
+  {
+    "key": "beal-ypsilon-bhpy",
+    "manufacturer": "Beal",
+    "model": "YPSILON",
+    "part_number": "BHPY",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 370,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPY_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/ypsilon"
+  },
+  {
+    "key": "beal-tri-angel-bhpta",
+    "manufacturer": "Beal",
+    "model": "TRI ANGEL",
+    "part_number": "BHPTA",
+    "category": "rescue",
+    "standards": [
+      "EN 1497",
+      "EN 1498"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 747,
+    "strength_kn": null,
+    "max_load_kg": 100,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BHPTA_NOTICE.pdf",
+    "product_url": "https://www.beal-planet.com/en/products/tri-angel"
+  },
+  {
+    "key": "beal-dynapro-100-bldp",
+    "manufacturer": "Beal",
+    "model": "DYNAPRO 100",
+    "part_number": "BLDP",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 140,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDP_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-dynapro-air-hook-100-bldpah",
+    "manufacturer": "Beal",
+    "model": "DYNAPRO AIR HOOK 100",
+    "part_number": "BLDPAH",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "EN 362"
+    ],
+    "material": "mixed",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 880,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDPAH_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-dynapro-air-v-hook-100-bldpavh",
+    "manufacturer": "Beal",
+    "model": "DYNAPRO AIR V HOOK 100",
+    "part_number": "BLDPAVH",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "EN 362"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1450,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDPAVH_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-dynapro-v-bldpv",
+    "manufacturer": "Beal",
+    "model": "DYNAPRO V 30/60",
+    "part_number": "BLDPV",
+    "category": "lanyard",
+    "standards": [
+      "EN 355",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDPV_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-dynapro-8-bldp8",
+    "manufacturer": "Beal",
+    "model": "DYNAPRO 8",
+    "part_number": "BLDP8",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDP8_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-nexus-blni",
+    "manufacturer": "Beal",
+    "model": "NEXUS 60 cm",
+    "part_number": "BLNI",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "beal-nexus-v-blnv",
+    "manufacturer": "Beal",
+    "model": "NEXUS V 2x80 cm",
+    "part_number": "BLNV",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 100,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "beal-absorb-air-blda",
+    "manufacturer": "Beal",
+    "model": "ABSORB AIR",
+    "part_number": "BLDA",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 185,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BLDA_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-industrie-105-bcsi105",
+    "manufacturer": "Beal",
+    "model": "INDUSTRIE 10.5 mm",
+    "part_number": "BCSI105",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 65,
+    "strength_kn": 29.4,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-intervention-10-bcsn10",
+    "manufacturer": "Beal",
+    "model": "INTERVENTION 10 mm",
+    "part_number": "BCSN10",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 62,
+    "strength_kn": 24.5,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-intervention-ir-11-bcsn11",
+    "manufacturer": "Beal",
+    "model": "INTERVENTION IR 11 mm",
+    "part_number": "BCSN11",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": 31.4,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-contract-105-bcs105c",
+    "manufacturer": "Beal",
+    "model": "CONTRACT 10.5 mm",
+    "part_number": "BCS105C",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 66,
+    "strength_kn": 26.5,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-access-uc-105-bcsa105",
+    "manufacturer": "Beal",
+    "model": "ACCESS UC 10.5 mm",
+    "part_number": "BCSA105",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 65,
+    "strength_kn": 29.4,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-access-uc-11-bcsa11",
+    "manufacturer": "Beal",
+    "model": "ACCESS UC 11 mm",
+    "part_number": "BCSA11",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 74,
+    "strength_kn": 33.4,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-pro-water-11-bcsw11",
+    "manufacturer": "Beal",
+    "model": "PRO WATER 11 mm",
+    "part_number": "BCSW11",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 15,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 80,
+    "strength_kn": 24.5,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/CORDSTAT_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-rescue-vls-113-bcsr113",
+    "manufacturer": "Beal",
+    "model": "RESCUE VLS 11.3 mm",
+    "part_number": "BCSR113",
+    "category": "rope",
+    "standards": [
+      "NFPA 1983"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 94,
+    "strength_kn": 35.3,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BCSR113_2020_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-twin-o-bmcto",
+    "manufacturer": "Beal",
+    "model": "TWIN O",
+    "part_number": "BMCTO",
+    "category": "connector",
+    "standards": [
+      "EN 12275 X",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 86,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BMCTO_NOTICE.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "beal-air-hook-l-bmc60",
+    "manufacturer": "Beal",
+    "model": "AIR HOOK L",
+    "part_number": "BMC60",
+    "category": "connector",
+    "standards": [
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 475,
+    "strength_kn": 22.0,
+    "max_load_kg": null,
+    "manual_url": "https://products.papertrail.io/downloads/beal/BMC60_NOTICE.pdf",
+    "product_url": ""
+  }
+]

@@ -24,6 +24,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/RackLog/racklog/backend/catalog"
 	"github.com/RackLog/racklog/backend/database"
 	"github.com/RackLog/racklog/backend/handlers"
 	"github.com/RackLog/racklog/backend/models"
@@ -518,4 +519,56 @@ func TestGroupsDissolveBelowTwoMembers(t *testing.T) {
 	if linked := getMaterial(t, first.ID).LinkedMaterials; len(linked) != 0 {
 		t.Errorf("a group with one member left should dissolve, still linked: %+v", linked)
 	}
+}
+
+func TestMaterialTypeFromCatalog(t *testing.T) {
+	var entries []catalog.Entry
+	wantStatus(t, "list catalog", http.StatusOK, call(t, http.MethodGet, "/catalog", nil, &entries))
+	if len(entries) == 0 {
+		t.Fatal("the catalog is empty")
+	}
+	entry := entries[0]
+
+	body := map[string]any{
+		"name":           "Catalog type " + uniqueEmail("x"),
+		"manufacturer":   entry.Manufacturer,
+		"model":          entry.Model,
+		"category":       entry.Category,
+		"standards":      strings.Join(entry.Standards, ", "),
+		"lifespan_years": 10,
+		"strength_kn":    22.5,
+		"catalog_key":    entry.Key,
+	}
+	var created models.MaterialType
+	wantStatus(t, "create from catalog", http.StatusOK, call(t, http.MethodPost, "/material-types", body, &created))
+	if created.CatalogKey != entry.Key || created.Manufacturer != entry.Manufacturer ||
+		created.LifespanYears == nil || *created.LifespanYears != 10 ||
+		created.StrengthKN == nil || *created.StrengthKN != 22.5 {
+		t.Errorf("product data was not stored: %+v", created)
+	}
+
+	// The organization may change its copy.
+	body["lifespan_years"] = 8
+	wantStatus(t, "update", http.StatusOK, call(t, http.MethodPut, "/material-types/"+strconv.Itoa(created.ID), body, nil))
+	var types []models.MaterialType
+	wantStatus(t, "list types", http.StatusOK, call(t, http.MethodGet, "/material-types", nil, &types))
+	found := false
+	for _, mt := range types {
+		if mt.ID == created.ID {
+			found = true
+			if mt.LifespanYears == nil || *mt.LifespanYears != 8 {
+				t.Errorf("update was not stored: %+v", mt)
+			}
+		}
+	}
+	if !found {
+		t.Error("created type is missing from the list")
+	}
+
+	body["name"] = "Unknown key " + uniqueEmail("x")
+	body["catalog_key"] = "no-such-product"
+	wantStatus(t, "unknown catalog key", http.StatusBadRequest, call(t, http.MethodPost, "/material-types", body, nil))
+	body["catalog_key"] = ""
+	body["category"] = "spaceship"
+	wantStatus(t, "unknown category", http.StatusBadRequest, call(t, http.MethodPost, "/material-types", body, nil))
 }

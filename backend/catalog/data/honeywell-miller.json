@@ -1,0 +1,786 @@
+[
+  {
+    "key": "honeywell-miller-miller-revolution-comfort-r2-1014236",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Revolution Comfort R2",
+    "part_number": "1014236",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-revolution-premium-r5-1014251",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Revolution Premium R5",
+    "part_number": "1014251",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-h-design-duraflex-2-point-automatic-buckles-2-webbing-loops-1032872",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller H-Design DuraFlex 2-point (automatic buckles, 2 webbing loops)",
+    "part_number": "1032872",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://automation.honeywell.com/gb/en/products/personal-protective-equipment/fall-protection/harnesses/miller-h-design-2-point-safety-harness"
+  },
+  {
+    "key": "honeywell-miller-miller-h-design-duraflex-2-point-automatic-buckles-sternal-d-ring-1032876",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller H-Design DuraFlex 2-point (automatic buckles, sternal D-ring)",
+    "part_number": "1032876",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": "https://automation.honeywell.com/gb/en/products/personal-protective-equipment/fall-protection/harnesses/miller-h-design-2-point-safety-harness"
+  },
+  {
+    "key": "honeywell-miller-miller-h-design-bodyfit-duraflex-2-webbing-loops-1033537",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller H-Design BodyFit DuraFlex (2 webbing loops)",
+    "part_number": "1033537",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-h-design-bodyfit-duraflex-sternal-d-ring-1033541",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller H-Design BodyFit DuraFlex (sternal D-ring)",
+    "part_number": "1033541",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-h-design-bodyfix-duraflex-1035153",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller H-Design BodyFix DuraFlex",
+    "part_number": "1035153",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-titan-1-point-harness-1011890",
+    "manufacturer": "Honeywell Miller",
+    "model": "Titan 1-point harness",
+    "part_number": "1011890",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-titan-2-point-harness-1011891",
+    "manufacturer": "Honeywell Miller",
+    "model": "Titan 2-point harness",
+    "part_number": "1011891",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-titan-2-point-harness-with-work-positioning-belt-1011894",
+    "manufacturer": "Honeywell Miller",
+    "model": "Titan 2-point harness with work positioning belt",
+    "part_number": "1011894",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-2-m-webbing-2-steel-twistlock-karabiners-1018015",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite 2 m (webbing, 2 steel twistlock karabiners)",
+    "part_number": "1018015",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 860,
+    "strength_kn": null,
+    "max_load_kg": 136,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-2-m-webbing-twistlock-plus-aluminium-scaffold-hook-1018013",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite 2 m (webbing, twistlock + aluminium scaffold hook)",
+    "part_number": "1018013",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 860,
+    "strength_kn": null,
+    "max_load_kg": 136,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-edge-2-m-webbing-2-aluminium-twistlock-karabiners-1033465",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Edge 2 m (webbing, 2 aluminium twistlock karabiners)",
+    "part_number": "1033465",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1000,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-edge-2-m-webbing-twistlock-plus-scaffold-hook-1033464",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Edge 2 m (webbing, twistlock + scaffold hook)",
+    "part_number": "1033464",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1400,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-extreme-2-75-m-cable-single-twistlock-alu-with-swivel-1035731-e",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Extreme 2.75 m (cable, single, twistlock alu with swivel)",
+    "part_number": "1035731-E",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-extreme-2-75-m-cable-twin-twistlock-alu-with-swivel-1035735-e",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Extreme 2.75 m (cable, twin, twistlock alu with swivel)",
+    "part_number": "1035735-E",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-edge-2-75-m-webbing-single-twistlock-alu-with-swivel-1035742-e",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Edge 2.75 m (webbing, single, twistlock alu with swivel)",
+    "part_number": "1035742-E",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-turbolite-edge-2-75-m-webbing-twin-twistlock-alu-with-swivel-1035746-e",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller TurboLite Edge 2.75 m (webbing, twin, twistlock alu with swivel)",
+    "part_number": "1035746-E",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-10-m-galvanised-cable-1011742",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 10 m (galvanised cable)",
+    "part_number": "1011742",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 5000,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-15-m-galvanised-cable-1011746",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 15 m (galvanised cable)",
+    "part_number": "1011746",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 6700,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-20-m-galvanised-cable-1011750",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 20 m (galvanised cable)",
+    "part_number": "1011750",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 7600,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-10-m-stainless-steel-cable-1011743",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 10 m (stainless steel cable)",
+    "part_number": "1011743",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 5000,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-15-m-stainless-steel-cable-1011747",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 15 m (stainless steel cable)",
+    "part_number": "1011747",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 6700,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-20-m-stainless-steel-cable-1011751",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon 20 m (stainless steel cable)",
+    "part_number": "1011751",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 7600,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-edge-9-m-galvanised-cable-1034053",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon Edge 9 m (galvanised cable)",
+    "part_number": "1034053",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 4800,
+    "strength_kn": null,
+    "max_load_kg": 136,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-falcon-edge-15-m-galvanised-cable-1034054",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller Falcon Edge 15 m (galvanised cable)",
+    "part_number": "1034054",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 7500,
+    "strength_kn": null,
+    "max_load_kg": 136,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-edge-tested-kernmantel-shock-absorbing-lanyard-1-5-m-single-aluminium-1032376",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller edge-tested kernmantel shock-absorbing lanyard 1.5 m (single, aluminium)",
+    "part_number": "1032376",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-edge-tested-kernmantel-shock-absorbing-lanyard-1-5-m-twin-aluminium-1032394",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller edge-tested kernmantel shock-absorbing lanyard 1.5 m (twin, aluminium)",
+    "part_number": "1032394",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-edge-tested-manyard-2-m-single-scaffold-hook-1017916",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller edge-tested Manyard 2 m (single, scaffold hook)",
+    "part_number": "1017916",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-edge-tested-manyard-2-m-twin-aluminium-scaffold-hooks-1028522",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller edge-tested Manyard 2 m (twin, aluminium scaffold hooks)",
+    "part_number": "1028522",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-titan-a3-shock-absorbing-webbing-lanyard-2-m-single-1013430",
+    "manufacturer": "Honeywell Miller",
+    "model": "Titan A3 shock-absorbing webbing lanyard 2 m (single)",
+    "part_number": "1013430",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-titan-a3-shock-absorbing-webbing-lanyard-2-m-twin-1013431",
+    "manufacturer": "Honeywell Miller",
+    "model": "Titan A3 shock-absorbing webbing lanyard 2 m (twin)",
+    "part_number": "1013431",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-kernmantel-restraint-lanyard-1-m-single-1032342",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller kernmantel restraint lanyard 1 m (single)",
+    "part_number": "1032342",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-kernmantel-restraint-lanyard-1-5-m-twin-1032352",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller kernmantel restraint lanyard 1.5 m (twin)",
+    "part_number": "1032352",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-handzup-work-positioning-lanyard-2-m-1032097",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller HandZup work positioning lanyard 2 m",
+    "part_number": "1032097",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-handzup-work-positioning-lanyard-3-m-1032098",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller HandZup work positioning lanyard 3 m",
+    "part_number": "1032098",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-handzup-work-positioning-lanyard-4-m-1032099",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller HandZup work positioning lanyard 4 m",
+    "part_number": "1032099",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-webbing-anchorage-sling-0-6-m-pam060-1008360",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller webbing anchorage sling 0.6 m (PAM060)",
+    "part_number": "1008360",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-webbing-anchorage-sling-0-8-m-pam080-1008361",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller webbing anchorage sling 0.8 m (PAM080)",
+    "part_number": "1008361",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-webbing-mobile-lifeline-20-m-1011160",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller webbing mobile lifeline 20 m",
+    "part_number": "1011160",
+    "category": "anchor",
+    "standards": [],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": ""
+  },
+  {
+    "key": "honeywell-miller-miller-durahoist-3pod-1034430",
+    "manufacturer": "Honeywell Miller",
+    "model": "Miller DuraHoist 3Pod",
+    "part_number": "1034430",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "",
+    "product_url": ""
+  }
+]

@@ -15,6 +15,7 @@ import type {
   MaterialDetail,
   MaterialGroup,
   MaterialSummary,
+  CatalogEntry,
   MaterialType,
   MaterialTypeInput,
   MaterialUpdateInput,
@@ -150,6 +151,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const listMaterialTypes = async (): Promise<MaterialType[]> =>
   (await api<MaterialType[] | null>('/material-types')) ?? []
+
+/** The public product catalog. It is the same for every organization. */
+export const listCatalog = async (): Promise<CatalogEntry[]> =>
+  (await api<CatalogEntry[] | null>('/catalog')) ?? []
 
 const json = (method: string, body: unknown): RequestInit => ({
   method,

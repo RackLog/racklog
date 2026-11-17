@@ -1,4 +1,11 @@
-import type { CheckResult, MaterialSummary, MaterialType, Role } from './types'
+import type {
+  CheckResult,
+  GearCategory,
+  GearMaterial,
+  MaterialSummary,
+  MaterialType,
+  Role,
+} from './types'
 
 const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' })
 const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' })
@@ -57,4 +64,29 @@ export const roleDescription: Record<Role, string> = {
   admin: 'Mitglieder, Einladungen und Materialtypen verwalten',
   inspector: 'Material anlegen, ändern und prüfen',
   viewer: 'Nur ansehen und Berichte herunterladen',
+}
+
+export const categoryLabel: Record<GearCategory, string> = {
+  harness: 'Gurt',
+  helmet: 'Helm',
+  lanyard: 'Verbindungsmittel',
+  fall_arrester: 'Auffanggerät',
+  rope: 'Seil',
+  sling: 'Schlinge',
+  connector: 'Karabiner',
+  descender: 'Abseilgerät',
+  ascender: 'Seilklemme',
+  belay_device: 'Sicherungsgerät',
+  auto_belay: 'Selbstsicherungsautomat',
+  pulley: 'Rolle',
+  anchor: 'Anschlagmittel',
+  rescue: 'Rettung',
+  via_ferrata: 'Klettersteigset',
+  other: 'Sonstiges',
+}
+
+export const gearMaterialLabel: Record<GearMaterial, string> = {
+  textile: 'Textil',
+  metal: 'Metall',
+  mixed: 'Textil und Metall',
 }

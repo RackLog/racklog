@@ -1,0 +1,1980 @@
+[
+  {
+    "key": "climbing-technology-gryphon-7h174",
+    "manufacturer": "Climbing Technology",
+    "model": "GRYPHON",
+    "part_number": "7H174",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 358",
+      "EN 813"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2080,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/10/IST52-AXGRYCTS1-S2_rev-1_03-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/gryphon"
+  },
+  {
+    "key": "climbing-technology-work-tec-7h144",
+    "manufacturer": "Climbing Technology",
+    "model": "WORK TEC",
+    "part_number": "7H144",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 900,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/02/IST52-WORKECTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/work_tec"
+  },
+  {
+    "key": "climbing-technology-work-tec-140-7h165",
+    "manufacturer": "Climbing Technology",
+    "model": "WORK TEC 140",
+    "part_number": "7H165",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1100,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/06/IST52-WO140CTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/work_tec_140"
+  },
+  {
+    "key": "climbing-technology-work-tec-qr-7h142",
+    "manufacturer": "Climbing Technology",
+    "model": "WORK TEC QR",
+    "part_number": "7H142",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 950,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/02/IST52-WORKECTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/work_tec_qr"
+  },
+  {
+    "key": "climbing-technology-waist-tec-7h166",
+    "manufacturer": "Climbing Technology",
+    "model": "WAIST TEC",
+    "part_number": "7H166",
+    "category": "harness",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 545,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/06/IST52-WO140CTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/waist_tec"
+  },
+  {
+    "key": "climbing-technology-xarrier-7h179",
+    "manufacturer": "Climbing Technology",
+    "model": "XARRIER",
+    "part_number": "7H179",
+    "category": "harness",
+    "standards": [
+      "EN 813",
+      "EN 358",
+      "EN 12277 C"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST52-7H180CTS1-S2_rev-0_10-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/xarrier"
+  },
+  {
+    "key": "climbing-technology-top-x-7h180af03",
+    "manufacturer": "Climbing Technology",
+    "model": "TOP X",
+    "part_number": "7H180AF03",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST52-7H180CTS1-S2_rev-0_10-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/top_x"
+  },
+  {
+    "key": "climbing-technology-top-y-7h181af01",
+    "manufacturer": "Climbing Technology",
+    "model": "TOP Y",
+    "part_number": "7H181AF01",
+    "category": "harness",
+    "standards": [
+      "EN 361"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST52-7H180CTS1-S2_rev-0_10-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/top_y"
+  },
+  {
+    "key": "climbing-technology-air-ascent-7h151",
+    "manufacturer": "Climbing Technology",
+    "model": "AIR ASCENT",
+    "part_number": "7H151",
+    "category": "harness",
+    "standards": [
+      "EN 361",
+      "EN 12277 C"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 935,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2016/07/IST52-AIRASCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/air_ascent"
+  },
+  {
+    "key": "climbing-technology-ascent-pro-7h153",
+    "manufacturer": "Climbing Technology",
+    "model": "ASCENT PRO",
+    "part_number": "7H153",
+    "category": "harness",
+    "standards": [
+      "EN 12277 C"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 410,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2016/07/IST52-AIRASCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/harnesses_/ascent_pro"
+  },
+  {
+    "key": "climbing-technology-aries-6x932",
+    "manufacturer": "Climbing Technology",
+    "model": "ARIES",
+    "part_number": "6X932",
+    "category": "helmet",
+    "standards": [
+      "EN 397",
+      "EN 50365",
+      "ANSI Z89.1"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 415,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2024/10/IST41-ARIESSKS1-S2_rev.0-09-24_web.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/helmets_/work/aries"
+  },
+  {
+    "key": "climbing-technology-aries-air-6x929",
+    "manufacturer": "Climbing Technology",
+    "model": "ARIES AIR",
+    "part_number": "6X929",
+    "category": "helmet",
+    "standards": [
+      "EN 397"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 415,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2024/10/IST41-ARIESSKS1-S2_rev.0-09-24_web.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/helmets_/work/aries_air"
+  },
+  {
+    "key": "climbing-technology-aries-tree-6x931",
+    "manufacturer": "Climbing Technology",
+    "model": "ARIES TREE",
+    "part_number": "6X931",
+    "category": "helmet",
+    "standards": [
+      "EN 12492"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 400,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/12/IST41-HELARCTS1-S2_rev-0_09-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/helmets_/tree_climbing/aries_tree"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-7w923o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140",
+    "part_number": "7W923O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 195,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-i-7w917o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 I",
+    "part_number": "7W917O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 253,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_i"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-y-7w918o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 Y",
+    "part_number": "7W918O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 310,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_y"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-combi-i-7w919o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 COMBI I",
+    "part_number": "7W919O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 708,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_combi_i"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-combi-y-7w920o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 COMBI Y",
+    "part_number": "7W920O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1220,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_combi_y"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-steel-i-7w921o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 STEEL I",
+    "part_number": "7W921O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 693,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_steel_i"
+  },
+  {
+    "key": "climbing-technology-flex-abs-140-steel-y-7w922o",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX ABS 140 STEEL Y",
+    "part_number": "7W922O",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1190,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/01/IST52-FLEXSCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_abs_140_steel_y"
+  },
+  {
+    "key": "climbing-technology-flex-reg-140-7w12600",
+    "manufacturer": "Climbing Technology",
+    "model": "FLEX REG 140",
+    "part_number": "7W12600",
+    "category": "lanyard",
+    "standards": [
+      "EN 355"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 446,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/07/IST52-FL140CTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/fall-arrest/flex_reg_140"
+  },
+  {
+    "key": "climbing-technology-finch-7l929",
+    "manufacturer": "Climbing Technology",
+    "model": "FINCH",
+    "part_number": "7L929",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 430,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/12/IST23-FINCHCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/positioning/finch"
+  },
+  {
+    "key": "climbing-technology-finch-steel-7l929",
+    "manufacturer": "Climbing Technology",
+    "model": "FINCH STEEL",
+    "part_number": "7L929",
+    "category": "lanyard",
+    "standards": [
+      "EN 358"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 850,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/12/IST23-FINCHCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/positioning/finch_steel"
+  },
+  {
+    "key": "climbing-technology-finch-plus-7l928",
+    "manufacturer": "Climbing Technology",
+    "model": "FINCH+",
+    "part_number": "7L928",
+    "category": "lanyard",
+    "standards": [
+      "EN 358",
+      "EN 795 B/C",
+      "EN 12841 C",
+      "CEN/TS 16415"
+    ],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 560,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/05/IST23-FIPLUCTS1-S2_rev-2_06-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/finch_plus"
+  },
+  {
+    "key": "climbing-technology-ypsilon-7w12930060",
+    "manufacturer": "Climbing Technology",
+    "model": "YPSILON",
+    "part_number": "7W12930060",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 566"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-YPLONCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lanyards_/restraint/ypsilon_"
+  },
+  {
+    "key": "climbing-technology-easy-access-2f720",
+    "manufacturer": "Climbing Technology",
+    "model": "EASY ACCESS",
+    "part_number": "2F720",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 12841 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 185,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/03/IST22-EASAECTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lifelines7/rope_fall_arresters/easy_access"
+  },
+  {
+    "key": "climbing-technology-easy-speed-2f714",
+    "manufacturer": "Climbing Technology",
+    "model": "EASY SPEED",
+    "part_number": "2F714",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2",
+      "EN 12841 A/B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 200,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/09/IST22-EASPECTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lifelines7/rope_fall_arresters/easy_speed"
+  },
+  {
+    "key": "climbing-technology-skr-2-4f709",
+    "manufacturer": "Climbing Technology",
+    "model": "SKR-2",
+    "part_number": "4F709",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2",
+      "EN 12841 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 315,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/12/IST22-SKTWOCTS1-S2_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lifelines7/rope_fall_arresters/skr-2"
+  },
+  {
+    "key": "climbing-technology-skr-plus-4f710",
+    "manufacturer": "Climbing Technology",
+    "model": "SKR+",
+    "part_number": "4F710",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 337,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2019/02/IST22-SKPLUCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lifelines7/rope_fall_arresters/skr_plus"
+  },
+  {
+    "key": "climbing-technology-skc-evo-plus-cl-003",
+    "manufacturer": "Climbing Technology",
+    "model": "SKC EVO+",
+    "part_number": "CL-003",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-1"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 580,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/11/IST22-4F726SKS_rev-1_03-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/lifelines7/cable_fall_arresters/skc_evo_plus"
+  },
+  {
+    "key": "climbing-technology-sparrow-200r-2d66400",
+    "manufacturer": "Climbing Technology",
+    "model": "SPARROW 200R",
+    "part_number": "2D66400",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 529,
+    "strength_kn": null,
+    "max_load_kg": 210,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2016/06/IST23-SP200CTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/descenders/sparrow_200r"
+  },
+  {
+    "key": "climbing-technology-otto-r-2d617",
+    "manufacturer": "Climbing Technology",
+    "model": "OTTO R",
+    "part_number": "2D617",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 243,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/11/IST12-EIGHTCTS_rev-0_03-22.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/descenders/otto_r"
+  },
+  {
+    "key": "climbing-technology-quick-up-plus-2d639",
+    "manufacturer": "Climbing Technology",
+    "model": "QUICK'UP+",
+    "part_number": "2D639",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 215,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/IST12-ROLAMCTS1-S2_rev-1_11-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/quick_up_plus"
+  },
+  {
+    "key": "climbing-technology-quick-roll-2d663",
+    "manufacturer": "Climbing Technology",
+    "model": "QUICK ROLL",
+    "part_number": "2D663",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 255,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/IST12-ROLAMCTS1-S2_rev-1_11-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/quick_roll"
+  },
+  {
+    "key": "climbing-technology-quick-arbor-h-2d653hj",
+    "manufacturer": "Climbing Technology",
+    "model": "QUICK'ARBOR H",
+    "part_number": "2D653HJ",
+    "category": "ascender",
+    "standards": [
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 500,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/12/IST23-QUARBCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/quick_arbor_h"
+  },
+  {
+    "key": "climbing-technology-chest-ascender-plus-2d640njxp",
+    "manufacturer": "Climbing Technology",
+    "model": "CHEST ASCENDER+",
+    "part_number": "2D640NJXP",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 140,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/IST12-ROLAMCTS1-S2_rev-1_11-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/chest_ascender_plus"
+  },
+  {
+    "key": "climbing-technology-chest-ascender-hc-2d640njsy",
+    "manufacturer": "Climbing Technology",
+    "model": "CHEST ASCENDER HC",
+    "part_number": "2D640NJSY",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 140,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/IST12-ROLAMCTS1-S2_rev-1_11-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/chest_ascender_hc"
+  },
+  {
+    "key": "climbing-technology-ascender-simple-plus-2d642dj",
+    "manufacturer": "Climbing Technology",
+    "model": "ASCENDER SIMPLE+",
+    "part_number": "2D642DJ",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 150,
+    "strength_kn": null,
+    "max_load_kg": 140,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/IST12-ROLAMCTS1-S2_rev-1_11-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/ascender_simple_plus"
+  },
+  {
+    "key": "climbing-technology-quick-step-a-2d654",
+    "manufacturer": "Climbing Technology",
+    "model": "QUICK STEP-A",
+    "part_number": "2D654",
+    "category": "ascender",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 165,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-QUSTECTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/rope_clamps/quick_step-a"
+  },
+  {
+    "key": "climbing-technology-cric-2d67400wbsh",
+    "manufacturer": "Climbing Technology",
+    "model": "CRIC",
+    "part_number": "2D67400WBSH",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B",
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 150,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/01/IST23-2D674CTS_rev1_03-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/news_/pulleys_new/cric_"
+  },
+  {
+    "key": "climbing-technology-rollnlock-2d67500wbr",
+    "manufacturer": "Climbing Technology",
+    "model": "ROLLNLOCK",
+    "part_number": "2D67500WBR",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841 B",
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/04/IST12-2D675CTS1-S2_rev-0_12-22.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/news_/pulleys_new/rollnlock_"
+  },
+  {
+    "key": "climbing-technology-orbiter-s-2p660",
+    "manufacturer": "Climbing Technology",
+    "model": "ORBITER S",
+    "part_number": "2P660",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 180,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/orbiter_s"
+  },
+  {
+    "key": "climbing-technology-orbiter-d-2p661",
+    "manufacturer": "Climbing Technology",
+    "model": "ORBITER D",
+    "part_number": "2P661",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 215,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/orbiter_d"
+  },
+  {
+    "key": "climbing-technology-orbiter-t-2p662",
+    "manufacturer": "Climbing Technology",
+    "model": "ORBITER T",
+    "part_number": "2P662",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 310,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/orbiter_t"
+  },
+  {
+    "key": "climbing-technology-orbiter-f-2p663",
+    "manufacturer": "Climbing Technology",
+    "model": "ORBITER F",
+    "part_number": "2P663",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 100,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/orbiter_f"
+  },
+  {
+    "key": "climbing-technology-orbiter-m-2p664",
+    "manufacturer": "Climbing Technology",
+    "model": "ORBITER M",
+    "part_number": "2P664",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/orbiter_m"
+  },
+  {
+    "key": "climbing-technology-duetto-2p654",
+    "manufacturer": "Climbing Technology",
+    "model": "DUETTO",
+    "part_number": "2P654",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 290,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST12-PULLYCTS_rev-2_04-25.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/duetto_"
+  },
+  {
+    "key": "climbing-technology-up-lock-2p672",
+    "manufacturer": "Climbing Technology",
+    "model": "UP LOCK",
+    "part_number": "2P672",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 175,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST24-2K117CTS_rev-1_01-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/up_lock"
+  },
+  {
+    "key": "climbing-technology-up-roll-2p671",
+    "manufacturer": "Climbing Technology",
+    "model": "UP ROLL",
+    "part_number": "2P671",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 115,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST24-2K117CTS_rev-1_01-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/up_roll"
+  },
+  {
+    "key": "climbing-technology-easy-rescue-2p656",
+    "manufacturer": "Climbing Technology",
+    "model": "EASY RESCUE",
+    "part_number": "2P656",
+    "category": "pulley",
+    "standards": [
+      "EN 795 B",
+      "EN 12278",
+      "CEN/TS 16415",
+      "EN 1909"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 1830,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST23-EARESCTS_rev-1_08-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/pulleys_and_rope_clamps/pulleys_/easy_rescue"
+  },
+  {
+    "key": "climbing-technology-pillar-pro-sg-2c39600",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR PRO SG",
+    "part_number": "2C39600",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 68,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar_pro7/pillar_pro_sg"
+  },
+  {
+    "key": "climbing-technology-pillar-pro-tg-2c39800",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR PRO TG",
+    "part_number": "2C39800",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 73,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar_pro7/pillar_pro_tg"
+  },
+  {
+    "key": "climbing-technology-pillar-pro-tgl-2c3980l",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR PRO TGL",
+    "part_number": "2C3980L",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 76,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar_pro7/pillar_pro_tgl"
+  },
+  {
+    "key": "climbing-technology-pillar-pro-wg-2c39700zpe",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR PRO WG",
+    "part_number": "2C39700ZPE",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar_pro7/pillar_pro_wg"
+  },
+  {
+    "key": "climbing-technology-pillar-sg-2c46300",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR SG",
+    "part_number": "2C46300",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar7/pillar_sg"
+  },
+  {
+    "key": "climbing-technology-pillar-tg-2c44600",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR TG",
+    "part_number": "2C44600",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 82,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar7/pillar_tg"
+  },
+  {
+    "key": "climbing-technology-pillar-steel-sg-3c4630a",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR STEEL SG",
+    "part_number": "3C4630A",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 180,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar7/pillar_steel_sg"
+  },
+  {
+    "key": "climbing-technology-pillar-steel-tg-3c4460a",
+    "manufacturer": "Climbing Technology",
+    "model": "PILLAR STEEL TG",
+    "part_number": "3C4460A",
+    "category": "connector",
+    "standards": [
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 193,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/pillar7/pillar_steel_tg"
+  },
+  {
+    "key": "climbing-technology-large-sg-2c45500",
+    "manufacturer": "Climbing Technology",
+    "model": "LARGE SG",
+    "part_number": "2C45500",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 92,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/large7/large_sg"
+  },
+  {
+    "key": "climbing-technology-large-tg-2c46500",
+    "manufacturer": "Climbing Technology",
+    "model": "LARGE TG",
+    "part_number": "2C46500",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 98,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/large7/large_tg"
+  },
+  {
+    "key": "climbing-technology-large-steel-sg-3c4550a",
+    "manufacturer": "Climbing Technology",
+    "model": "LARGE STEEL SG",
+    "part_number": "3C4550A",
+    "category": "connector",
+    "standards": [
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 253,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/large7/large_steel_sg"
+  },
+  {
+    "key": "climbing-technology-large-steel-tg-3c4650a",
+    "manufacturer": "Climbing Technology",
+    "model": "LARGE STEEL TG",
+    "part_number": "3C4650A",
+    "category": "connector",
+    "standards": [
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 260,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/large7/large_steel_tg"
+  },
+  {
+    "key": "climbing-technology-d-shape-sg-2c47600",
+    "manufacturer": "Climbing Technology",
+    "model": "D-SHAPE SG",
+    "part_number": "2C47600",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/d-shape7/d-shape_sg"
+  },
+  {
+    "key": "climbing-technology-d-shape-tg-2c47700",
+    "manufacturer": "Climbing Technology",
+    "model": "D-SHAPE TG",
+    "part_number": "2C47700",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 80,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/d-shape7/d-shape_tg"
+  },
+  {
+    "key": "climbing-technology-d-shape-steel-sg-3c4760a",
+    "manufacturer": "Climbing Technology",
+    "model": "D-SHAPE STEEL SG",
+    "part_number": "3C4760A",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 178,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/d-shape7/d-shape_steel_sg"
+  },
+  {
+    "key": "climbing-technology-d-shape-steel-tg-3c4770a",
+    "manufacturer": "Climbing Technology",
+    "model": "D-SHAPE STEEL TG",
+    "part_number": "3C4770A",
+    "category": "connector",
+    "standards": [
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 189,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/d-shape7/d-shape_steel_tg"
+  },
+  {
+    "key": "climbing-technology-snappy-sg-2c45900",
+    "manufacturer": "Climbing Technology",
+    "model": "SNAPPY SG",
+    "part_number": "2C45900",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 86,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/snappy7/snappy_sg"
+  },
+  {
+    "key": "climbing-technology-snappy-tg-2c46100",
+    "manufacturer": "Climbing Technology",
+    "model": "SNAPPY TG",
+    "part_number": "2C46100",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/snappy7/snappy_tg"
+  },
+  {
+    "key": "climbing-technology-snappy-steel-tg-3c4610a",
+    "manufacturer": "Climbing Technology",
+    "model": "SNAPPY STEEL TG",
+    "part_number": "3C4610A",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 M"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/snappy7/snappy_steel_tg"
+  },
+  {
+    "key": "climbing-technology-concept-sg-2c33800",
+    "manufacturer": "Climbing Technology",
+    "model": "CONCEPT SG",
+    "part_number": "2C33800",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 74,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/concept7/concept_sg"
+  },
+  {
+    "key": "climbing-technology-concept-tgl-2c3390lxph",
+    "manufacturer": "Climbing Technology",
+    "model": "CONCEPT TGL",
+    "part_number": "2C3390LXPH",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 84,
+    "strength_kn": 23,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/concept7/concept_tgl"
+  },
+  {
+    "key": "climbing-technology-axis-hms-sg-2c38500zzb",
+    "manufacturer": "Climbing Technology",
+    "model": "AXIS HMS SG",
+    "part_number": "2C38500ZZB",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 79,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/axis_hms7/axis_hms_sg"
+  },
+  {
+    "key": "climbing-technology-axis-hms-tgl-2c3860lxpe",
+    "manufacturer": "Climbing Technology",
+    "model": "AXIS HMS TGL",
+    "part_number": "2C3860LXPE",
+    "category": "connector",
+    "standards": [
+      "EN 12275 H",
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 89,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/axis_hms7/axis_hms_tgl"
+  },
+  {
+    "key": "climbing-technology-ovx-sg-2c50100",
+    "manufacturer": "Climbing Technology",
+    "model": "OVX SG",
+    "part_number": "2C50100",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 58,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/ovx7/ovx_sg"
+  },
+  {
+    "key": "climbing-technology-ovx-tg-2c502",
+    "manufacturer": "Climbing Technology",
+    "model": "OVX TG",
+    "part_number": "2C502",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 60,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/ovx7/ovx_tg"
+  },
+  {
+    "key": "climbing-technology-xl-d-tg-2c47900",
+    "manufacturer": "Climbing Technology",
+    "model": "XL-D TG",
+    "part_number": "2C47900",
+    "category": "connector",
+    "standards": [
+      "EN 12275 B",
+      "EN 362 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 85,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/xl-d7/xl-d_tg"
+  },
+  {
+    "key": "climbing-technology-key-tg-2c44500",
+    "manufacturer": "Climbing Technology",
+    "model": "KEY TG",
+    "part_number": "2C44500",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 89,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/key7/key_tg"
+  },
+  {
+    "key": "climbing-technology-k-advance-2c37200wbh",
+    "manufacturer": "Climbing Technology",
+    "model": "K-ADVANCE",
+    "part_number": "2C37200WBH",
+    "category": "connector",
+    "standards": [
+      "EN 12275 K",
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 118,
+    "strength_kn": 33,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/k-advance7/k-advance_"
+  },
+  {
+    "key": "climbing-technology-hook-it-2c363w2zp2",
+    "manufacturer": "Climbing Technology",
+    "model": "HOOK IT",
+    "part_number": "2C363W2ZP2",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 132,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/hook_it7/hook_it"
+  },
+  {
+    "key": "climbing-technology-big-2c35300",
+    "manufacturer": "Climbing Technology",
+    "model": "BIG",
+    "part_number": "2C35300",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 455,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/big7/big"
+  },
+  {
+    "key": "climbing-technology-giant-2c35502v1a",
+    "manufacturer": "Climbing Technology",
+    "model": "GIANT",
+    "part_number": "2C35502V1A",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 965,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/giant7/giant"
+  },
+  {
+    "key": "climbing-technology-jumbo-2c36002xtb",
+    "manufacturer": "Climbing Technology",
+    "model": "JUMBO",
+    "part_number": "2C36002XTB",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/jumbo7/jumbo"
+  },
+  {
+    "key": "climbing-technology-shelter-evo-2c37000",
+    "manufacturer": "Climbing Technology",
+    "model": "SHELTER EVO",
+    "part_number": "2C37000",
+    "category": "connector",
+    "standards": [
+      "EN 362 A/T"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 144,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2023/12/IST01-LOCONCTS_rev-1_06-24.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/connectors/shelter7/shelter_evo"
+  },
+  {
+    "key": "climbing-technology-fides-9-5-7w159",
+    "manufacturer": "Climbing Technology",
+    "model": "FIDES 9.5",
+    "part_number": "7W159",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 61,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/02/6800501_Kernmantelseile_04_20.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/ropes_/static_ropes/fides_"
+  },
+  {
+    "key": "climbing-technology-patron-10-5-7w157",
+    "manufacturer": "Climbing Technology",
+    "model": "PATRON 10.5",
+    "part_number": "7W157",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/02/6800501_Kernmantelseile_04_20.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/ropes_/static_ropes/patron_"
+  },
+  {
+    "key": "climbing-technology-patron-plus-11-7w158",
+    "manufacturer": "Climbing Technology",
+    "model": "PATRON PLUS 11",
+    "part_number": "7W158",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 77,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2020/02/6800501_Kernmantelseile_04_20.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/ropes_/static_ropes/patron_plus"
+  },
+  {
+    "key": "climbing-technology-loop-ankor-7w132",
+    "manufacturer": "Climbing Technology",
+    "model": "LOOP ANKOR",
+    "part_number": "7W132",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 45,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/loop_ankor"
+  },
+  {
+    "key": "climbing-technology-web-ankor-7w131",
+    "manufacturer": "Climbing Technology",
+    "model": "WEB ANKOR",
+    "part_number": "7W131",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 250,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/web_ankor"
+  },
+  {
+    "key": "climbing-technology-fast-ankor-7w130150",
+    "manufacturer": "Climbing Technology",
+    "model": "FAST ANKOR",
+    "part_number": "7W130150",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 430,
+    "strength_kn": 19,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/fast_ankor"
+  },
+  {
+    "key": "climbing-technology-easy-ankor-7w916",
+    "manufacturer": "Climbing Technology",
+    "model": "EASY ANKOR",
+    "part_number": "7W916",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 90,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/easy_ankor"
+  },
+  {
+    "key": "climbing-technology-forest-7w128",
+    "manufacturer": "Climbing Technology",
+    "model": "FOREST",
+    "part_number": "7W128",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 280,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/forest"
+  },
+  {
+    "key": "climbing-technology-dynamix-7w133",
+    "manufacturer": "Climbing Technology",
+    "model": "DYNAMIX",
+    "part_number": "7W133",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 80,
+    "strength_kn": 22,
+    "max_load_kg": 100,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/textile_anchors/dynamix"
+  },
+  {
+    "key": "climbing-technology-steel-ankor-3a164",
+    "manufacturer": "Climbing Technology",
+    "model": "STEEL ANKOR",
+    "part_number": "3A164",
+    "category": "anchor",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 180,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST52-TECHOCTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/removable/steel_ankor"
+  },
+  {
+    "key": "climbing-technology-traverse-2a158",
+    "manufacturer": "Climbing Technology",
+    "model": "TRAVERSE",
+    "part_number": "2A158",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 8840,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST-Traverse.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/removable/traverse"
+  },
+  {
+    "key": "climbing-technology-arachnipod-arachnipod",
+    "manufacturer": "Climbing Technology",
+    "model": "ARACHNIPOD",
+    "part_number": "ARACHNIPOD",
+    "category": "anchor",
+    "standards": [
+      "EN 795",
+      "CEN/TS 16415"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/09/00184-AU_V06-1_ARACHNIPOD-User_Manual.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/rescue_systems/tripods/arachnipod"
+  },
+  {
+    "key": "climbing-technology-cheese-plate-s-2a63703",
+    "manufacturer": "Climbing Technology",
+    "model": "CHEESE PLATE S",
+    "part_number": "2A63703",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 75,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2018/09/IST23-CHPLACTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/plates/cheese_plate_s"
+  },
+  {
+    "key": "climbing-technology-cheese-plate-l-2a63705",
+    "manufacturer": "Climbing Technology",
+    "model": "CHEESE PLATE L",
+    "part_number": "2A63705",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 160,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2018/09/IST23-CHPLACTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/plates/cheese_plate_l"
+  },
+  {
+    "key": "climbing-technology-twirl-2d795",
+    "manufacturer": "Climbing Technology",
+    "model": "TWIRL",
+    "part_number": "2D795",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 170,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST23-SWIVECTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/swivels_/twirl_"
+  },
+  {
+    "key": "climbing-technology-twister-2d793",
+    "manufacturer": "Climbing Technology",
+    "model": "TWISTER",
+    "part_number": "2D793",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 80,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2015/06/IST23-SWIVECTS_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/metal_anchors/swivels_/twister_"
+  },
+  {
+    "key": "climbing-technology-lifty-2k114",
+    "manufacturer": "Climbing Technology",
+    "model": "LIFTY",
+    "part_number": "2K114",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1720,
+    "strength_kn": null,
+    "max_load_kg": 160,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/12/IST24-REKITCTA_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/rescue_systems/rescue_kits/lifty"
+  },
+  {
+    "key": "climbing-technology-lifty-x6-2k115",
+    "manufacturer": "Climbing Technology",
+    "model": "LIFTY X6",
+    "part_number": "2K115",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2320,
+    "strength_kn": null,
+    "max_load_kg": 240,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2017/12/IST24-REKITCTA_rev-0_12-21.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/rescue_systems/rescue_kits/lifty_x6"
+  },
+  {
+    "key": "climbing-technology-up-you-go-2k117",
+    "manufacturer": "Climbing Technology",
+    "model": "UP YOU GO",
+    "part_number": "2K117",
+    "category": "rescue",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": 12,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 640,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.climbingtechnology.com/wp-content/uploads/2021/12/IST24-2K117CTS_rev-1_01-23.pdf",
+    "product_url": "https://www.climbingtechnology.com/en/professional-en/rescue_systems/rescue_kits/up_you_go"
+  }
+]

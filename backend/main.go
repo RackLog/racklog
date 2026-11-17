@@ -121,6 +121,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 
 			// Every member, including viewers: read everything.
 			r.Get("/material-types", handlers.GetMaterialTypes(getDB))
+			r.Get("/catalog", handlers.GetCatalog())
 			r.Get("/materials", handlers.SearchMaterials(getDB))
 			r.Get("/materials/{id}", handlers.GetMaterial(getDB))
 			r.Get("/materials/{id}/links", handlers.GetMaterialLinks(getDB))

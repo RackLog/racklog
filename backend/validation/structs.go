@@ -33,14 +33,26 @@ type AcceptInvitationRequest struct {
 	Token string `json:"token" validate:"required"`
 }
 
-type CreateMaterialTypeRequest struct {
-	Name              string `json:"name" validate:"required,min=2,max=100"`
-	CheckIntervalDays *int   `json:"check_interval_days" validate:"omitempty,min=1"`
-}
-
-type UpdateMaterialTypeRequest struct {
-	Name              string `json:"name" validate:"required,min=2,max=100"`
-	CheckIntervalDays *int   `json:"check_interval_days" validate:"omitempty,min=1"`
+// MaterialTypeRequest creates or replaces a material type. Only the name is
+// required; the rest describes the product and is usually copied from the
+// public catalog.
+type MaterialTypeRequest struct {
+	Name              string   `json:"name" validate:"required,min=2,max=100"`
+	CheckIntervalDays *int     `json:"check_interval_days" validate:"omitempty,min=1"`
+	Manufacturer      string   `json:"manufacturer" validate:"max=100"`
+	Model             string   `json:"model" validate:"max=100"`
+	PartNumber        string   `json:"part_number" validate:"max=100"`
+	Category          string   `json:"category" validate:"omitempty,oneof=harness helmet lanyard fall_arrester rope sling connector descender ascender belay_device auto_belay pulley anchor rescue via_ferrata other"`
+	Standards         string   `json:"standards" validate:"max=300"`
+	Material          string   `json:"material" validate:"omitempty,oneof=textile metal mixed"`
+	LifespanYears     *int     `json:"lifespan_years" validate:"omitempty,min=1,max=100"`
+	WeightG           *float64 `json:"weight_g" validate:"omitempty,gt=0"`
+	StrengthKN        *float64 `json:"strength_kn" validate:"omitempty,gt=0"`
+	MaxLoadKG         *float64 `json:"max_load_kg" validate:"omitempty,gt=0"`
+	ManualURL         string   `json:"manual_url" validate:"omitempty,url,max=500"`
+	ProductURL        string   `json:"product_url" validate:"omitempty,url,max=500"`
+	// CatalogKey names the catalog entry this type was copied from.
+	CatalogKey string `json:"catalog_key" validate:"max=200"`
 }
 
 type CreateMaterialRequest struct {

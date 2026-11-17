@@ -1,0 +1,1045 @@
+[
+  {
+    "key": "isc-d4-work-rescue-descender-rp880",
+    "manufacturer": "ISC",
+    "model": "D4 Work/Rescue Descender",
+    "part_number": "RP880",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "ANSI Z359.4",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 678,
+    "strength_kn": 16,
+    "max_load_kg": 240,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-200-5-1997-1-D4-Descender-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP880-D4-Work-Rescue-Descender/"
+  },
+  {
+    "key": "isc-d4pro-work-rescue-descender-rp881",
+    "manufacturer": "ISC",
+    "model": "D4PRO Work/Rescue Descender",
+    "part_number": "RP881",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 676,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-245-5-1328-1-RP881-D4PRO-WorkRescue-Descender.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP881-D4PRO-WorkRescue-Descender/"
+  },
+  {
+    "key": "isc-d5-work-rescue-descender-rp885",
+    "manufacturer": "ISC",
+    "model": "D5 Work/Rescue Descender",
+    "part_number": "RP885",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 240,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-229-5-1432-1-D5-Descender-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP885-D5-WorkRescue-Descender/"
+  },
+  {
+    "key": "isc-d5pro-work-rescue-descender-rp886",
+    "manufacturer": "ISC",
+    "model": "D5PRO Work/Rescue Descender",
+    "part_number": "RP886",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 818,
+    "strength_kn": null,
+    "max_load_kg": 240,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-261-5-2895-1-RP886-D5PRO-DescenderUser-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP886-D5PRO-WorkRescue-Descender/"
+  },
+  {
+    "key": "isc-a-b-descender-rp810",
+    "manufacturer": "ISC",
+    "model": "A-B Descender",
+    "part_number": "RP810",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2D"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 451,
+    "strength_kn": null,
+    "max_load_kg": 150,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-42-5-2868-1-RP810-A-B-Descender-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP810-A-B-Descender/"
+  },
+  {
+    "key": "isc-rescue-figure-8-descender-rp100",
+    "manufacturer": "ISC",
+    "model": "Rescue Figure 8 Descender",
+    "part_number": "RP100",
+    "category": "descender",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 196,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-46-5-1216-1-RP100-Rescue-Figure-8-Descender-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP100-Rescue-Figure-8-Descender/"
+  },
+  {
+    "key": "isc-figure-8-descender-rp110",
+    "manufacturer": "ISC",
+    "model": "Figure 8 Descender",
+    "part_number": "RP110",
+    "category": "descender",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 112,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-48-5-1215-1-RP110-Figure-8-Descender-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/RP110-Figure-8-Descender/"
+  },
+  {
+    "key": "isc-d2-personal-escape-kit-8-mm-escape8-kt862",
+    "manufacturer": "ISC",
+    "model": "D2 Personal Escape Kit (8 mm Escape8)",
+    "part_number": "KT862",
+    "category": "rescue",
+    "standards": [
+      "EN 12841 C",
+      "EN 341 2C",
+      "ANSI Z359.4",
+      "NFPA 1983"
+    ],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 14,
+    "max_load_kg": 140,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-280-5-2339-1-KT862-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/descenders/KT862-D2-Personal-Escape-Kit/"
+  },
+  {
+    "key": "isc-professional-hand-ascender-right-hand-rp220",
+    "manufacturer": "ISC",
+    "model": "Professional Hand Ascender (Right Hand)",
+    "part_number": "RP220",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 364,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-52-5-1157-1-RP220-Professional-Hand-Ascender-Right-Hand-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/ascent-devices/RP220-Professional-Hand-Ascender-Right-Hand/"
+  },
+  {
+    "key": "isc-ultrasafe-hand-ascender-right-hand-rp240",
+    "manufacturer": "ISC",
+    "model": "Ultrasafe Hand Ascender (Right Hand)",
+    "part_number": "RP240",
+    "category": "ascender",
+    "standards": [
+      "EN 567",
+      "EN 12841"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 367,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-54-5-1159-1-RP240-Ultrasafe-Hand-Ascender-Right-Hand-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/ascent-devices/RP240-Ultrasafe-Hand-Ascender-Right-Hand/"
+  },
+  {
+    "key": "isc-chest-ascender-rp229",
+    "manufacturer": "ISC",
+    "model": "Chest Ascender",
+    "part_number": "RP229",
+    "category": "ascender",
+    "standards": [
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-201-5-2219-1-RP229-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/ascent-devices/RP229-Chest-Ascender/"
+  },
+  {
+    "key": "isc-stryder-foot-ascender-rp227",
+    "manufacturer": "ISC",
+    "model": "STRYDER Foot Ascender",
+    "part_number": "RP227",
+    "category": "ascender",
+    "standards": [],
+    "material": "mixed",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 198,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-232-5-1054-1-RP227-STRYDER-Foot-Ascender-Issue-A.pdf",
+    "product_url": "https://www.iscwales.com/Products/ascent-devices/RP227-ISC-STRYDER-Foot-Ascender/"
+  },
+  {
+    "key": "isc-ropegrab-fixed-axle-rp204",
+    "manufacturer": "ISC",
+    "model": "Ropegrab (Fixed Axle)",
+    "part_number": "RP204",
+    "category": "ascender",
+    "standards": [
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 300,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-31-5-1154-1-RP204-Ropegrab-Fixed-Axle-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/back-up-ropegrabs/RP204-Ropegrab-Fixed-Axle/"
+  },
+  {
+    "key": "isc-mini-ropegrab-fixed-axle-rp203",
+    "manufacturer": "ISC",
+    "model": "Mini Ropegrab (Fixed Axle)",
+    "part_number": "RP203",
+    "category": "ascender",
+    "standards": [
+      "EN 353-2",
+      "EN 567"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 177,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-28-5-1153-1-RP203-Mini-Ropegrab-Fixed-Axle-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/back-up-ropegrabs/rp203-mini-ropegrab-fixed-axle/"
+  },
+  {
+    "key": "isc-rocker-ropegrab-rp500",
+    "manufacturer": "ISC",
+    "model": "Rocker Ropegrab",
+    "part_number": "RP500",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2",
+      "EN 358",
+      "EN 12841 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 169,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-175-5-2886-1-RP500-Rocker-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/back-up-ropegrabs/RP500-Rocker-Ropegrab/"
+  },
+  {
+    "key": "isc-red-back-up-device-rp890",
+    "manufacturer": "ISC",
+    "model": "RED Back-up Device",
+    "part_number": "RP890",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 12841 A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": 240,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-180-5-319-1-RP890-UIM-issue-H.pdf",
+    "product_url": "https://www.iscwales.com/Products/back-up-ropegrabs/RP890-RED-Back-up-Device-no-Cord/"
+  },
+  {
+    "key": "isc-hms-karabiner-kh204",
+    "manufacturer": "ISC",
+    "model": "HMS Karabiner",
+    "part_number": "KH204",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 93,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-118-5-1586-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH204-HMS-Karabiner/"
+  },
+  {
+    "key": "isc-mini-hms-karabiner-kh214",
+    "manufacturer": "ISC",
+    "model": "Mini HMS Karabiner",
+    "part_number": "KH214",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 98,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-117-5-1585-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH214-Mini-HMS-Karabiner/"
+  },
+  {
+    "key": "isc-small-aluminium-wizard-karabiner-kh218",
+    "manufacturer": "ISC",
+    "model": "Small Aluminium Wizard Karabiner",
+    "part_number": "KH218",
+    "category": "connector",
+    "standards": [
+      "EN 362",
+      "NFPA 2500"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 115,
+    "strength_kn": 45,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-239-5-1584-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH218-Small-Aluminium-Wizard-Karabiner/"
+  },
+  {
+    "key": "isc-small-iron-wizard-karabiner-kh219",
+    "manufacturer": "ISC",
+    "model": "Small Iron Wizard Karabiner",
+    "part_number": "KH219",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 264,
+    "strength_kn": 70,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-130-5-1601-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH219-Small-Iron-Wizard-Karabiner/"
+  },
+  {
+    "key": "isc-large-wizard-karabiner-kh415",
+    "manufacturer": "ISC",
+    "model": "Large Wizard Karabiner",
+    "part_number": "KH415",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 540,
+    "strength_kn": 70,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-129-5-1596-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH415-Large-Wizard-Karabiner/"
+  },
+  {
+    "key": "isc-mongoose-karabiner-kh451",
+    "manufacturer": "ISC",
+    "model": "Mongoose Karabiner",
+    "part_number": "KH451",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 110,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-124-5-1590-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH451-Mongoose-Karabiner/"
+  },
+  {
+    "key": "isc-gecko-karabiner-kh452",
+    "manufacturer": "ISC",
+    "model": "Gecko Karabiner",
+    "part_number": "KH452",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 86,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-123-5-1589-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH452-Gecko-Karabiner/"
+  },
+  {
+    "key": "isc-gator-karabiner-kh453",
+    "manufacturer": "ISC",
+    "model": "Gator Karabiner",
+    "part_number": "KH453",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 46,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-120-5-1588-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH453-Gator-Karabiner/"
+  },
+  {
+    "key": "isc-big-dan-karabiner-kh455",
+    "manufacturer": "ISC",
+    "model": "Big Dan Karabiner",
+    "part_number": "KH455",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 335,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-131-5-1602-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH455-Big-Dan-Karabiner/"
+  },
+  {
+    "key": "isc-aluminium-oval-karabiner-kl121",
+    "manufacturer": "ISC",
+    "model": "Aluminium Oval Karabiner",
+    "part_number": "KL121",
+    "category": "connector",
+    "standards": [
+      "EN 362",
+      "EN 12275"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 72,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-321-5-2911-1-KL121-Aluminium-Oval-KarabinerUser-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KL121-Aluminium-Oval-Karabiner/"
+  },
+  {
+    "key": "isc-steel-oval-karabiner-keylock-kl311",
+    "manufacturer": "ISC",
+    "model": "Steel Oval Karabiner Keylock",
+    "part_number": "KL311",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 121,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-266-5-2162-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KL311-Steel-Oval-Karabiner-Keylock/"
+  },
+  {
+    "key": "isc-firemans-karabiner-kh307",
+    "manufacturer": "ISC",
+    "model": "Firemans Karabiner",
+    "part_number": "KH307",
+    "category": "connector",
+    "standards": [
+      "EN 362",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 336,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-140-5-1610-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH307-Firemans-Karabiner/"
+  },
+  {
+    "key": "isc-scaffold-hook-kh407",
+    "manufacturer": "ISC",
+    "model": "Scaffold Hook",
+    "part_number": "KH407",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 678,
+    "strength_kn": 35,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-141-5-1598-1-Connector-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/KH407-Scaffold-Hook/"
+  },
+  {
+    "key": "isc-ultralink-lk100a-2",
+    "manufacturer": "ISC",
+    "model": "UltraLink",
+    "part_number": "LK100A.2",
+    "category": "connector",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 172,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-313-5-2715-1-LK100A2-UltraLink-Small-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/karabiners/LK100A-UltraLink-Small/"
+  },
+  {
+    "key": "isc-double-action-swivel-snaphook-sh904",
+    "manufacturer": "ISC",
+    "model": "Double Action Swivel Snaphook",
+    "part_number": "SH904",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 195,
+    "strength_kn": 27,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-36-5-1256-1-SH904-Double-Action-Swivel-Snaphook-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/snaphooks/SH904-Double-Action-Swivel-Snaphook/"
+  },
+  {
+    "key": "isc-double-action-snaphook-sh906",
+    "manufacturer": "ISC",
+    "model": "Double-action Snaphook",
+    "part_number": "SH906",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 144,
+    "strength_kn": 28,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-295-5-2465-1-ConnectorsUser-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/snaphooks/SH906-Double-action-Snaphook/"
+  },
+  {
+    "key": "isc-keeloc-smartsnap-belay-device-rp420",
+    "manufacturer": "ISC",
+    "model": "Keeloc SmartSnap Belay Device",
+    "part_number": "RP420",
+    "category": "connector",
+    "standards": [
+      "EN 362"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 318,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-110-5-1198-1-RP420-SmartSnap-Belay-Device-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/smartsnap/RP420-SmartSnap-Belay-Device/"
+  },
+  {
+    "key": "isc-small-single-pulley-rp012",
+    "manufacturer": "ISC",
+    "model": "Small Single Pulley",
+    "part_number": "RP012",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 87,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-85-5-1183-1-RP012-Small-Single-Pulley-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP012-Small-Single-Pulley/"
+  },
+  {
+    "key": "isc-medium-single-pulley-rp032",
+    "manufacturer": "ISC",
+    "model": "Medium Single Pulley",
+    "part_number": "RP032",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 158,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-87-5-1185-1-RP032-Medium-Single-Pulley-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP032-Medium-Single-Pulley/"
+  },
+  {
+    "key": "isc-medium-double-pulley-rp033",
+    "manufacturer": "ISC",
+    "model": "Medium Double Pulley",
+    "part_number": "RP033",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 284,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-88-5-1186-1-RP033-Medium-Double-Pulley-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP033-Medium-Double-Pulley/"
+  },
+  {
+    "key": "isc-small-single-prussik-pulley-rp060",
+    "manufacturer": "ISC",
+    "model": "Small Single Prussik Pulley",
+    "part_number": "RP060",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 214,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-66-5-1169-1-RP060-Small-Single-Prussik-Aluminium-13mm-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP060-Small-Single-Prussik-Aluminium-13mm-Rope/"
+  },
+  {
+    "key": "isc-medium-single-prussik-pulley-rp063",
+    "manufacturer": "ISC",
+    "model": "Medium Single Prussik Pulley",
+    "part_number": "RP063",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 280,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-68-5-1171-1-RP063-Medium-Single-Prussik-Aluminium-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP063-Medium-Single-Prussik-Aluminium/"
+  },
+  {
+    "key": "isc-large-single-prussik-pulley-rp066",
+    "manufacturer": "ISC",
+    "model": "Large Single Prussik Pulley",
+    "part_number": "RP066",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 440,
+    "strength_kn": 70,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-69-5-1172-1-RP066-Large-Single-Prussik-Aluminium-max-16mm-Rope-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP066-Large-Single-Prussik-Aluminium-max-16mm-Rope/"
+  },
+  {
+    "key": "isc-phlotich-pulley-rp282",
+    "manufacturer": "ISC",
+    "model": "PHLOTICH Pulley",
+    "part_number": "RP282",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 145,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-247-5-1467-1-RP282-Phlotich-Pulley-USER-MANUAL.pdf",
+    "product_url": "https://www.iscwales.com/Products/pulleys/RP282-Phlotich-Pulley/"
+  },
+  {
+    "key": "isc-single-progress-capture-pulley-rp702",
+    "manufacturer": "ISC",
+    "model": "Single Progress Capture Pulley",
+    "part_number": "RP702",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "EN 567",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 663,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-95-5-1201-1-RP702-Single-Progress-Capture-Pulley-non-locking-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/progress-capture-pulleys/RP702-Single-Progress-Capture-Pulley-non-locking/"
+  },
+  {
+    "key": "isc-double-progress-capture-pulley-rp703",
+    "manufacturer": "ISC",
+    "model": "Double Progress Capture Pulley",
+    "part_number": "RP703",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "EN 567",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 910,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-96-5-1202-1-RP703-Double-Progress-Capture-Pulley-non-locking-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/progress-capture-pulleys/RP703-Double-Progress-Capture-Pulley-non-locking/"
+  },
+  {
+    "key": "isc-reflex-mechanical-hitch",
+    "manufacturer": "ISC",
+    "model": "REFLEX Mechanical Hitch",
+    "part_number": "",
+    "category": "descender",
+    "standards": [
+      "EN 12841 C"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 567,
+    "strength_kn": 12,
+    "max_load_kg": 200,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-327-5-3012-1-MH285-Mechanical-HitchUIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/rope-wrench-accessories/REFLEX-Mechanical-Hitch/"
+  },
+  {
+    "key": "isc-apex-rope-wrench-rp285",
+    "manufacturer": "ISC",
+    "model": "APEX Rope Wrench",
+    "part_number": "RP285",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 177,
+    "strength_kn": null,
+    "max_load_kg": 120,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-302-5-2553-1-RP285A1-APEX-Rope-Wrench.pdf",
+    "product_url": "https://www.iscwales.com/Products/rope-wrench-accessories/RP285A1-APEX/"
+  },
+  {
+    "key": "isc-girder-grip-anchor-gg101",
+    "manufacturer": "ISC",
+    "model": "Girder Grip Anchor",
+    "part_number": "GG101",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "metal",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 6,
+    "weight_g": 554,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-109-5-1162-1-GG101-Girder-Grip-Anchor-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/anchors-accessories/GG101-Girder-Grip-Anchor/"
+  },
+  {
+    "key": "isc-concrete-anchor-gg201",
+    "manufacturer": "ISC",
+    "model": "Concrete Anchor",
+    "part_number": "GG201",
+    "category": "anchor",
+    "standards": [
+      "EN 795"
+    ],
+    "material": "metal",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 6,
+    "weight_g": 1200,
+    "strength_kn": 12,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-112-5-1161-1-GG201-Concrete-Anchor-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/anchors-accessories/GG201-Concrete-Anchor/"
+  },
+  {
+    "key": "isc-halo-rigging-plate-small-rp302",
+    "manufacturer": "ISC",
+    "model": "HALO Rigging Plate Small",
+    "part_number": "RP302",
+    "category": "anchor",
+    "standards": [
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 118,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-240-5-1295-1-RP302-HALO-Rigging-Plate-Small-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/anchors-accessories/RP302-HALO-Rigging-Plate-Small/"
+  },
+  {
+    "key": "isc-medium-rigging-plate-rp310",
+    "manufacturer": "ISC",
+    "model": "Medium Rigging Plate",
+    "part_number": "RP310",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 219,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-114-5-1222-1-RP310-Medium-Rigging-Plate-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/anchors-accessories/RP310-Medium-Rigging-Plate/"
+  },
+  {
+    "key": "isc-wire-anchor-strop-ws100",
+    "manufacturer": "ISC",
+    "model": "Wire Anchor Strop",
+    "part_number": "WS100",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "CEN/TS 16415"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-116-5-1305-1-WS100-Wire-Anchor-Strop.pdf",
+    "product_url": "https://www.iscwales.com/Products/anchors-accessories/WS100-Wire-Anchor-Strop/"
+  },
+  {
+    "key": "isc-tripod-system-tp143b",
+    "manufacturer": "ISC",
+    "model": "Tripod System",
+    "part_number": "TP143B",
+    "category": "anchor",
+    "standards": [
+      "EN 795 B",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 22000,
+    "strength_kn": 36,
+    "max_load_kg": 360,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-105-5-1645-1-TP143-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/tripod-systems/TP143-Tripod-System/"
+  },
+  {
+    "key": "isc-deadweight-trolley-dw100-3",
+    "manufacturer": "ISC",
+    "model": "Deadweight Trolley",
+    "part_number": "DW100.3",
+    "category": "anchor",
+    "standards": [
+      "EN 795 E",
+      "CEN/TS 16415"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-13-5-1310-1-DW1003-Deadweight-Trolley-UIM.pdf",
+    "product_url": "https://www.iscwales.com/Products/deadweight-portable-anchors/dw100-deadweight-trolley/"
+  },
+  {
+    "key": "isc-merlin-fall-arrest-block-3-3-m-ub033",
+    "manufacturer": "ISC",
+    "model": "Merlin Fall Arrest Block 3.3 m",
+    "part_number": "UB033",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "ANSI Z359"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1100,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-100-5-1207-1-UB033-33m-11ft-Merlin-Block-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/fall-arrest-blocks/UB033-33m-11ft-Merlin-Block/"
+  },
+  {
+    "key": "isc-merlin-fall-arrest-block-6-6-m-ub066",
+    "manufacturer": "ISC",
+    "model": "Merlin Fall Arrest Block 6.6 m",
+    "part_number": "UB066",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "ANSI Z359"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 2100,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-101-5-1208-1-UB066-66m-20ft-Merlin-Fall-Arrest-Block-User-Instruction-Manual.pdf",
+    "product_url": "https://www.iscwales.com/Products/fall-arrest-blocks/UB066-66m-20ft-Merlin-Fall-Arrest-Block/"
+  },
+  {
+    "key": "isc-alf-climb-assist-pulley-rp430",
+    "manufacturer": "ISC",
+    "model": "ALF Climb Assist Pulley",
+    "part_number": "RP430",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 360",
+      "ANSI Z359"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": 12,
+    "weight_g": 1200,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.iscwales.com/Uploads/Products/UIMs/1-55-5-681-1-RP430-ALF.pdf",
+    "product_url": "https://www.iscwales.com/Products/alf-climb-assist-pulley/RP430-ALF-Climb-Assist-Pulley-2-Way-Auto-Locking/"
+  }
+]

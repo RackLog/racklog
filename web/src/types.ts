@@ -61,7 +61,50 @@ export interface RegisterInput {
   invitation_token?: string
 }
 
-export interface MaterialType {
+/** The kinds of gear a material type or catalog entry can be. */
+export type GearCategory =
+  | 'harness'
+  | 'helmet'
+  | 'lanyard'
+  | 'fall_arrester'
+  | 'rope'
+  | 'sling'
+  | 'connector'
+  | 'descender'
+  | 'ascender'
+  | 'belay_device'
+  | 'auto_belay'
+  | 'pulley'
+  | 'anchor'
+  | 'rescue'
+  | 'via_ferrata'
+  | 'other'
+
+export type GearMaterial = 'textile' | 'metal' | 'mixed'
+
+/** The product data a material type can carry. Everything is optional. */
+export interface ProductData {
+  manufacturer: string
+  model: string
+  part_number: string
+  category: GearCategory | ''
+  /** Standards the product is certified to, separated by commas. */
+  standards: string
+  material: GearMaterial | ''
+  /** Counted from the date of manufacture. Missing means no limit. */
+  lifespan_years?: number
+  weight_g?: number
+  /** Minimum breaking strength. */
+  strength_kn?: number
+  /** Highest rated user weight or working load. */
+  max_load_kg?: number
+  manual_url: string
+  product_url: string
+  /** The public catalog entry this type was copied from, or empty. */
+  catalog_key: string
+}
+
+export interface MaterialType extends ProductData {
   id: number
   name: string
   /** Days between inspections. Missing means no inspection interval. */
@@ -69,9 +112,28 @@ export interface MaterialType {
   organization_id: number
 }
 
-export interface MaterialTypeInput {
+export interface MaterialTypeInput extends Partial<ProductData> {
   name: string
   check_interval_days?: number
+}
+
+/** A product in the public catalog, as described by its manufacturer. */
+export interface CatalogEntry {
+  key: string
+  manufacturer: string
+  model: string
+  part_number: string
+  category: GearCategory
+  standards: string[]
+  material: GearMaterial | ''
+  lifespan_years: number | null
+  lifespan_unlimited: boolean
+  check_interval_months: number | null
+  weight_g: number | null
+  strength_kn: number | null
+  max_load_kg: number | null
+  manual_url: string
+  product_url: string
 }
 
 export type CheckResult = 'Passed' | 'Discarded'

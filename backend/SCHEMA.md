@@ -72,7 +72,20 @@ query filters by it. That column is what keeps organizations apart.
 - `id` SERIAL PRIMARY KEY
 - `name` TEXT NOT NULL
 - `check_interval_days` INTEGER, days between inspections, NULL for none
+- `manufacturer`, `model`, `part_number` TEXT
+- `category` TEXT, one of the categories in `catalog/catalog.go`, or empty
+- `standards` TEXT, separated by commas
+- `material` TEXT: `textile`, `metal`, `mixed` or empty
+- `lifespan_years` INTEGER, from the date of manufacture, NULL for no limit
+- `weight_g`, `strength_kn`, `max_load_kg` DOUBLE PRECISION
+- `manual_url`, `product_url` TEXT
+- `catalog_key` TEXT, the public catalog entry the type was copied from
 - UNIQUE `(name, organization_id)`
+
+The public catalog itself is not in the database. It is compiled into the
+binary from `catalog/data/*.json` and served by `GET /catalog`. Picking an
+entry copies its data into a `material_type` row, which the organization may
+then change.
 
 ### `material`
 A piece of gear.

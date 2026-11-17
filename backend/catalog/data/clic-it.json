@@ -1,0 +1,188 @@
+[
+  {
+    "key": "clic-it-clic-it-adventure",
+    "manufacturer": "CLiC-iT",
+    "model": "CLiC-iT ADVENTURE",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1100,
+    "strength_kn": 15,
+    "max_load_kg": 120,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Notice_CLiC-iT_ADVENTURE.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/clic-it-adventure/"
+  },
+  {
+    "key": "clic-it-clic-n-zip",
+    "manufacturer": "CLiC-iT",
+    "model": "CLiC'N'ZiP",
+    "part_number": "",
+    "category": "lanyard",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "mixed",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1500,
+    "strength_kn": 15,
+    "max_load_kg": 120,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Notice_CLiC-iT_CLiC-N-ZiP.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/clicnzip/"
+  },
+  {
+    "key": "clic-it-clic-it-rider-das436",
+    "manufacturer": "CLiC-iT",
+    "model": "CLiC-iT RiDER",
+    "part_number": "DAS436",
+    "category": "pulley",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 534,
+    "strength_kn": 20,
+    "max_load_kg": 120,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Notice_CLiC-iT_RiDER.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/clic-it-rider/"
+  },
+  {
+    "key": "clic-it-clic-it-easy-das670",
+    "manufacturer": "CLiC-iT",
+    "model": "CLiC-iT EASY",
+    "part_number": "DAS670",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 200,
+    "strength_kn": 25,
+    "max_load_kg": 140,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Notice_CLiC-iT_EASY.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/clic-it-easy/"
+  },
+  {
+    "key": "clic-it-clic-it-easy-release-das732",
+    "manufacturer": "CLiC-iT",
+    "model": "CLiC-iT EASY Release",
+    "part_number": "DAS732",
+    "category": "connector",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": null,
+    "weight_g": 255,
+    "strength_kn": 25,
+    "max_load_kg": 140,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Notice_CLiC-iT_EASY.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/clic-it-easy/"
+  },
+  {
+    "key": "clic-it-roperoller-das800",
+    "manufacturer": "CLiC-iT",
+    "model": "ROPEROLLER",
+    "part_number": "DAS800",
+    "category": "pulley",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 900,
+    "strength_kn": 20,
+    "max_load_kg": 120,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/11/Notice_CLiC-iT_Roperoller.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/roperoller/"
+  },
+  {
+    "key": "clic-it-slimroller-das810",
+    "manufacturer": "CLiC-iT",
+    "model": "SLIMROLLER",
+    "part_number": "DAS810",
+    "category": "pulley",
+    "standards": [
+      "EN 17109"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": true,
+    "check_interval_months": 12,
+    "weight_g": 490,
+    "strength_kn": 20,
+    "max_load_kg": 120,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/11/Notice_CLiC-iT_Roperoller.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/continuous-security-systems/roperoller/"
+  },
+  {
+    "key": "clic-it-c-body-das650",
+    "manufacturer": "CLiC-iT",
+    "model": "C-BODY",
+    "part_number": "DAS650",
+    "category": "harness",
+    "standards": [
+      "EN 12277 A"
+    ],
+    "material": "textile",
+    "lifespan_years": 10,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1100,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Catalogue_CLiC-iT_EN.pdf",
+    "product_url": "https://www.clic-it.eu/en/our-products/harnais/"
+  },
+  {
+    "key": "clic-it-swivel-c-8-das070",
+    "manufacturer": "CLiC-iT",
+    "model": "Swivel C-8",
+    "part_number": "DAS070",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 90,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Catalogue_CLiC-iT_EN.pdf",
+    "product_url": ""
+  },
+  {
+    "key": "clic-it-swivel-c-8-plus-das132",
+    "manufacturer": "CLiC-iT",
+    "model": "Swivel C-8+",
+    "part_number": "DAS132",
+    "category": "other",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 115,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "https://www.clic-it.eu/app/uploads/2026/10/Catalogue_CLiC-iT_EN.pdf",
+    "product_url": ""
+  }
+]

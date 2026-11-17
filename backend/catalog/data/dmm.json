@@ -1,0 +1,667 @@
+[
+  {
+    "key": "dmm-director-swivel-eye-a632",
+    "manufacturer": "DMM",
+    "model": "Director Swivel Eye",
+    "part_number": "A632",
+    "category": "connector",
+    "standards": [
+      "EN 362 T/A",
+      "EN 12275 T/A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 90,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-director-double-connector-a662",
+    "manufacturer": "DMM",
+    "model": "Director Double Connector",
+    "part_number": "A662",
+    "category": "connector",
+    "standards": [
+      "EN 362 T/A",
+      "EN 12275 T/A"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 178,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-americano-a343",
+    "manufacturer": "DMM",
+    "model": "AmericanO",
+    "part_number": "A343",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 101,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-klettersteig-a843",
+    "manufacturer": "DMM",
+    "model": "Klettersteig",
+    "part_number": "A843",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B/K"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 87,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-ultra-o-a322",
+    "manufacturer": "DMM",
+    "model": "Ultra O",
+    "part_number": "A322",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 67,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-shadow-a302",
+    "manufacturer": "DMM",
+    "model": "Shadow",
+    "part_number": "A302",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 50,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-shadow-hms-a682",
+    "manufacturer": "DMM",
+    "model": "Shadow HMS",
+    "part_number": "A682",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B/H"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 70,
+    "strength_kn": 26,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-boa-hms-a902",
+    "manufacturer": "DMM",
+    "model": "Boa HMS",
+    "part_number": "A902",
+    "category": "connector",
+    "standards": [
+      "EN 362 T",
+      "EN 12275 B/H",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 95,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-revolver-a272",
+    "manufacturer": "DMM",
+    "model": "Revolver",
+    "part_number": "A272",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B",
+      "UIAA 121"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 63,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-12mm-steel-klettersteig-c842",
+    "manufacturer": "DMM",
+    "model": "12mm Steel Klettersteig",
+    "part_number": "C842",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B/K"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 266,
+    "strength_kn": 45,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-12mm-steel-boa-hms-c852",
+    "manufacturer": "DMM",
+    "model": "12mm Steel Boa HMS",
+    "part_number": "C852",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B/H"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 262,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-10mm-steel-oval-c452",
+    "manufacturer": "DMM",
+    "model": "10mm Steel Oval",
+    "part_number": "C452",
+    "category": "connector",
+    "standards": [
+      "EN 362 B",
+      "EN 12275 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 172,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-revolver-rig-a5821cb",
+    "manufacturer": "DMM",
+    "model": "Revolver Rig",
+    "part_number": "A5821CB",
+    "category": "pulley",
+    "standards": [
+      "EN 362 B/T",
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 196,
+    "strength_kn": 25,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-impact-block-xs-imb-xsgr",
+    "manufacturer": "DMM",
+    "model": "Impact Block XS",
+    "part_number": "IMB-XSGR",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 708,
+    "strength_kn": 100,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-impact-block-small-imb-s",
+    "manufacturer": "DMM",
+    "model": "Impact Block Small",
+    "part_number": "IMB-S",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 1860,
+    "strength_kn": 200,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-impact-block-large-imb-l",
+    "manufacturer": "DMM",
+    "model": "Impact Block Large",
+    "part_number": "IMB-L",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 3470,
+    "strength_kn": 300,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-rigger-pulley-pul400",
+    "manufacturer": "DMM",
+    "model": "Rigger Pulley",
+    "part_number": "PUL400",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 176,
+    "strength_kn": 40,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-hitch-climber-eccentric-pul500",
+    "manufacturer": "DMM",
+    "model": "Hitch Climber Eccentric",
+    "part_number": "PUL500",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 176,
+    "strength_kn": 32,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-triple-attachment-pulley-pul100",
+    "manufacturer": "DMM",
+    "model": "Triple Attachment Pulley",
+    "part_number": "PUL100",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 133,
+    "strength_kn": 30,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-gyro-pul230mg",
+    "manufacturer": "DMM",
+    "model": "Gyro",
+    "part_number": "PUL230MG",
+    "category": "pulley",
+    "standards": [
+      "EN 12278"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 225,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-pinto-pulley-pul110",
+    "manufacturer": "DMM",
+    "model": "Pinto Pulley",
+    "part_number": "PUL110",
+    "category": "pulley",
+    "standards": [
+      "EN 12278",
+      "NFPA 1983"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 114,
+    "strength_kn": 50,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-axis-swivel-small-sw100",
+    "manufacturer": "DMM",
+    "model": "Axis Swivel Small",
+    "part_number": "SW100",
+    "category": "connector",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 117,
+    "strength_kn": 36,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-figure-of-eight-a1150p",
+    "manufacturer": "DMM",
+    "model": "Figure of Eight",
+    "part_number": "A1150P",
+    "category": "descender",
+    "standards": [
+      "EN 15151-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 116,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-buddy-100-10-5-11mm-rope-bud100",
+    "manufacturer": "DMM",
+    "model": "Buddy 100 (10.5-11mm rope)",
+    "part_number": "BUD100",
+    "category": "fall_arrester",
+    "standards": [
+      "EN 353-2"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 192,
+    "strength_kn": null,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-rigging-hub-small-arb-hub108",
+    "manufacturer": "DMM",
+    "model": "Rigging Hub Small",
+    "part_number": "ARB-HUB108",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 260,
+    "strength_kn": 80,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-bat-plate-small-rig-s-rd",
+    "manufacturer": "DMM",
+    "model": "Bat Plate Small",
+    "part_number": "RIG-S-RD",
+    "category": "anchor",
+    "standards": [],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 159,
+    "strength_kn": 60,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-26mm-nylon-sling-ma2660blk",
+    "manufacturer": "DMM",
+    "model": "26mm Nylon Sling",
+    "part_number": "MA2660BLK",
+    "category": "sling",
+    "standards": [
+      "EN 566",
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-16mm-nylon-sling-ma1660rd",
+    "manufacturer": "DMM",
+    "model": "16mm Nylon Sling",
+    "part_number": "MA1660RD",
+    "category": "sling",
+    "standards": [
+      "EN 566",
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-11mm-dynatec-sling-sp1160gd",
+    "manufacturer": "DMM",
+    "model": "11mm Dynatec Sling",
+    "part_number": "SP1160GD",
+    "category": "sling",
+    "standards": [
+      "EN 566",
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-wire-lanyard-id-spws0050-id",
+    "manufacturer": "DMM",
+    "model": "Wire Lanyard iD",
+    "part_number": "SPWS0050-ID",
+    "category": "lanyard",
+    "standards": [
+      "EN 354",
+      "EN 795 B"
+    ],
+    "material": "metal",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 24,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-low-stretch-rope-lanyard-id-rpt901rd-60-id",
+    "manufacturer": "DMM",
+    "model": "Low Stretch Rope Lanyard iD",
+    "part_number": "RPT901RD-60-ID",
+    "category": "lanyard",
+    "standards": [
+      "EN 354"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": null,
+    "strength_kn": 22,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-worksafe-11mm-rp901wi-50",
+    "manufacturer": "DMM",
+    "model": "Worksafe 11mm",
+    "part_number": "RP901WI-50",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 75,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-worksafe-plus-10mm-rp910wi-50",
+    "manufacturer": "DMM",
+    "model": "Worksafe Plus 10mm",
+    "part_number": "RP910WI-50",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 66,
+    "strength_kn": 16,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  },
+  {
+    "key": "dmm-worksafe-plus-11mm-rp911wi-50",
+    "manufacturer": "DMM",
+    "model": "Worksafe Plus 11mm",
+    "part_number": "RP911WI-50",
+    "category": "rope",
+    "standards": [
+      "EN 1891 A"
+    ],
+    "material": "textile",
+    "lifespan_years": null,
+    "lifespan_unlimited": false,
+    "check_interval_months": null,
+    "weight_g": 75,
+    "strength_kn": 18,
+    "max_load_kg": null,
+    "manual_url": "",
+    "product_url": "https://cdn.shopify.com/s/files/1/0672/6707/files/Professional_Workbook_2022_v02_-_interactive.pdf"
+  }
+]

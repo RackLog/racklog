@@ -43,11 +43,34 @@ type Invitation struct {
 	Token string `json:"token,omitempty"`
 }
 
+// MaterialType is a kind of gear in an organization, usually one product
+// model. Everything but the name is optional.
 type MaterialType struct {
 	ID                int    `json:"id"`
-	Name              string `json:"name" validate:"required,min=2,max=100"`
-	CheckIntervalDays *int   `json:"check_interval_days,omitempty" validate:"omitempty,min=1"`
+	Name              string `json:"name"`
+	CheckIntervalDays *int   `json:"check_interval_days,omitempty"`
 	OrganizationID    int    `json:"organization_id"`
+
+	Manufacturer string `json:"manufacturer"`
+	Model        string `json:"model"`
+	PartNumber   string `json:"part_number"`
+	// Category is one of catalog.Categories, or empty.
+	Category string `json:"category"`
+	// Standards the product is certified to, separated by commas.
+	Standards string `json:"standards"`
+	// Material is textile, metal, mixed or empty.
+	Material string `json:"material"`
+	// LifespanYears counts from the date of manufacture. Nil for no limit.
+	LifespanYears *int     `json:"lifespan_years,omitempty"`
+	WeightG       *float64 `json:"weight_g,omitempty"`
+	// StrengthKN is the minimum breaking strength.
+	StrengthKN *float64 `json:"strength_kn,omitempty"`
+	// MaxLoadKG is the highest rated user weight or working load.
+	MaxLoadKG  *float64 `json:"max_load_kg,omitempty"`
+	ManualURL  string   `json:"manual_url"`
+	ProductURL string   `json:"product_url"`
+	// CatalogKey names the public catalog entry this type was copied from.
+	CatalogKey string `json:"catalog_key"`
 }
 
 type Material struct {

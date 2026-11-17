@@ -322,3 +322,8 @@ label.btn.is-busy {
 .list-actions .field select {
   min-height: 36px;
 }
+
+/* The optional product fields in the material type form. */
+.product-data {
+  margin-top: 14px;
+}

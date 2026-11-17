@@ -106,6 +106,22 @@ func Migrate(db *sql.DB) error {
 			END IF;
 		END $$;`,
 
+		// Product data of a material type, usually copied from the catalog.
+		`ALTER TABLE material_type
+			ADD COLUMN IF NOT EXISTS manufacturer TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS model TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS part_number TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS standards TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS material TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS lifespan_years INTEGER,
+			ADD COLUMN IF NOT EXISTS weight_g DOUBLE PRECISION,
+			ADD COLUMN IF NOT EXISTS strength_kn DOUBLE PRECISION,
+			ADD COLUMN IF NOT EXISTS max_load_kg DOUBLE PRECISION,
+			ADD COLUMN IF NOT EXISTS manual_url TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS product_url TEXT NOT NULL DEFAULT '',
+			ADD COLUMN IF NOT EXISTS catalog_key TEXT NOT NULL DEFAULT '';`,
+
 		// Create checks table
 		`CREATE TABLE IF NOT EXISTS checks (
 			id SERIAL PRIMARY KEY,
