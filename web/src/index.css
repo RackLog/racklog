@@ -312,3 +312,13 @@ label.btn.is-busy {
   opacity: 0.55;
   cursor: default;
 }
+
+/* Who is signed in and in which role, above every page. */
+.context-line {
+  font-size: 0.9rem;
+}
+
+/* A role select inside a list row stays compact. */
+.list-actions .field select {
+  min-height: 36px;
+}

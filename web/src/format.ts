@@ -1,4 +1,4 @@
-import type { CheckResult, MaterialSummary, MaterialType } from './types'
+import type { CheckResult, MaterialSummary, MaterialType, Role } from './types'
 
 const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' })
 const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' })
@@ -42,4 +42,19 @@ export function nextCheckDate(
   const date = new Date(lastCheck)
   date.setDate(date.getDate() + type.check_interval_days)
   return date
+}
+
+export const roleLabel: Record<Role, string> = {
+  owner: 'Inhaber',
+  admin: 'Admin',
+  inspector: 'Prüfer',
+  viewer: 'Leser',
+}
+
+/** What each role may do, for the people who assign them. */
+export const roleDescription: Record<Role, string> = {
+  owner: 'Alles, auch Inhaber ernennen',
+  admin: 'Mitglieder, Einladungen und Materialtypen verwalten',
+  inspector: 'Material anlegen, ändern und prüfen',
+  viewer: 'Nur ansehen und Berichte herunterladen',
 }

@@ -7,7 +7,10 @@
 import type {
   CheckInput,
   ImportResult,
-  Mandate,
+  Invitation,
+  InvitationInfo,
+  Me,
+  Member,
   MaterialCreateInput,
   MaterialDetail,
   MaterialGroup,
@@ -15,7 +18,10 @@ import type {
   MaterialType,
   MaterialTypeInput,
   MaterialUpdateInput,
+  RegisterInput,
+  Role,
   Statistics,
+  UserOrganization,
 } from './types'
 
 export class ApiError extends Error {
@@ -33,7 +39,7 @@ interface TokenResponse {
 }
 
 let accessToken: string | null = null
-let mandateId: number | null = null
+let organizationId: number | null = null
 let refreshInFlight: Promise<boolean> | null = null
 let onSessionLost: (() => void) | null = null
 
@@ -42,9 +48,9 @@ export function setSessionLostHandler(handler: (() => void) | null): void {
   onSessionLost = handler
 }
 
-/** Sets the mandate that data requests are sent for. */
-export function setMandate(id: number | null): void {
-  mandateId = id
+/** Sets the organization that data requests are sent for. */
+export function setOrganization(id: number | null): void {
+  organizationId = id
 }
 
 async function toError(res: Response): Promise<ApiError> {
@@ -52,15 +58,38 @@ async function toError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, text || res.statusText)
 }
 
-export async function login(username: string, password: string): Promise<void> {
-  const res = await fetch('/api/login', {
+/** Posts to an endpoint that signs the user in and keeps the access token. */
+async function signIn(path: string, body: unknown): Promise<void> {
+  const res = await fetch(`/api${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) throw await toError(res)
   const data = (await res.json()) as TokenResponse
   accessToken = data.access_token
+}
+
+export const login = (email: string, password: string): Promise<void> =>
+  signIn('/login', { email, password })
+
+/** Creates an account and signs in. See RegisterInput for the two variants. */
+export const register = (input: RegisterInput): Promise<void> => signIn('/register', input)
+
+/** Whether this installation lets anyone create an account. */
+export async function registrationEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/config')
+    return res.ok && ((await res.json()) as { registration_enabled: boolean }).registration_enabled
+  } catch {
+    return false
+  }
+}
+
+/** What an invitation link is for, or null if it is no longer valid. */
+export async function lookupInvitation(token: string): Promise<InvitationInfo | null> {
+  const res = await fetch(`/api/invitations/lookup?token=${encodeURIComponent(token)}`)
+  return res.ok ? ((await res.json()) as InvitationInfo) : null
 }
 
 /** Tries to get a new access token from the refresh cookie. */
@@ -89,7 +118,7 @@ export async function logout(): Promise<void> {
 function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
-  if (mandateId !== null) headers.set('X-Mandate-ID', String(mandateId))
+  if (organizationId !== null) headers.set('X-Organization-ID', String(organizationId))
   // FormData sets its own multipart content type.
   if (typeof init.body === 'string') headers.set('Content-Type', 'application/json')
   return fetch(`/api${path}`, { ...init, headers })
@@ -110,7 +139,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   return res
 }
 
-/** Calls an authenticated endpoint, e.g. api<Mandate[]>('/mandats'). */
+/** Calls an authenticated endpoint, e.g. api<Member[]>('/members'). */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await request(path, init)
 
@@ -118,13 +147,6 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const text = await res.text()
   return (text ? JSON.parse(text) : undefined) as T
 }
-
-export const listMandates = async (): Promise<Mandate[]> =>
-  // The API returns null instead of an empty list.
-  (await api<Mandate[] | null>('/mandats')) ?? []
-
-export const createMandate = (name: string): Promise<Mandate> =>
-  api<Mandate>('/mandats', { method: 'POST', body: JSON.stringify({ name }) })
 
 export const listMaterialTypes = async (): Promise<MaterialType[]> =>
   (await api<MaterialType[] | null>('/material-types')) ?? []
@@ -257,3 +279,37 @@ export async function bulkUpdateMaterials(update: BulkUpdate): Promise<number> {
   const data = await api<{ updated_count: number }>('/materials/bulk-update', json('POST', update))
   return data.updated_count
 }
+
+// Users, organizations, members and invitations.
+
+export const getMe = (): Promise<Me> => api<Me>('/me')
+
+export const createOrganization = (name: string): Promise<UserOrganization> =>
+  api<UserOrganization>('/organizations', json('POST', { name }))
+
+export const renameOrganization = (name: string): Promise<void> =>
+  api<void>('/organization', json('PATCH', { name }))
+
+/** Joins the organization of an invitation as the signed-in user. */
+export const acceptInvitation = (token: string): Promise<UserOrganization> =>
+  api<UserOrganization>('/invitations/accept', json('POST', { token }))
+
+export const listMembers = async (): Promise<Member[]> =>
+  (await api<Member[] | null>('/members')) ?? []
+
+export const updateMemberRole = (userId: number, role: Role): Promise<void> =>
+  api<void>(`/members/${userId}`, json('PATCH', { role }))
+
+/** Removes a member. With your own ID you leave the organization. */
+export const removeMember = (userId: number): Promise<void> =>
+  api<void>(`/members/${userId}`, { method: 'DELETE' })
+
+export const listInvitations = async (): Promise<Invitation[]> =>
+  (await api<Invitation[] | null>('/invitations')) ?? []
+
+/** The returned invitation carries its token. It cannot be read again later. */
+export const createInvitation = (role: Role, email: string): Promise<Invitation> =>
+  api<Invitation>('/invitations', json('POST', { role, email }))
+
+export const deleteInvitation = (id: number): Promise<void> =>
+  api<void>(`/invitations/${id}`, { method: 'DELETE' })

@@ -17,7 +17,9 @@ the inspection history of every item.
 - Record inspections (passed / discarded) and track inspection intervals per gear type
 - Group and link items that belong together
 - Import gear lists from CSV, export inspection reports as PDF
-- Keep several separate inventories (mandates) in one installation
+- Several organizations in one installation, each with its own gear and members
+- Four roles per organization: owner, admin, inspector, viewer
+- Every inspection records who carried it out
 
 ## Repository layout
 
@@ -44,9 +46,27 @@ Fill in `POSTGRES_PASSWORD`, `ADMIN_PASS` and `JWT_SECRET` in `.env`, then:
 docker compose up -d --build
 ```
 
-Open `http://localhost:8080` and sign in with `ADMIN_USER` and `ADMIN_PASS`.
-The API is at `/api`. The server refuses to start without `ADMIN_PASS` and a
-`JWT_SECRET` of at least 32 characters.
+Open `http://localhost:8080` and sign in with `ADMIN_EMAIL` and `ADMIN_PASS`.
+The API is at `/api`. The server refuses to start without a `JWT_SECRET` of at
+least 32 characters.
+
+## Users and organizations
+
+- **The first user** is created on the first start from `ADMIN_EMAIL` and
+  `ADMIN_PASS`. After that these two settings are no longer used.
+- **Organizations** keep their gear strictly apart. A user can belong to
+  several, with a different role in each.
+- **Roles:** an *owner* can do everything, including appointing owners. An
+  *admin* manages members, invitations and material types. An *inspector*
+  creates, edits and inspects gear. A *viewer* can only look and download
+  reports.
+- **New members** join through an invitation link that an admin creates under
+  "Team". RackLog does not send email; pass the link on yourself.
+- **Open registration** is off by default. With `ALLOW_REGISTRATION=true`
+  anyone can create an account with an organization of their own.
+
+Upgrading from a version without users: the old "mandates" become
+organizations, and the first user becomes owner of all of them.
 
 ## Scanning on a phone
 
@@ -76,22 +96,24 @@ different backend.
 
 ## Configuration
 
-| Variable       | Purpose                                         | Default      |
-|----------------|-------------------------------------------------|--------------|
-| `ADMIN_USER`   | Login name                                      | `admin`      |
-| `ADMIN_PASS`   | Login password                                  | required     |
-| `JWT_SECRET`   | Signs login tokens, at least 32 characters      | required     |
-| `DB_DRIVER`    | Database driver, use `postgres`                 | `sqlite3`    |
-| `DB_SOURCE`    | Database connection string                      |              |
-| `PORT`         | Port the API listens on                         | `8080`       |
-| `FRONTEND_DIR` | Folder with the built web app, served at `/`    | `/app/web`   |
+| Variable             | Purpose                                              | Default           |
+|----------------------|------------------------------------------------------|-------------------|
+| `JWT_SECRET`         | Signs login tokens, at least 32 characters           | required          |
+| `ADMIN_EMAIL`        | Email of the first user                              | `admin@localhost` |
+| `ADMIN_PASS`         | Password of the first user, only used once           |                   |
+| `ALLOW_REGISTRATION` | `true` lets anyone sign up with an own organization  | `false`           |
+| `COOKIE_SECURE`      | `true` when served over HTTPS                        | `false`           |
+| `DB_DRIVER`          | Database driver, use `postgres`                      | `sqlite3`         |
+| `DB_SOURCE`          | Database connection string                           |                   |
+| `PORT`               | Port the API listens on                              | `8080`            |
+| `FRONTEND_DIR`       | Folder with the built web app, served at `/`         | `/app/web`        |
 
 The database layout is described in [backend/SCHEMA.md](backend/SCHEMA.md).
 
 ## Tests
 
-The API tests need a PostgreSQL database. They create a mandate of their own
-and remove it afterwards. Without `TEST_DATABASE_URL` they are skipped.
+The API tests need a PostgreSQL database. They register users and
+organizations of their own and remove them afterwards. Without `TEST_DATABASE_URL` they are skipped.
 
 ```bash
 docker run -d --name racklog-testdb -e POSTGRES_PASSWORD=test -e POSTGRES_DB=racklog_test -p 127.0.0.1:55432:5432 postgres:17
@@ -107,7 +129,8 @@ The web app has no automated tests yet; `npm run build` and `npm run lint` in
 ## Known gaps
 
 - The schema migrations use PostgreSQL syntax, so SQLite does not work.
-- There is a single admin account and no user management.
+- No password reset, no email, no way to delete an account or an organization
+  from the app, and no limit on login attempts.
 - The app can be installed and opens without a connection, but it needs the
   server for all data. Working offline is not supported.
 

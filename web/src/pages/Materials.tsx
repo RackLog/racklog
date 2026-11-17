@@ -4,6 +4,7 @@ import { formatDate, materialName } from '../format'
 import { useDebounced, useMaterialTypes } from '../hooks'
 import { link, navigate } from '../route'
 import { TagScanButtons } from '../scan/TagScanButtons'
+import { useSession } from '../session'
 import type { MaterialSummary } from '../types'
 import {
   Badge,
@@ -37,10 +38,12 @@ interface Result {
 }
 
 /**
- * Searchable list of the gear in the current mandate. Give it the mandate as
- * `key` so it reloads when the mandate changes.
+ * Searchable list of the gear in the current organization. Give it the organization as
+ * `key` so it reloads when the organization changes.
  */
 export function Materials() {
+  const { can } = useSession()
+  const canEdit = can('inspector')
   const types = useMaterialTypes()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<StatusFilter>('active')
@@ -104,7 +107,8 @@ export function Materials() {
     try {
       const match = await findMaterialByTag(tag)
       if (match) navigate(`/material/${match.id}`)
-      else setCreating(tag)
+      else if (canEdit) setCreating(tag)
+      else setScanError(true)
     } catch {
       setScanError(true)
     }
@@ -119,9 +123,11 @@ export function Materials() {
       actions={
         <>
           <TagScanButtons size="sm" onTag={openTag} />
-          <Button size="sm" onClick={() => setCreating('')}>
-            Neues Material
-          </Button>
+          {canEdit && (
+            <Button size="sm" onClick={() => setCreating('')}>
+              Neues Material
+            </Button>
+          )}
         </>
       }
     >
@@ -146,17 +152,21 @@ export function Materials() {
         <Checkbox label="Nur überfällige" checked={overdue} onChange={setOverdue} />
       </div>
 
-      {scanError && <Notice variant="error">Das gescannte Material konnte nicht gesucht werden.</Notice>}
+      {scanError && (
+        <Notice variant="error">Zum gescannten Code wurde in dieser Organisation nichts gefunden.</Notice>
+      )}
       {failed && <Notice variant="error">Das Material konnte nicht geladen werden.</Notice>}
-      <a className="back" href={link('/material/aendern')}>
-        Mehrere Teile auf einmal ändern →
-      </a>
+      {canEdit && (
+        <a className="back" href={link('/material/aendern')}>
+          Mehrere Teile auf einmal ändern →
+        </a>
+      )}
       {items === null && !failed && <p className="muted">Lädt …</p>}
       {items?.length === 0 && !searching && (
         <p className="muted">
           {q || status !== 'active' || typeId !== 'all' || overdue
             ? 'Kein Material passt zu dieser Suche.'
-            : 'In diesem Bestand gibt es noch kein Material.'}
+            : 'In dieser Organisation gibt es noch kein Material.'}
         </p>
       )}
 

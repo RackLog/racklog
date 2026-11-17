@@ -16,7 +16,7 @@ function download(blob: Blob, filename: string): void {
 
 /**
  * Inspection statistics for a date range, with the PDF inspection report.
- * Give it the mandate as `key` so it resets when the mandate changes.
+ * Give it the organization as `key` so it resets when the organization changes.
  */
 export function Reports() {
   const [start, setStart] = useState(`${today().slice(0, 4)}-01-01`)

@@ -23,12 +23,12 @@ import (
 func GetMaterialTypes(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
-		rows, err := db.Query("SELECT id, name, check_interval_days FROM material_type WHERE mandate_id = $1 ORDER BY name", mandateID)
+		rows, err := db.Query("SELECT id, name, check_interval_days FROM material_type WHERE organization_id = $1 ORDER BY name", organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -56,9 +56,9 @@ func GetMaterialTypes(getDB func() *sql.DB) http.HandlerFunc {
 func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		var req validation.CreateMaterialTypeRequest
@@ -68,7 +68,7 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		var id int
-		err := db.QueryRow("INSERT INTO material_type (name, check_interval_days, mandate_id) VALUES ($1, $2, $3) RETURNING id", req.Name, req.CheckIntervalDays, mandateID).Scan(&id)
+		err := db.QueryRow("INSERT INTO material_type (name, check_interval_days, organization_id) VALUES ($1, $2, $3) RETURNING id", req.Name, req.CheckIntervalDays, organizationID).Scan(&id)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -78,7 +78,7 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			ID:                id,
 			Name:              req.Name,
 			CheckIntervalDays: req.CheckIntervalDays,
-			MandateID:         mandateID,
+			OrganizationID:    organizationID,
 		}
 		json.NewEncoder(w).Encode(mt)
 	}
@@ -87,9 +87,9 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, _ := strconv.Atoi(chi.URLParam(r, "id"))
@@ -99,7 +99,7 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		_, err := db.Exec("UPDATE material_type SET name = $1, check_interval_days = $2 WHERE id = $3 AND mandate_id = $4", req.Name, req.CheckIntervalDays, id, mandateID)
+		_, err := db.Exec("UPDATE material_type SET name = $1, check_interval_days = $2 WHERE id = $3 AND organization_id = $4", req.Name, req.CheckIntervalDays, id, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -111,13 +111,13 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 func DeleteMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, _ := strconv.Atoi(chi.URLParam(r, "id"))
-		_, err := db.Exec("DELETE FROM material_type WHERE id = $1 AND mandate_id = $2", id, mandateID)
+		_, err := db.Exec("DELETE FROM material_type WHERE id = $1 AND organization_id = $2", id, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -129,9 +129,9 @@ func DeleteMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		queryParams := r.URL.Query()
@@ -139,8 +139,8 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		args := make([]interface{}, 0)
 		argCount := 1
 
-		conditions = append(conditions, fmt.Sprintf("m.mandate_id = $%d", argCount))
-		args = append(args, mandateID)
+		conditions = append(conditions, fmt.Sprintf("m.organization_id = $%d", argCount))
+		args = append(args, organizationID)
 		argCount++
 
 		if uuid := strings.TrimSpace(queryParams.Get("uuid")); uuid != "" {
@@ -224,12 +224,12 @@ SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.
        m.info, m.production_date, mt.check_interval_days,
        EXISTS(
            SELECT 1 FROM material_group_members mgm2
-           WHERE mgm2.material_id = m.id AND mgm2.mandate_id = m.mandate_id
+           WHERE mgm2.material_id = m.id AND mgm2.organization_id = m.organization_id
        ) as has_links,
        MIN(mgm.group_id) as group_id
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
-LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.mandate_id = m.mandate_id
+LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organization_id = m.organization_id
 LEFT JOIN (
     SELECT id_material, MAX(date) as last_check_date
     FROM checks
@@ -346,9 +346,9 @@ func GetMaterial(getDB func() *sql.DB) http.HandlerFunc {
 func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		var req validation.CreateMaterialRequest
@@ -378,15 +378,15 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		var materialID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, mandate_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			req.UUID, req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, mandateID,
+			`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+			req.UUID, req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID,
 		).Scan(&materialID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, mandateID)
+		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID)
 		if err != nil {
 			log.Printf("CreateMaterial: failed to insert initial check: %v", err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -421,9 +421,9 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -445,13 +445,13 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		defer tx.Rollback()
 
-		query := "UPDATE material SET alt_name = $1, material_type_id = $2, info = $3, production_date = $4 WHERE id = $5 AND mandate_id = $6"
-		args := []interface{}{req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, mandateID}
+		query := "UPDATE material SET alt_name = $1, material_type_id = $2, info = $3, production_date = $4 WHERE id = $5 AND organization_id = $6"
+		args := []interface{}{req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
 
 		// If UUID is provided, include it in the update
 		if req.UUID != "" {
-			query = "UPDATE material SET uuid = $1, alt_name = $2, material_type_id = $3, info = $4, production_date = $5 WHERE id = $6 AND mandate_id = $7"
-			args = []interface{}{req.UUID, req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, mandateID}
+			query = "UPDATE material SET uuid = $1, alt_name = $2, material_type_id = $3, info = $4, production_date = $5 WHERE id = $6 AND organization_id = $7"
+			args = []interface{}{req.UUID, req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
 		}
 
 		res, err := tx.ExecContext(r.Context(), query, args...)
@@ -476,7 +476,7 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		// If UUID was updated (swapped), add a check
 		if req.UUID != "" {
-			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, mandateID)
+			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID)
 			if err != nil {
 				log.Printf("UpdateMaterial: failed to insert check after UUID swap: %v", err)
 				// Don't fail the entire operation for check insertion failure
@@ -502,9 +502,9 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -522,24 +522,24 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		// Check if material is in a group to clean up later
 		var groupID int
-		err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID).Scan(&groupID)
+		err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 		if err != nil && err != sql.ErrNoRows {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		if _, err := tx.ExecContext(r.Context(), `DELETE FROM checks WHERE id_material = $1 AND mandate_id = $2`, id, mandateID); err != nil {
+		if _, err := tx.ExecContext(r.Context(), `DELETE FROM checks WHERE id_material = $1 AND organization_id = $2`, id, organizationID); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
 		// Remove from any groups (explicitly, though cascade might handle it, we need to be sure for logic below)
-		if _, err := tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID); err != nil {
+		if _, err := tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		res, err := tx.ExecContext(r.Context(), `DELETE FROM material WHERE id = $1 AND mandate_id = $2`, id, mandateID)
+		res, err := tx.ExecContext(r.Context(), `DELETE FROM material WHERE id = $1 AND organization_id = $2`, id, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -558,13 +558,13 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		// Check if group needs to be deleted (if it has < 2 members left)
 		if groupID > 0 {
 			var count int
-			err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND mandate_id = $2`, groupID, mandateID).Scan(&count)
+			err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 			if count < 2 {
-				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`, groupID, mandateID)
+				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
@@ -585,9 +585,9 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -622,7 +622,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		defer tx.Rollback()
 
 		var exists bool
-		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND mandate_id = $2)`, id, mandateID).Scan(&exists)
+		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND organization_id = $2)`, id, organizationID).Scan(&exists)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -632,7 +632,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, mandateID)
+		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID)
 		if err != nil {
 			log.Printf("AddCheck: failed to insert check: %v", err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -648,14 +648,14 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 
 			// Check if material is in a group
 			var groupID int
-			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID).Scan(&groupID)
+			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 			if err != nil && err != sql.ErrNoRows {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 
 			// Remove material from all groups when discarded
-			_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID)
+			_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -664,13 +664,13 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			// Clean up group if needed
 			if groupID > 0 {
 				var count int
-				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND mandate_id = $2`, groupID, mandateID).Scan(&count)
+				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
 				}
 				if count < 2 {
-					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`, groupID, mandateID)
+					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 					if err != nil {
 						http.Error(w, err.Error(), http.StatusInternalServerError)
 						return
@@ -693,9 +693,9 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 func ImportCSV(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		if err := r.ParseMultipartForm(10 << 20); err != nil {
@@ -731,7 +731,7 @@ func ImportCSV(getDB func() *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		result, err := importFromCSV(db, file, materialTypeID, createdAt, mandateID)
+		result, err := importFromCSV(db, file, materialTypeID, createdAt, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -745,9 +745,9 @@ func ImportCSV(getDB func() *sql.DB) http.HandlerFunc {
 func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		startDateStr := r.URL.Query().Get("start_date")
@@ -777,7 +777,7 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 		// The end date is a whole day: include inspections made during it.
 		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
-		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, mandateID)
+		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -801,9 +801,9 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		startDateStr := r.URL.Query().Get("start_date")
@@ -829,13 +829,13 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 		// The end date is a whole day: include inspections made during it.
 		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
-		stats, err := getStatistics(db, startDate, endDate, mandateID)
+		stats, err := getStatistics(db, startDate, endDate, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		detailed, err := getDetailedChecks(db, startDate, endDate, mandateID)
+		detailed, err := getDetailedChecks(db, startDate, endDate, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -852,9 +852,9 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		id, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -878,7 +878,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 		defer tx.Rollback()
 
 		// Update material active status
-		res, err := tx.ExecContext(r.Context(), `UPDATE material SET active = $1 WHERE id = $2 AND mandate_id = $3`, req.Active, id, mandateID)
+		res, err := tx.ExecContext(r.Context(), `UPDATE material SET active = $1 WHERE id = $2 AND organization_id = $3`, req.Active, id, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -898,7 +898,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 		if !req.Active {
 			// Check if material is in a group
 			var groupID int
-			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID).Scan(&groupID)
+			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 			if err != nil && err != sql.ErrNoRows {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -906,7 +906,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 
 			if groupID > 0 {
 				// Remove material from group
-				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND mandate_id = $2`, id, mandateID)
+				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
@@ -914,13 +914,13 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 
 				// Check remaining members
 				var count int
-				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND mandate_id = $2`, groupID, mandateID).Scan(&count)
+				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
 				}
 				if count < 2 {
-					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`, groupID, mandateID)
+					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 					if err != nil {
 						http.Error(w, err.Error(), http.StatusInternalServerError)
 						return
@@ -936,10 +936,10 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 				WHERE id = (
 					SELECT c.id
 					FROM checks c
-					WHERE c.id_material = $1 AND c.mandate_id = $2 AND c.result = 'Discarded'
+					WHERE c.id_material = $1 AND c.organization_id = $2 AND c.result = 'Discarded'
 					ORDER BY c.date DESC
 					LIMIT 1
-				)`, id, mandateID)
+				)`, id, organizationID)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -966,9 +966,9 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 
@@ -1014,11 +1014,11 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
-		query := fmt.Sprintf("UPDATE material SET %s WHERE uuid = ANY(ARRAY[%s]) AND mandate_id = $%d",
+		query := fmt.Sprintf("UPDATE material SET %s WHERE uuid = ANY(ARRAY[%s]) AND organization_id = $%d",
 			strings.Join(setParts, ", "),
 			strings.Join(uuidPlaceholders, ","),
-			argCount) // mandate_id
-		args = append(args, mandateID)
+			argCount) // organization_id
+		args = append(args, organizationID)
 
 		res, err := db.ExecContext(r.Context(), query, args...)
 		if err != nil {
@@ -1041,19 +1041,19 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 }
 
 func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.MaterialDetail, error) {
-	mandateID, ok := ctx.Value("mandate_id").(int)
+	organizationID, ok := ctx.Value("organization_id").(int)
 	if !ok {
-		return models.MaterialDetail{}, fmt.Errorf("mandate_id not found in context")
+		return models.MaterialDetail{}, fmt.Errorf("organization_id not found in context")
 	}
 	query := `
-SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.mandate_id,
+SELECT m.id, m.uuid, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
        mgm.group_id, mt.check_interval_days
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
-LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.mandate_id = m.mandate_id
-WHERE m.id = $1 AND m.mandate_id = $2`
+LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organization_id = m.organization_id
+WHERE m.id = $1 AND m.organization_id = $2`
 
-	row := db.QueryRowContext(ctx, query, id, mandateID)
+	row := db.QueryRowContext(ctx, query, id, organizationID)
 
 	var detail models.MaterialDetail
 	var altName sql.NullString
@@ -1063,7 +1063,7 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 	var materialTypeName sql.NullString
 	var groupID sql.NullInt32
 	var checkIntervalDays sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.MandateID, &groupID, &checkIntervalDays); err != nil {
+	if err := row.Scan(&detail.ID, &detail.UUID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays); err != nil {
 		return detail, err
 	}
 	if altName.Valid {
@@ -1086,7 +1086,9 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 		detail.GroupID = &groupIDInt
 	}
 
-	checksRows, err := db.QueryContext(ctx, `SELECT id, date, result, id_material, mandate_id FROM checks WHERE id_material = $1 AND mandate_id = $2 ORDER BY date DESC`, id, mandateID)
+	checksRows, err := db.QueryContext(ctx, `SELECT c.id, c.date, c.result, c.id_material, c.organization_id, COALESCE(u.name, '')
+		FROM checks c LEFT JOIN users u ON u.id = c.checked_by
+		WHERE c.id_material = $1 AND c.organization_id = $2 ORDER BY c.date DESC`, id, organizationID)
 	if err != nil {
 		return detail, err
 	}
@@ -1095,7 +1097,7 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 	for checksRows.Next() {
 		var check models.Check
 		var date sql.NullTime
-		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.MandateID); err != nil {
+		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.OrganizationID, &check.CheckedByName); err != nil {
 			return detail, err
 		}
 		if date.Valid {
@@ -1119,7 +1121,7 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 	}
 
 	// Fetch linked materials
-	linkedMaterials, err := fetchMaterialLinks(ctx, db, id, mandateID)
+	linkedMaterials, err := fetchMaterialLinks(ctx, db, id, organizationID)
 	if err != nil {
 		return detail, err
 	}
@@ -1129,7 +1131,7 @@ WHERE m.id = $1 AND m.mandate_id = $2`
 	return detail, nil
 }
 
-func fetchMaterialLinks(ctx context.Context, db *sql.DB, materialID int, mandateID int) ([]models.LinkedMaterial, error) {
+func fetchMaterialLinks(ctx context.Context, db *sql.DB, materialID int, organizationID int) ([]models.LinkedMaterial, error) {
 	query := `
 SELECT m.id, m.uuid, m.alt_name, mt.name as material_type_name, m.active,
        last_checks.last_check_date, mg.name as group_name,
@@ -1141,14 +1143,14 @@ LEFT JOIN material_type mt ON m.material_type_id = mt.id
 LEFT JOIN (
     SELECT id_material, MAX(date) as last_check_date
     FROM checks
-    WHERE mandate_id = $2
+    WHERE organization_id = $2
     GROUP BY id_material
 ) last_checks ON m.id = last_checks.id_material
-WHERE mgm.material_id != $1 AND mg.mandate_id = $2
-  AND mg.id = (SELECT group_id FROM material_group_members WHERE material_id = $1 AND mandate_id = $2 LIMIT 1)
+WHERE mgm.material_id != $1 AND mg.organization_id = $2
+  AND mg.id = (SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2 LIMIT 1)
 ORDER BY m.uuid`
 
-	rows, err := db.QueryContext(ctx, query, materialID, mandateID)
+	rows, err := db.QueryContext(ctx, query, materialID, organizationID)
 	if err != nil {
 		return nil, err
 	}
@@ -1241,11 +1243,18 @@ func parseFlexibleTimestamp(value string) (time.Time, error) {
 	return time.Time{}, fmt.Errorf("unsupported time format")
 }
 
-func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, mandateID int) (int, error) {
+// insertCheck records an inspection. The inspector is the signed-in user of
+// the request the context belongs to.
+func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, organizationID int) (int, error) {
+	var checkedBy sql.NullInt64
+	if userID, ok := ctx.Value("user_id").(int); ok {
+		checkedBy = sql.NullInt64{Int64: int64(userID), Valid: true}
+	}
+
 	var id int
 	err := tx.QueryRowContext(ctx,
-		`INSERT INTO checks (date, result, id_material, mandate_id) VALUES ($1, $2, $3, $4) RETURNING id`,
-		date, result, materialID, mandateID,
+		`INSERT INTO checks (date, result, id_material, organization_id, checked_by) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		date, result, materialID, organizationID, checkedBy,
 	).Scan(&id)
 	return id, err
 }
@@ -1277,7 +1286,7 @@ type importResult struct {
 	Errors       []string `json:"errors"`
 }
 
-func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt time.Time, mandateID int) (*importResult, error) {
+func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt time.Time, organizationID int) (*importResult, error) {
 	csvReader := csv.NewReader(reader)
 	csvReader.Comma = ';'
 
@@ -1344,7 +1353,7 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		}
 
 		var existingID int
-		err = tx.QueryRow("SELECT id FROM material WHERE uuid = $1 AND mandate_id = $2", uuid, mandateID).Scan(&existingID)
+		err = tx.QueryRow("SELECT id FROM material WHERE uuid = $1 AND organization_id = $2", uuid, organizationID).Scan(&existingID)
 		if err != nil && err != sql.ErrNoRows {
 			result.FailureCount++
 			result.Errors = append(result.Errors, fmt.Sprintf("db error checking uuid %s: %v", uuid, err))
@@ -1357,15 +1366,15 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		}
 
 		var materialID int64
-		err = tx.QueryRow(`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, mandate_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			uuid, altName, materialTypeID, createdAt, true, "", "", mandateID).Scan(&materialID)
+		err = tx.QueryRow(`INSERT INTO material (uuid, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+			uuid, altName, materialTypeID, createdAt, true, "", "", organizationID).Scan(&materialID)
 		if err != nil {
 			result.FailureCount++
 			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert material with uuid %s: %v", uuid, err))
 			continue
 		}
 
-		_, err = tx.Exec("INSERT INTO checks (date, result, id_material, mandate_id) VALUES ($1, $2, $3, $4)", checkDate, "Passed", materialID, mandateID)
+		_, err = tx.Exec("INSERT INTO checks (date, result, id_material, organization_id) VALUES ($1, $2, $3, $4)", checkDate, "Passed", materialID, organizationID)
 		if err != nil {
 			result.FailureCount++
 			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert check for uuid %s: %v", uuid, err))
@@ -1395,7 +1404,7 @@ type detailedCheck struct {
 	CheckResult  string    `json:"check_result"`
 }
 
-func getStatistics(db *sql.DB, startDate, endDate time.Time, mandateID int) ([]statistic, error) {
+func getStatistics(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]statistic, error) {
 	query := `
         SELECT 
             mt.name AS material_type,
@@ -1407,16 +1416,16 @@ func getStatistics(db *sql.DB, startDate, endDate time.Time, mandateID int) ([]s
                 c.result,
                 c.date
             FROM checks c
-            WHERE c.date BETWEEN $1 AND $2 AND c.mandate_id = $3
+            WHERE c.date BETWEEN $1 AND $2 AND c.organization_id = $3
             ORDER BY c.id_material, c.date DESC
         ) latest_checks
         JOIN material m ON latest_checks.id_material = m.id
         JOIN material_type mt ON m.material_type_id = mt.id
-        WHERE m.mandate_id = $4 AND mt.mandate_id = $5
+        WHERE m.organization_id = $4 AND mt.organization_id = $5
         GROUP BY mt.name
         ORDER BY mt.name
     `
-	rows, err := db.Query(query, startDate, endDate, mandateID, mandateID, mandateID)
+	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID)
 	if err != nil {
 		return nil, err
 	}
@@ -1433,7 +1442,7 @@ func getStatistics(db *sql.DB, startDate, endDate time.Time, mandateID int) ([]s
 	return stats, nil
 }
 
-func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, mandateID int) ([]detailedCheck, error) {
+func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]detailedCheck, error) {
 	query := `
         SELECT 
             mt.name AS material_type,
@@ -1446,15 +1455,15 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, mandateID int) 
                 c.date,
                 c.result
             FROM checks c
-            WHERE c.date BETWEEN $1 AND $2 AND c.mandate_id = $3
+            WHERE c.date BETWEEN $1 AND $2 AND c.organization_id = $3
             ORDER BY c.id_material, c.date DESC
         ) latest_checks
         JOIN material m ON latest_checks.id_material = m.id
         JOIN material_type mt ON m.material_type_id = mt.id
-        WHERE m.mandate_id = $4 AND mt.mandate_id = $5
+        WHERE m.organization_id = $4 AND mt.organization_id = $5
         ORDER BY latest_checks.date
     `
-	rows, err := db.Query(query, startDate, endDate, mandateID, mandateID, mandateID)
+	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID)
 	if err != nil {
 		return nil, fmt.Errorf("querying detailed checks failed: %w", err)
 	}
@@ -1479,22 +1488,22 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, mandateID int) 
 	return checks, nil
 }
 
-func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, mandateID int) ([]byte, error) {
+func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int) ([]byte, error) {
 	query := `
     SELECT m.uuid, m.alt_name, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
-    WHERE c.date BETWEEN $1 AND $2 AND m.mandate_id = $3 AND mt.mandate_id = $4 AND c.mandate_id = $5
+    WHERE c.date BETWEEN $1 AND $2 AND m.organization_id = $3 AND mt.organization_id = $4 AND c.organization_id = $5
       AND c.date = (
           SELECT MAX(c2.date)
           FROM checks c2
-          WHERE c2.id_material = m.id AND c2.mandate_id = $6
+          WHERE c2.id_material = m.id AND c2.organization_id = $6
             AND c2.date BETWEEN $7 AND $8
       )
     ORDER BY c.result DESC, mt.name, m.uuid, m.alt_name
     `
-	rows, err := db.Query(query, startDate, endDate, mandateID, mandateID, mandateID, mandateID, startDate, endDate)
+	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
 	if err != nil {
 		return nil, fmt.Errorf("querying checks for PDF export failed: %w", err)
 	}
@@ -1695,9 +1704,9 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, ma
 func GetMaterialLinks(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		materialID, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -1706,7 +1715,7 @@ func GetMaterialLinks(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		links, err := fetchMaterialLinks(r.Context(), db, materialID, mandateID)
+		links, err := fetchMaterialLinks(r.Context(), db, materialID, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1722,14 +1731,14 @@ func GetMaterialLinks(getDB func() *sql.DB) http.HandlerFunc {
 func GetMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 
-		query := `SELECT id, name, created_at, mandate_id FROM material_groups WHERE mandate_id = $1 ORDER BY name`
-		rows, err := db.QueryContext(r.Context(), query, mandateID)
+		query := `SELECT id, name, created_at, organization_id FROM material_groups WHERE organization_id = $1 ORDER BY name`
+		rows, err := db.QueryContext(r.Context(), query, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1739,7 +1748,7 @@ func GetMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		var groups []models.MaterialGroup
 		for rows.Next() {
 			var group models.MaterialGroup
-			if err := rows.Scan(&group.ID, &group.Name, &group.CreatedAt, &group.MandateID); err != nil {
+			if err := rows.Scan(&group.ID, &group.Name, &group.CreatedAt, &group.OrganizationID); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -1754,9 +1763,9 @@ func GetMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 func CreateMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 
@@ -1768,17 +1777,17 @@ func CreateMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 
 		var groupID int
 		err := db.QueryRowContext(r.Context(),
-			`INSERT INTO material_groups (name, mandate_id) VALUES ($1, $2) RETURNING id`,
-			req.Name, mandateID).Scan(&groupID)
+			`INSERT INTO material_groups (name, organization_id) VALUES ($1, $2) RETURNING id`,
+			req.Name, organizationID).Scan(&groupID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
 		group := models.MaterialGroup{
-			ID:        groupID,
-			Name:      req.Name,
-			MandateID: mandateID,
+			ID:             groupID,
+			Name:           req.Name,
+			OrganizationID: organizationID,
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -1790,9 +1799,9 @@ func CreateMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 func DeleteMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		groupID, err := strconv.Atoi(chi.URLParam(r, "group_id"))
@@ -1803,8 +1812,8 @@ func DeleteMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 
 		// Delete group (cascade will remove all memberships)
 		result, err := db.ExecContext(r.Context(),
-			`DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`,
-			groupID, mandateID)
+			`DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`,
+			groupID, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1827,9 +1836,9 @@ func DeleteMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		materialID, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -1844,11 +1853,11 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		// Check if material exists and belongs to mandate
+		// Check if material exists and belongs to organization
 		var exists bool
 		err = db.QueryRowContext(r.Context(),
-			`SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND mandate_id = $2)`,
-			materialID, mandateID).Scan(&exists)
+			`SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND organization_id = $2)`,
+			materialID, organizationID).Scan(&exists)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1858,10 +1867,10 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		// Check if group exists and belongs to mandate
+		// Check if group exists and belongs to organization
 		err = db.QueryRowContext(r.Context(),
-			`SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND mandate_id = $2)`,
-			req.GroupID, mandateID).Scan(&exists)
+			`SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND organization_id = $2)`,
+			req.GroupID, organizationID).Scan(&exists)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1874,8 +1883,8 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 		// Check if material is already in this specific group
 		var alreadyInGroup bool
 		err = db.QueryRowContext(r.Context(),
-			`SELECT EXISTS(SELECT 1 FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND mandate_id = $3)`,
-			materialID, req.GroupID, mandateID).Scan(&alreadyInGroup)
+			`SELECT EXISTS(SELECT 1 FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND organization_id = $3)`,
+			materialID, req.GroupID, organizationID).Scan(&alreadyInGroup)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1888,18 +1897,18 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 		// Add material to group
 		var memberID int
 		err = db.QueryRowContext(r.Context(),
-			`INSERT INTO material_group_members (material_id, group_id, mandate_id) VALUES ($1, $2, $3) RETURNING id`,
-			materialID, req.GroupID, mandateID).Scan(&memberID)
+			`INSERT INTO material_group_members (material_id, group_id, organization_id) VALUES ($1, $2, $3) RETURNING id`,
+			materialID, req.GroupID, organizationID).Scan(&memberID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
 		member := models.MaterialGroupMember{
-			ID:         memberID,
-			MaterialID: materialID,
-			GroupID:    req.GroupID,
-			MandateID:  mandateID,
+			ID:             memberID,
+			MaterialID:     materialID,
+			GroupID:        req.GroupID,
+			OrganizationID: organizationID,
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -1911,9 +1920,9 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 		materialID, err := strconv.Atoi(chi.URLParam(r, "id"))
@@ -1936,8 +1945,8 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 
 		// Remove material from group
 		result, err := tx.ExecContext(r.Context(),
-			`DELETE FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND mandate_id = $3`,
-			materialID, groupID, mandateID)
+			`DELETE FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND organization_id = $3`,
+			materialID, groupID, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1956,8 +1965,8 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 		// Check remaining members count
 		var count int
 		err = tx.QueryRowContext(r.Context(),
-			`SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND mandate_id = $2`,
-			groupID, mandateID).Scan(&count)
+			`SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`,
+			groupID, organizationID).Scan(&count)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1968,8 +1977,8 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 		// effectively ungrouping them.
 		if count < 2 {
 			_, err = tx.ExecContext(r.Context(),
-				`DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`,
-				groupID, mandateID)
+				`DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`,
+				groupID, organizationID)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -1988,9 +1997,9 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
-		mandateID, ok := r.Context().Value("mandate_id").(int)
+		organizationID, ok := r.Context().Value("organization_id").(int)
 		if !ok {
-			http.Error(w, "mandate_id not found in context", http.StatusInternalServerError)
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
 			return
 		}
 
@@ -2012,14 +2021,14 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		defer tx.Rollback()
 
-		// Verify both groups exist and belong to mandate
+		// Verify both groups exist and belong to organization
 		var exists bool
-		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND mandate_id = $2)`, req.SourceGroupID, mandateID).Scan(&exists)
+		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND organization_id = $2)`, req.SourceGroupID, organizationID).Scan(&exists)
 		if err != nil || !exists {
 			http.Error(w, "source group not found", http.StatusNotFound)
 			return
 		}
-		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND mandate_id = $2)`, req.TargetGroupID, mandateID).Scan(&exists)
+		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND organization_id = $2)`, req.TargetGroupID, organizationID).Scan(&exists)
 		if err != nil || !exists {
 			http.Error(w, "target group not found", http.StatusNotFound)
 			return
@@ -2028,7 +2037,7 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		// Move all members from source group to target group
 		// We use ON CONFLICT DO NOTHING to handle cases where a material might theoretically already be in the target group (though unlikely given usage)
 		// SQLite/Postgres syntax difference check: simpler approach is update and ignore errors or doing it manually if constraints bite.
-		// Since we have a unique constraint (material_id, group_id, mandate_id), an UPDATE might fail if the material is somehow in both.
+		// Since we have a unique constraint (material_id, group_id, organization_id), an UPDATE might fail if the material is somehow in both.
 		// Logic:
 		// 1. Get all material IDs from source group
 		// 2. For each, try to add to target group. if already there, just remove from source.
@@ -2040,8 +2049,8 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 
 		// Update membership: change group_id from Source to Target
 		_, err = tx.ExecContext(r.Context(),
-			`UPDATE material_group_members SET group_id = $1 WHERE group_id = $2 AND mandate_id = $3`,
-			req.TargetGroupID, req.SourceGroupID, mandateID)
+			`UPDATE material_group_members SET group_id = $1 WHERE group_id = $2 AND organization_id = $3`,
+			req.TargetGroupID, req.SourceGroupID, organizationID)
 
 		if err != nil {
 			if isUniqueConstraint(err) {
@@ -2059,11 +2068,11 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 				// Delete from source group any members that are ALREADY in target group.
 				_, err = tx.ExecContext(r.Context(), `
 					DELETE FROM material_group_members 
-					WHERE group_id = $1 AND mandate_id = $2 
+					WHERE group_id = $1 AND organization_id = $2 
 					AND material_id IN (
 						SELECT material_id FROM material_group_members 
-						WHERE group_id = $3 AND mandate_id = $2
-					)`, req.SourceGroupID, mandateID, req.TargetGroupID)
+						WHERE group_id = $3 AND organization_id = $2
+					)`, req.SourceGroupID, organizationID, req.TargetGroupID)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
@@ -2071,8 +2080,8 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 
 				// Now update the rest
 				_, err = tx.ExecContext(r.Context(),
-					`UPDATE material_group_members SET group_id = $1 WHERE group_id = $2 AND mandate_id = $3`,
-					req.TargetGroupID, req.SourceGroupID, mandateID)
+					`UPDATE material_group_members SET group_id = $1 WHERE group_id = $2 AND organization_id = $3`,
+					req.TargetGroupID, req.SourceGroupID, organizationID)
 				if err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
@@ -2084,7 +2093,7 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		// Delete source group
-		_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND mandate_id = $2`, req.SourceGroupID, mandateID)
+		_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, req.SourceGroupID, organizationID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return

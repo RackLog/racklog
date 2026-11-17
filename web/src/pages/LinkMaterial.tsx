@@ -69,7 +69,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     void run(async () => {
       const other = await findMaterialByTag(tag.trim())
       if (!other) {
-        setError('Zu dieser Tag-ID gibt es in diesem Bestand kein Material.')
+        setError('Zu dieser Tag-ID gibt es in dieser Organisation kein Material.')
       } else if (other.id === material.id) {
         setError('Das ist dasselbe Material.')
       } else if (!other.active) {

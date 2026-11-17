@@ -35,7 +35,7 @@ export function BulkEdit() {
     try {
       const match = await findMaterialByTag(wanted)
       if (!match) {
-        setAddError(`Zur Tag-ID „${wanted}“ gibt es in diesem Bestand kein Material.`)
+        setAddError(`Zur Tag-ID „${wanted}“ gibt es in dieser Organisation kein Material.`)
       } else if (items.some((item) => item.id === match.id)) {
         setAddError(`„${materialName(match)}“ ist schon in der Liste.`)
       } else {

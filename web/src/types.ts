@@ -1,11 +1,64 @@
 // Data shapes of the RackLog API. They mirror backend/models and
 // backend/validation, so the field names are the JSON names used on the wire.
 
-/** A separate inventory, e.g. one per club or site. */
-export interface Mandate {
+/** What a member may do in an organization, from most to least. */
+export type Role = 'owner' | 'admin' | 'inspector' | 'viewer'
+
+export interface User {
+  id: number
+  email: string
+  name: string
+  is_instance_admin: boolean
+}
+
+/** A club, gym or company as seen by one of its members. */
+export interface UserOrganization {
   id: number
   name: string
-  is_default: boolean
+  role: Role
+}
+
+/** The signed-in user and where they belong. */
+export interface Me {
+  user: User
+  organizations: UserOrganization[]
+  can_create_organization: boolean
+}
+
+/** A user as seen by the admins of an organization. */
+export interface Member {
+  user_id: number
+  name: string
+  email: string
+  role: Role
+  joined_at: string
+}
+
+export interface Invitation {
+  id: number
+  role: Role
+  /** Who it was meant for. Only a note, anyone with the link can use it. */
+  email: string
+  created_at: string
+  expires_at: string
+  /** Only present right after creating the invitation. */
+  token?: string
+}
+
+/** What an invitation link is for, shown before signing in. */
+export interface InvitationInfo {
+  organization_name: string
+  role: Role
+  email: string
+}
+
+export interface RegisterInput {
+  email: string
+  name: string
+  password: string
+  /** Creates a new organization. Leave out when using an invitation. */
+  organization_name?: string
+  invitation_token?: string
 }
 
 export interface MaterialType {
@@ -13,7 +66,7 @@ export interface MaterialType {
   name: string
   /** Days between inspections. Missing means no inspection interval. */
   check_interval_days?: number
-  mandate_id: number
+  organization_id: number
 }
 
 export interface MaterialTypeInput {
@@ -29,7 +82,9 @@ export interface Check {
   date: string
   result: CheckResult
   id_material: number
-  mandate_id: number
+  organization_id: number
+  /** The inspector. Missing for old and imported inspections. */
+  checked_by_name?: string
 }
 
 export interface CheckInput {
@@ -53,7 +108,7 @@ export interface MaterialSummary {
   info: string
   /** Format YYYY-MM, or empty. */
   production_date: string
-  mandate_id: number
+  organization_id: number
   has_links: boolean
   group_id?: number
 }
@@ -99,7 +154,7 @@ export interface MaterialGroup {
   id: number
   name: string
   created_at: string
-  mandate_id: number
+  organization_id: number
 }
 
 /** Inspections in a date range. Per gear only its latest inspection counts. */

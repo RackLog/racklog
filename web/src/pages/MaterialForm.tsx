@@ -61,7 +61,7 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
         err instanceof ApiError && (err.status === 409 || /duplicate|unique/i.test(err.message))
       setError(
         duplicate
-          ? 'Diese Tag-ID gibt es in diesem Bestand schon.'
+          ? 'Diese Tag-ID gibt es in dieser Organisation schon.'
           : 'Das Material konnte nicht gespeichert werden.',
       )
       setBusy(false)

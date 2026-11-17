@@ -6,8 +6,8 @@ import type { ImportResult } from '../types'
 import { Button, Card, Notice, SelectField } from '../ui'
 
 /**
- * Imports gear from a CSV file. Give it the mandate as `key` so it resets
- * when the mandate changes.
+ * Imports gear from a CSV file. Give it the organization as `key` so it resets
+ * when the organization changes.
  */
 export function Import() {
   const types = useMaterialTypes()

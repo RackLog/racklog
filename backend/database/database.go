@@ -22,29 +22,46 @@ func Migrate(db *sql.DB) error {
 	fmt.Println("Applying migrations...")
 
 	migrations := []string{
-		// Create mandates table
-		`CREATE TABLE IF NOT EXISTS mandates (
+		// Earlier versions called organizations "mandates". Rename the table
+		// and its foreign key columns once, before anything else runs.
+		`DO $$
+		DECLARE
+			t TEXT;
+		BEGIN
+			IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'mandates') AND
+			   NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'organizations') THEN
+				ALTER TABLE mandates RENAME TO organizations;
+			END IF;
+
+			FOREACH t IN ARRAY ARRAY['material_type', 'material', 'checks', 'material_links', 'material_groups', 'material_group_members']
+			LOOP
+				IF EXISTS (SELECT 1 FROM information_schema.columns
+					WHERE table_name = t AND column_name = 'mandate_id') THEN
+					EXECUTE format('ALTER TABLE %I RENAME COLUMN mandate_id TO organization_id', t);
+				END IF;
+			END LOOP;
+		END $$;`,
+
+		// Organizations: a club, gym or company. All gear belongs to one.
+		`CREATE TABLE IF NOT EXISTS organizations (
 			id SERIAL PRIMARY KEY,
-			name TEXT NOT NULL UNIQUE,
-			is_default BOOLEAN NOT NULL DEFAULT FALSE
+			name TEXT NOT NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);`,
 
-		// Add is_default column if it doesn't exist
-		`DO $$ 
-		BEGIN
-			IF NOT EXISTS (SELECT 1 FROM information_schema.columns 
-				WHERE table_name='mandates' AND column_name='is_default') THEN
-				ALTER TABLE mandates ADD COLUMN is_default BOOLEAN NOT NULL DEFAULT FALSE;
-			END IF;
-		END $$;`,
+		// Bring a renamed "mandates" table up to date: names no longer have to
+		// be unique across the installation, and there is no global default.
+		`ALTER TABLE organizations DROP CONSTRAINT IF EXISTS mandates_name_key;`,
+		`ALTER TABLE organizations DROP COLUMN IF EXISTS is_default;`,
+		`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();`,
 
 		// Create material_type table
 		`CREATE TABLE IF NOT EXISTS material_type (
 			id SERIAL PRIMARY KEY,
 			name TEXT NOT NULL,
 			check_interval_days INTEGER,
-			mandate_id INTEGER REFERENCES mandates(id),
-			UNIQUE(name, mandate_id)
+			organization_id INTEGER REFERENCES organizations(id),
+			UNIQUE(name, organization_id)
 		);`,
 
 		// Create material table
@@ -57,9 +74,9 @@ func Migrate(db *sql.DB) error {
 			active BOOLEAN NOT NULL DEFAULT TRUE,
 			info TEXT,
 			production_date VARCHAR(7),
-			mandate_id INTEGER REFERENCES mandates(id),
+			organization_id INTEGER REFERENCES organizations(id),
 			FOREIGN KEY (material_type_id) REFERENCES material_type(id),
-			UNIQUE(uuid, mandate_id)
+			UNIQUE(uuid, organization_id)
 		);`,
 
 		// Add info column if it doesn't exist
@@ -95,7 +112,7 @@ func Migrate(db *sql.DB) error {
 			id_material INTEGER NOT NULL,
 			date TIMESTAMPTZ NOT NULL,
 			result TEXT NOT NULL,
-			mandate_id INTEGER REFERENCES mandates(id),
+			organization_id INTEGER REFERENCES organizations(id),
 			FOREIGN KEY (id_material) REFERENCES material(id)
 		);`,
 
@@ -107,10 +124,10 @@ func Migrate(db *sql.DB) error {
 			link_type TEXT NOT NULL DEFAULT 'group',
 			group_name TEXT,
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-			mandate_id INTEGER REFERENCES mandates(id),
+			organization_id INTEGER REFERENCES organizations(id),
 			FOREIGN KEY (material_id_1) REFERENCES material(id) ON DELETE CASCADE,
 			FOREIGN KEY (material_id_2) REFERENCES material(id) ON DELETE CASCADE,
-			UNIQUE(material_id_1, material_id_2, mandate_id),
+			UNIQUE(material_id_1, material_id_2, organization_id),
 			CHECK (material_id_1 != material_id_2),
 			CHECK (material_id_1 < material_id_2)
 		);`,
@@ -127,7 +144,7 @@ func Migrate(db *sql.DB) error {
 			id SERIAL PRIMARY KEY,
 			name TEXT NOT NULL,
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-			mandate_id INTEGER REFERENCES mandates(id)
+			organization_id INTEGER REFERENCES organizations(id)
 		);`,
 
 		`CREATE TABLE IF NOT EXISTS material_group_members (
@@ -135,8 +152,8 @@ func Migrate(db *sql.DB) error {
 			material_id INTEGER NOT NULL REFERENCES material(id) ON DELETE CASCADE,
 			group_id INTEGER NOT NULL REFERENCES material_groups(id) ON DELETE CASCADE,
 			joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-			mandate_id INTEGER REFERENCES mandates(id),
-			UNIQUE(material_id, group_id, mandate_id)
+			organization_id INTEGER REFERENCES organizations(id),
+			UNIQUE(material_id, group_id, organization_id)
 		);`,
 
 		// Step 2: Migrate data from old material_links to new group system
@@ -146,7 +163,7 @@ func Migrate(db *sql.DB) error {
 			group_id_val INTEGER;
 			group_counter INTEGER := 1;
 			current_group_name TEXT;
-			current_mandate_id INTEGER;
+			current_organization_id INTEGER;
 		BEGIN
 			-- Only migrate if old table exists and new tables are empty
 			IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'material_links') AND
@@ -154,60 +171,60 @@ func Migrate(db *sql.DB) error {
 
 				-- First, handle named groups
 				FOR link_record IN
-					SELECT DISTINCT group_name, mandate_id
+					SELECT DISTINCT group_name, organization_id
 					FROM material_links
 					WHERE group_name IS NOT NULL
 				LOOP
 					-- Insert group
-					INSERT INTO material_groups (name, mandate_id, created_at)
-					VALUES (link_record.group_name, link_record.mandate_id, NOW())
+					INSERT INTO material_groups (name, organization_id, created_at)
+					VALUES (link_record.group_name, link_record.organization_id, NOW())
 					RETURNING id INTO group_id_val;
 
 					-- Insert group members for this named group
-					INSERT INTO material_group_members (material_id, group_id, mandate_id, joined_at)
-					SELECT DISTINCT ml.material_id_1, group_id_val, ml.mandate_id, ml.created_at
+					INSERT INTO material_group_members (material_id, group_id, organization_id, joined_at)
+					SELECT DISTINCT ml.material_id_1, group_id_val, ml.organization_id, ml.created_at
 					FROM material_links ml
-					WHERE ml.group_name = link_record.group_name AND ml.mandate_id = link_record.mandate_id
+					WHERE ml.group_name = link_record.group_name AND ml.organization_id = link_record.organization_id
 					UNION
-					SELECT DISTINCT ml.material_id_2, group_id_val, ml.mandate_id, ml.created_at
+					SELECT DISTINCT ml.material_id_2, group_id_val, ml.organization_id, ml.created_at
 					FROM material_links ml
-					WHERE ml.group_name = link_record.group_name AND ml.mandate_id = link_record.mandate_id;
+					WHERE ml.group_name = link_record.group_name AND ml.organization_id = link_record.organization_id;
 				END LOOP;
 
 				-- Then handle unnamed groups (group_name IS NULL)
-				FOR current_mandate_id IN
-					SELECT DISTINCT mandate_id FROM material_links WHERE group_name IS NULL
+				FOR current_organization_id IN
+					SELECT DISTINCT organization_id FROM material_links WHERE group_name IS NULL
 				LOOP
 					FOR link_record IN
 						SELECT * FROM material_links
-						WHERE mandate_id = current_mandate_id AND group_name IS NULL
+						WHERE organization_id = current_organization_id AND group_name IS NULL
 						ORDER BY created_at
 					LOOP
 						-- Check if this link's materials are already in a group
 						IF NOT EXISTS (
 							SELECT 1 FROM material_group_members mgm
-							WHERE mgm.mandate_id = current_mandate_id
+							WHERE mgm.organization_id = current_organization_id
 							AND (mgm.material_id = link_record.material_id_1 OR mgm.material_id = link_record.material_id_2)
 						) THEN
 							-- Create new unnamed group
 							current_group_name := 'Unnamed Group ' || group_counter;
 							group_counter := group_counter + 1;
 
-							INSERT INTO material_groups (name, mandate_id, created_at)
-							VALUES (current_group_name, current_mandate_id, NOW())
+							INSERT INTO material_groups (name, organization_id, created_at)
+							VALUES (current_group_name, current_organization_id, NOW())
 							RETURNING id INTO group_id_val;
 
 							-- Insert all materials from this unnamed group
-							INSERT INTO material_group_members (material_id, group_id, mandate_id, joined_at)
-							SELECT DISTINCT ml.material_id_1, group_id_val, ml.mandate_id, ml.created_at
+							INSERT INTO material_group_members (material_id, group_id, organization_id, joined_at)
+							SELECT DISTINCT ml.material_id_1, group_id_val, ml.organization_id, ml.created_at
 							FROM material_links ml
-							WHERE ml.mandate_id = current_mandate_id AND ml.group_name IS NULL
+							WHERE ml.organization_id = current_organization_id AND ml.group_name IS NULL
 							AND (ml.material_id_1 = link_record.material_id_1 OR ml.material_id_1 = link_record.material_id_2
 								 OR ml.material_id_2 = link_record.material_id_1 OR ml.material_id_2 = link_record.material_id_2)
 							UNION
-							SELECT DISTINCT ml.material_id_2, group_id_val, ml.mandate_id, ml.created_at
+							SELECT DISTINCT ml.material_id_2, group_id_val, ml.organization_id, ml.created_at
 							FROM material_links ml
-							WHERE ml.mandate_id = current_mandate_id AND ml.group_name IS NULL
+							WHERE ml.organization_id = current_organization_id AND ml.group_name IS NULL
 							AND (ml.material_id_1 = link_record.material_id_1 OR ml.material_id_1 = link_record.material_id_2
 								 OR ml.material_id_2 = link_record.material_id_1 OR ml.material_id_2 = link_record.material_id_2);
 						END IF;
@@ -229,6 +246,50 @@ func Migrate(db *sql.DB) error {
 		// Step 4: Reset sequences for new tables
 		`SELECT setval('material_groups_id_seq', COALESCE((SELECT MAX(id) FROM material_groups), 1), true);`,
 		`SELECT setval('material_group_members_id_seq', COALESCE((SELECT MAX(id) FROM material_group_members), 1), true);`,
+
+		// Users are people. They exist independently of organizations.
+		`CREATE TABLE IF NOT EXISTS users (
+			id SERIAL PRIMARY KEY,
+			email TEXT NOT NULL UNIQUE,
+			name TEXT NOT NULL,
+			password_hash TEXT NOT NULL,
+			is_instance_admin BOOLEAN NOT NULL DEFAULT FALSE,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		);`,
+
+		// A membership gives a user a role in an organization.
+		`CREATE TABLE IF NOT EXISTS memberships (
+			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			role TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'inspector', 'viewer')),
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			PRIMARY KEY (user_id, organization_id)
+		);`,
+
+		// Logins. Only a hash of the refresh token is stored.
+		`CREATE TABLE IF NOT EXISTS sessions (
+			token_hash TEXT PRIMARY KEY,
+			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			expires_at TIMESTAMPTZ NOT NULL
+		);`,
+
+		// Invitation links into an organization. Only a hash of the token is stored.
+		`CREATE TABLE IF NOT EXISTS invitations (
+			id SERIAL PRIMARY KEY,
+			token_hash TEXT NOT NULL UNIQUE,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			role TEXT NOT NULL CHECK (role IN ('admin', 'inspector', 'viewer')),
+			email TEXT NOT NULL DEFAULT '',
+			created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			expires_at TIMESTAMPTZ NOT NULL,
+			accepted_at TIMESTAMPTZ
+		);`,
+
+		// Who carried out an inspection. Empty for inspections from before
+		// there were users, and for imported ones.
+		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS checked_by INTEGER REFERENCES users(id) ON DELETE SET NULL;`,
 	}
 
 	// Execute each migration step individually for better error handling

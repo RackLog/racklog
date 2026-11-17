@@ -14,7 +14,7 @@ export function useDebounced<T>(value: T, delayMs: number): T {
   return debounced
 }
 
-/** The material types of the current mandate. null while loading. */
+/** The material types of the current organization. null while loading. */
 export function useMaterialTypes(): MaterialType[] | null {
   const [types, setTypes] = useState<MaterialType[] | null>(null)
 

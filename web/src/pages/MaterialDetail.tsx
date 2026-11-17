@@ -17,6 +17,7 @@ import {
 } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { link, navigate } from '../route'
+import { useSession } from '../session'
 import type { CheckResult, MaterialDetail as Material } from '../types'
 import {
   Badge,
@@ -38,6 +39,7 @@ type Dialog = 'check' | 'edit' | 'link' | 'deactivate' | 'delete' | null
 
 /** One piece of gear: master data, inspection history and all actions on it. */
 export function MaterialDetail({ id }: { id: number }) {
+  const canEdit = useSession().can('inspector')
   const types = useMaterialTypes()
   const [material, setMaterial] = useState<Material | null>(null)
   const [loadError, setLoadError] = useState<'missing' | 'failed' | null>(null)
@@ -123,7 +125,7 @@ export function MaterialDetail({ id }: { id: number }) {
         {back}
         <Notice variant="error">
           {loadError === 'missing'
-            ? 'Dieses Material gibt es in diesem Bestand nicht.'
+            ? 'Dieses Material gibt es in dieser Organisation nicht.'
             : 'Das Material konnte nicht geladen werden.'}
         </Notice>
       </>
@@ -179,6 +181,7 @@ export function MaterialDetail({ id }: { id: number }) {
 
         {actionError && dialog === null && <Notice variant="error">{actionError}</Notice>}
 
+        {canEdit && (
         <div className="actions">
           {material.active && <Button onClick={() => open('check')}>Prüfung erfassen</Button>}
           <Button variant="secondary" onClick={() => open('edit')}>
@@ -197,6 +200,7 @@ export function MaterialDetail({ id }: { id: number }) {
             Löschen
           </Button>
         </div>
+        )}
       </Card>
 
       <Card title="Prüfhistorie">
@@ -208,6 +212,7 @@ export function MaterialDetail({ id }: { id: number }) {
               <ListItem
                 key={check.id}
                 title={formatDate(check.date)}
+                detail={check.checked_by_name ? `geprüft von ${check.checked_by_name}` : undefined}
                 actions={
                   <Badge variant={check.result === 'Passed' ? 'success' : 'danger'}>
                     {checkResultLabel[check.result]}
@@ -219,11 +224,12 @@ export function MaterialDetail({ id }: { id: number }) {
         )}
       </Card>
 
-      {(material.active || linked.length > 0) && (
+      {((material.active && canEdit) || linked.length > 0) && (
         <Card
           title="Gehört zusammen mit"
           actions={
-            material.active && (
+            material.active &&
+            canEdit && (
               <Button size="sm" variant="secondary" onClick={() => open('link')}>
                 Verknüpfen
               </Button>
@@ -244,14 +250,16 @@ export function MaterialDetail({ id }: { id: number }) {
                   title={materialName(other)}
                   detail={other.material_type_name}
                   actions={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => unlink(other.id, other.group_id)}
-                    >
-                      Lösen
-                    </Button>
+                    canEdit && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => unlink(other.id, other.group_id)}
+                      >
+                        Lösen
+                      </Button>
+                    )
                   }
                 />
               ))}

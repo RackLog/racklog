@@ -1,252 +1,166 @@
 package handlers
 
+// Users, sessions and access control.
+//
+// A user signs in with email and password and gets a short-lived access token
+// (JWT) plus a refresh token in an HttpOnly cookie. Refresh tokens are kept in
+// the sessions table, hashed, so sessions survive a restart and can be ended.
+//
+// What a user may do depends on their role in the organization named by the
+// X-Organization-ID header: owner > admin > inspector > viewer.
+
 import (
+	"context"
 	"crypto/rand"
+	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/RackLog/racklog/backend/validation"
 	"net/http"
 	"os"
-	"sync"
+	"strconv"
+	"strings"
 	"time"
 
+	"github.com/RackLog/racklog/backend/models"
+	"github.com/RackLog/racklog/backend/validation"
 	"github.com/golang-jwt/jwt/v5"
+	"golang.org/x/crypto/bcrypt"
 )
 
-// Credentials come from the environment only. There are deliberately no
-// defaults for the password and the JWT secret.
+const (
+	RoleOwner     = "owner"
+	RoleAdmin     = "admin"
+	RoleInspector = "inspector"
+	RoleViewer    = "viewer"
+)
+
+var roleRank = map[string]int{RoleViewer: 1, RoleInspector: 2, RoleAdmin: 3, RoleOwner: 4}
+
+const (
+	accessTokenDuration  = 15 * time.Minute
+	refreshTokenDuration = 30 * 24 * time.Hour
+	refreshCookie        = "refresh_token"
+
+	// minJWTSecretLength is the shortest JWT_SECRET the server accepts.
+	minJWTSecretLength = 32
+)
+
+// Settings from the environment. See LoadConfig.
 var (
-	adminUsername string
-	adminPassword string
-	jwtSecret     string
+	jwtSecret         string
+	adminEmail        string
+	adminPassword     string
+	allowRegistration bool
+	secureCookies     bool
 )
 
 func init() {
 	LoadConfig()
 }
 
-// LoadConfig reads the authentication settings from the environment. It runs
-// at startup; tests call it again after setting their own values.
+// LoadConfig reads the settings from the environment. It runs at startup;
+// tests call it again after setting their own values.
 func LoadConfig() {
-	adminUsername = getEnv("ADMIN_USER", "admin")
-	adminPassword = os.Getenv("ADMIN_PASS")
 	jwtSecret = os.Getenv("JWT_SECRET")
+	adminEmail = normalizeEmail(getEnv("ADMIN_EMAIL", "admin@localhost"))
+	adminPassword = os.Getenv("ADMIN_PASS")
+	allowRegistration = os.Getenv("ALLOW_REGISTRATION") == "true"
+	secureCookies = os.Getenv("COOKIE_SECURE") == "true"
 }
 
-// minJWTSecretLength is the shortest JWT_SECRET the server accepts.
-const minJWTSecretLength = 32
-
-// ValidateConfig reports whether the authentication settings are usable.
-// There are deliberately no defaults for the admin password and the JWT
-// secret: the server must not start without them.
+// ValidateConfig reports whether the settings are usable. There is
+// deliberately no default for the JWT secret.
 func ValidateConfig() error {
-	if adminPassword == "" {
-		return errors.New("ADMIN_PASS is not set")
-	}
 	if len(jwtSecret) < minJWTSecretLength {
 		return fmt.Errorf("JWT_SECRET must be at least %d characters long", minJWTSecretLength)
 	}
 	return nil
 }
 
-const (
-	// Token expiration times
-	accessTokenDuration  = 15 * time.Minute
-	refreshTokenDuration = 7 * 24 * time.Hour
-)
-
-// Token store for refresh tokens (in-memory, use Redis in production)
-var (
-	refreshTokenStore = make(map[string]time.Time)
-	tokenStoreMutex   sync.RWMutex
-)
-
-type LoginResponse struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-	ExpiresIn    int64  `json:"expires_in"`
-}
-
-type Claims struct {
-	Username string `json:"username"`
-	jwt.RegisteredClaims
-}
-
-// Login handles user authentication
-func Login() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var req validation.LoginRequest
-		if err := validation.DecodeAndValidate(r, &req); err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-
-		// Validate credentials
-		if adminPassword == "" || req.Username != adminUsername || req.Password != adminPassword {
-			http.Error(w, "invalid credentials", http.StatusUnauthorized)
-			return
-		}
-
-		// Generate access token
-		accessToken, err := generateAccessToken(req.Username)
-		if err != nil {
-			http.Error(w, "failed to generate token", http.StatusInternalServerError)
-			return
-		}
-
-		// Generate refresh token
-		refreshToken, err := generateRefreshToken()
-		if err != nil {
-			http.Error(w, "failed to generate refresh token", http.StatusInternalServerError)
-			return
-		}
-
-		// Store refresh token
-		tokenStoreMutex.Lock()
-		refreshTokenStore[refreshToken] = time.Now().Add(refreshTokenDuration)
-		tokenStoreMutex.Unlock()
-
-		// Set HTTP-only cookie for refresh token
-		http.SetCookie(w, &http.Cookie{
-			Name:     "refresh_token",
-			Value:    refreshToken,
-			Path:     "/",
-			HttpOnly: true,
-			Secure:   false, // Set to true in production with HTTPS
-			SameSite: http.SameSiteStrictMode,
-			Expires:  time.Now().Add(refreshTokenDuration),
-		})
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(LoginResponse{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-			ExpiresIn:    int64(accessTokenDuration.Seconds()),
-		})
+// EnsureFirstUser creates the first user from ADMIN_EMAIL and ADMIN_PASS when
+// the database has none. That user becomes owner of every organization that
+// already exists, which carries installations from before there were users
+// over to the new model.
+func EnsureFirstUser(db *sql.DB) error {
+	var count int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&count); err != nil {
+		return err
 	}
-}
-
-// Refresh handles token refresh
-func Refresh() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Get refresh token from cookie or body
-		cookie, err := r.Cookie("refresh_token")
-		var refreshToken string
-		if err == nil {
-			refreshToken = cookie.Value
-		} else {
-			var req struct {
-				RefreshToken string `json:"refresh_token"`
-			}
-			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				http.Error(w, "refresh token required", http.StatusBadRequest)
-				return
-			}
-			refreshToken = req.RefreshToken
-		}
-
-		// Validate refresh token
-		tokenStoreMutex.RLock()
-		expiry, exists := refreshTokenStore[refreshToken]
-		tokenStoreMutex.RUnlock()
-
-		if !exists || time.Now().After(expiry) {
-			http.Error(w, "invalid or expired refresh token", http.StatusUnauthorized)
-			return
-		}
-
-		// Generate new access token
-		accessToken, err := generateAccessToken(adminUsername)
-		if err != nil {
-			http.Error(w, "failed to generate token", http.StatusInternalServerError)
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(LoginResponse{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-			ExpiresIn:    int64(accessTokenDuration.Seconds()),
-		})
+	if count > 0 {
+		return nil
 	}
-}
-
-// Logout handles user logout
-func Logout() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Get refresh token from cookie
-		cookie, err := r.Cookie("refresh_token")
-		if err == nil {
-			// Remove refresh token from store
-			tokenStoreMutex.Lock()
-			delete(refreshTokenStore, cookie.Value)
-			tokenStoreMutex.Unlock()
-
-			// Clear cookie
-			http.SetCookie(w, &http.Cookie{
-				Name:     "refresh_token",
-				Value:    "",
-				Path:     "/",
-				HttpOnly: true,
-				MaxAge:   -1,
-			})
+	if adminPassword == "" {
+		if allowRegistration {
+			return nil // the first person to register starts the installation
 		}
-
-		w.WriteHeader(http.StatusNoContent)
-	}
-}
-
-// AuthMiddleware validates JWT tokens
-func AuthMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Get token from Authorization header
-		authHeader := r.Header.Get("Authorization")
-		if authHeader == "" {
-			http.Error(w, "authorization required", http.StatusUnauthorized)
-			return
-		}
-
-		// Extract token (format: "Bearer <token>")
-		tokenString := authHeader
-		if len(authHeader) > 7 && authHeader[:7] == "Bearer " {
-			tokenString = authHeader[7:]
-		}
-
-		// Parse and validate token
-		token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-			return []byte(jwtSecret), nil
-		})
-
-		if err != nil || !token.Valid {
-			http.Error(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		next.ServeHTTP(w, r)
-	})
-}
-
-func generateAccessToken(username string) (string, error) {
-	claims := Claims{
-		Username: username,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(accessTokenDuration)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-		},
+		return errors.New("there are no users yet: set ADMIN_PASS (and ADMIN_EMAIL) to create the first one, or ALLOW_REGISTRATION=true")
 	}
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(jwtSecret))
+	hash, err := hashPassword(adminPassword)
+	if err != nil {
+		return err
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	var userID int
+	err = tx.QueryRow(
+		`INSERT INTO users (email, name, password_hash, is_instance_admin) VALUES ($1, 'Admin', $2, TRUE) RETURNING id`,
+		adminEmail, hash,
+	).Scan(&userID)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(
+		`INSERT INTO memberships (user_id, organization_id, role) SELECT $1, id, $2 FROM organizations`,
+		userID, RoleOwner,
+	); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
-func generateRefreshToken() (string, error) {
+// --- small helpers ---------------------------------------------------------
+
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
+func hashPassword(password string) (string, error) {
+	// bcrypt ignores everything after 72 bytes, so longer passwords are refused.
+	if len(password) > 72 {
+		return "", errors.New("password is longer than 72 bytes")
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(hash), err
+}
+
+// randomToken returns a token for the client and the hash to store.
+func randomToken() (token, hash string, err error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
-		return "", err
+		return "", "", err
 	}
-	return hex.EncodeToString(b), nil
+	token = hex.EncodeToString(b)
+	return token, hashToken(token), nil
+}
+
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
 }
 
 func getEnv(key, fallback string) string {
@@ -254,4 +168,355 @@ func getEnv(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+// currentUserID returns the signed-in user. Only valid behind AuthMiddleware.
+func currentUserID(r *http.Request) int {
+	id, _ := r.Context().Value("user_id").(int)
+	return id
+}
+
+// currentRole returns the user's role in the organization of the request.
+// Only valid behind RequireOrganization.
+func currentRole(r *http.Request) string {
+	role, _ := r.Context().Value("role").(string)
+	return role
+}
+
+func currentOrganizationID(r *http.Request) int {
+	id, _ := r.Context().Value("organization_id").(int)
+	return id
+}
+
+// --- sessions and tokens ---------------------------------------------------
+
+type LoginResponse struct {
+	AccessToken string `json:"access_token"`
+	ExpiresIn   int64  `json:"expires_in"`
+}
+
+type Claims struct {
+	UserID int `json:"uid"`
+	jwt.RegisteredClaims
+}
+
+func generateAccessToken(userID int) (string, error) {
+	claims := Claims{
+		UserID: userID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(accessTokenDuration)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(jwtSecret))
+}
+
+func setRefreshCookie(w http.ResponseWriter, value string, expires time.Time) {
+	cookie := &http.Cookie{
+		Name:     refreshCookie,
+		Value:    value,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   secureCookies,
+		SameSite: http.SameSiteStrictMode,
+		Expires:  expires,
+	}
+	if value == "" {
+		cookie.MaxAge = -1
+	}
+	http.SetCookie(w, cookie)
+}
+
+// startSession signs the user in: it stores a session, sets the refresh
+// cookie and writes the access token as the response.
+func startSession(w http.ResponseWriter, db *sql.DB, userID int, status int) {
+	token, hash, err := randomToken()
+	if err != nil {
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
+	expires := time.Now().Add(refreshTokenDuration)
+	if _, err := db.Exec(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`, hash, userID, expires); err != nil {
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
+	// Old sessions are only ever removed here, which is often enough.
+	db.Exec(`DELETE FROM sessions WHERE expires_at < NOW()`)
+
+	accessToken, err := generateAccessToken(userID)
+	if err != nil {
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
+	setRefreshCookie(w, token, expires)
+	writeJSON(w, status, LoginResponse{AccessToken: accessToken, ExpiresIn: int64(accessTokenDuration.Seconds())})
+}
+
+// A valid hash to compare against when the email is unknown, so that a login
+// attempt takes equally long whether or not the account exists.
+var dummyPasswordHash, _ = bcrypt.GenerateFromPassword([]byte("no such user"), bcrypt.DefaultCost)
+
+// Login signs a user in with email and password.
+func Login(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req validation.LoginRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		db := getDB()
+
+		var userID int
+		var hash string
+		err := db.QueryRowContext(r.Context(), `SELECT id, password_hash FROM users WHERE email = $1`, normalizeEmail(req.Email)).Scan(&userID, &hash)
+		if errors.Is(err, sql.ErrNoRows) {
+			bcrypt.CompareHashAndPassword(dummyPasswordHash, []byte(req.Password))
+			http.Error(w, "invalid credentials", http.StatusUnauthorized)
+			return
+		}
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)) != nil {
+			http.Error(w, "invalid credentials", http.StatusUnauthorized)
+			return
+		}
+
+		startSession(w, db, userID, http.StatusOK)
+	}
+}
+
+// Refresh issues a new access token for the session in the refresh cookie.
+func Refresh(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		cookie, err := r.Cookie(refreshCookie)
+		if err != nil || cookie.Value == "" {
+			http.Error(w, "not signed in", http.StatusUnauthorized)
+			return
+		}
+
+		var userID int
+		err = getDB().QueryRowContext(r.Context(),
+			`SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > NOW()`, hashToken(cookie.Value),
+		).Scan(&userID)
+		if err != nil {
+			http.Error(w, "invalid or expired session", http.StatusUnauthorized)
+			return
+		}
+
+		accessToken, err := generateAccessToken(userID)
+		if err != nil {
+			http.Error(w, "failed to generate token", http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, http.StatusOK, LoginResponse{AccessToken: accessToken, ExpiresIn: int64(accessTokenDuration.Seconds())})
+	}
+}
+
+// Logout ends the session in the refresh cookie.
+func Logout(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if cookie, err := r.Cookie(refreshCookie); err == nil {
+			getDB().ExecContext(r.Context(), `DELETE FROM sessions WHERE token_hash = $1`, hashToken(cookie.Value))
+			setRefreshCookie(w, "", time.Unix(0, 0))
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// GetConfig tells the web app which sign-up options this installation offers.
+func GetConfig() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]bool{"registration_enabled": allowRegistration})
+	}
+}
+
+// Register creates a user and signs them in. With an invitation token the
+// user joins that organization. Without one a new organization is created
+// for them, which is only possible when registration is enabled.
+func Register(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req validation.RegisterRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		invited := req.InvitationToken != ""
+		if !invited && !allowRegistration {
+			http.Error(w, "registration is disabled, ask for an invitation", http.StatusForbidden)
+			return
+		}
+		if !invited && req.OrganizationName == "" {
+			http.Error(w, "organization_name is required", http.StatusBadRequest)
+			return
+		}
+
+		hash, err := hashPassword(req.Password)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		db := getDB()
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer tx.Rollback()
+
+		// The first user of an installation may administer it.
+		var userID int
+		err = tx.QueryRowContext(r.Context(),
+			`INSERT INTO users (email, name, password_hash, is_instance_admin)
+			 VALUES ($1, $2, $3, NOT EXISTS (SELECT 1 FROM users)) RETURNING id`,
+			normalizeEmail(req.Email), strings.TrimSpace(req.Name), hash,
+		).Scan(&userID)
+		if err != nil {
+			if isUniqueConstraint(err) {
+				http.Error(w, "an account with this email already exists", http.StatusConflict)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		if invited {
+			if _, err := acceptInvitation(r.Context(), tx, req.InvitationToken, userID); err != nil {
+				writeInvitationError(w, err)
+				return
+			}
+		} else if _, err := createOrganization(r.Context(), tx, req.OrganizationName, userID); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		if err := tx.Commit(); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		startSession(w, db, userID, http.StatusCreated)
+	}
+}
+
+// Me returns the signed-in user and the organizations they belong to.
+func Me(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		db := getDB()
+		var user models.User
+		err := db.QueryRowContext(r.Context(),
+			`SELECT id, email, name, is_instance_admin FROM users WHERE id = $1`, currentUserID(r),
+		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin)
+		if err != nil {
+			// The account was deleted while its access token was still valid.
+			http.Error(w, "user not found", http.StatusUnauthorized)
+			return
+		}
+
+		rows, err := db.QueryContext(r.Context(),
+			`SELECT o.id, o.name, m.role FROM memberships m
+			 JOIN organizations o ON o.id = m.organization_id
+			 WHERE m.user_id = $1 ORDER BY o.name, o.id`, user.ID)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		organizations := []models.UserOrganization{}
+		for rows.Next() {
+			var o models.UserOrganization
+			if err := rows.Scan(&o.ID, &o.Name, &o.Role); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			organizations = append(organizations, o)
+		}
+
+		writeJSON(w, http.StatusOK, map[string]any{
+			"user":          user,
+			"organizations": organizations,
+			// Whether this user may create further organizations.
+			"can_create_organization": allowRegistration || user.IsInstanceAdmin,
+		})
+	}
+}
+
+// --- middleware ------------------------------------------------------------
+
+// AuthMiddleware requires a valid access token and puts the user's ID into
+// the request context as "user_id".
+func AuthMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tokenString, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok || tokenString == "" {
+			http.Error(w, "authorization required", http.StatusUnauthorized)
+			return
+		}
+
+		claims := &Claims{}
+		token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
+			return []byte(jwtSecret), nil
+		}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+		if err != nil || !token.Valid || claims.UserID == 0 {
+			http.Error(w, "invalid token", http.StatusUnauthorized)
+			return
+		}
+
+		ctx := context.WithValue(r.Context(), "user_id", claims.UserID)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+// RequireOrganization reads the X-Organization-ID header, checks that the
+// signed-in user is a member, and puts "organization_id" and "role" into the
+// request context. It is what keeps organizations apart.
+func RequireOrganization(getDB func() *sql.DB) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			header := r.Header.Get("X-Organization-ID")
+			if header == "" {
+				http.Error(w, "X-Organization-ID header is required", http.StatusBadRequest)
+				return
+			}
+			organizationID, err := strconv.Atoi(header)
+			if err != nil {
+				http.Error(w, "invalid X-Organization-ID header", http.StatusBadRequest)
+				return
+			}
+
+			var role string
+			err = getDB().QueryRowContext(r.Context(),
+				`SELECT role FROM memberships WHERE user_id = $1 AND organization_id = $2`,
+				currentUserID(r), organizationID,
+			).Scan(&role)
+			if errors.Is(err, sql.ErrNoRows) {
+				http.Error(w, "you are not a member of this organization", http.StatusForbidden)
+				return
+			}
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			ctx := context.WithValue(r.Context(), "organization_id", organizationID)
+			ctx = context.WithValue(ctx, "role", role)
+			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+// RequireRole lets a request pass only if the user's role in the organization
+// is at least `minimum`. Use it behind RequireOrganization.
+func RequireRole(minimum string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if roleRank[currentRole(r)] < roleRank[minimum] {
+				http.Error(w, "your role does not allow this", http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }

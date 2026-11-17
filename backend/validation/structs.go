@@ -2,17 +2,35 @@ package validation
 
 // LoginRequest defines the shape of the login request body
 type LoginRequest struct {
-	Username string `json:"username" validate:"required"`
+	Email    string `json:"email" validate:"required"`
 	Password string `json:"password" validate:"required"`
 }
 
-type CreateMandateRequest struct {
-	Name      string `json:"name" validate:"required,min=2,max=100"`
-	IsDefault bool   `json:"is_default"`
+// RegisterRequest creates a user. With an invitation token the user joins
+// that organization; otherwise a new organization is created for them.
+type RegisterRequest struct {
+	Email            string `json:"email" validate:"required,email,max=254"`
+	Name             string `json:"name" validate:"required,min=2,max=100"`
+	Password         string `json:"password" validate:"required,min=8,max=72"`
+	OrganizationName string `json:"organization_name" validate:"omitempty,min=2,max=100"`
+	InvitationToken  string `json:"invitation_token"`
 }
 
-type SetDefaultMandateRequest struct {
-	ID int `json:"id" validate:"required"`
+type OrganizationRequest struct {
+	Name string `json:"name" validate:"required,min=2,max=100"`
+}
+
+type UpdateMemberRequest struct {
+	Role string `json:"role" validate:"required,oneof=owner admin inspector viewer"`
+}
+
+type CreateInvitationRequest struct {
+	Role  string `json:"role" validate:"required,oneof=admin inspector viewer"`
+	Email string `json:"email" validate:"omitempty,email,max=254"`
+}
+
+type AcceptInvitationRequest struct {
+	Token string `json:"token" validate:"required"`
 }
 
 type CreateMaterialTypeRequest struct {

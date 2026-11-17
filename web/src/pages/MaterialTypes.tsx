@@ -5,15 +5,17 @@ import {
   listMaterialTypes,
   updateMaterialType,
 } from '../api'
+import { useSession } from '../session'
 import type { MaterialType, MaterialTypeInput } from '../types'
 import { Button, Card, ConfirmDialog, List, ListItem, Modal, Notice, TextField } from '../ui'
 
 /**
- * Lists the material types of the current mandate and lets the user add,
- * rename and delete them. Give it the mandate as `key` so it reloads when
- * the mandate changes.
+ * Lists the material types of the current organization and lets the user add,
+ * rename and delete them. Give it the organization as `key` so it reloads when
+ * the organization changes.
  */
 export function MaterialTypes() {
+  const canEdit = useSession().can('admin')
   const [types, setTypes] = useState<MaterialType[] | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [version, setVersion] = useState(0)
@@ -66,15 +68,17 @@ export function MaterialTypes() {
     <Card
       title="Materialtypen"
       actions={
-        <Button size="sm" onClick={() => setEditing('new')}>
-          Neuer Typ
-        </Button>
+        canEdit && (
+          <Button size="sm" onClick={() => setEditing('new')}>
+            Neuer Typ
+          </Button>
+        )
       }
     >
       {loadFailed && <Notice variant="error">Die Materialtypen konnten nicht geladen werden.</Notice>}
       {types === null && !loadFailed && <p className="muted">Lädt …</p>}
       {types?.length === 0 && (
-        <p className="muted">In diesem Bestand gibt es noch keine Materialtypen.</p>
+        <p className="muted">In dieser Organisation gibt es noch keine Materialtypen.</p>
       )}
 
       {types && types.length > 0 && (
@@ -89,7 +93,7 @@ export function MaterialTypes() {
                   : 'kein Prüfintervall'
               }
               actions={
-                <>
+                canEdit && <>
                   <Button variant="ghost" size="sm" onClick={() => setEditing(type)}>
                     Bearbeiten
                   </Button>
