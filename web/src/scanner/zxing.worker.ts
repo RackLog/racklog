@@ -5,7 +5,7 @@
 import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { thinAndSmooth, toGray } from './enhance'
-import type { ScanResult } from './types'
+import type { Effort, ScanResult } from './types'
 
 // Serve the WebAssembly file from this app. The library's default is a CDN,
 // which would not work offline or on a closed network.
@@ -25,15 +25,25 @@ const base: ReaderOptions = {
   maxNumberOfSymbols: 1,
 }
 
-// Tried in order until one finds a code. Engraved codes need the image
-// cleaned up first (see enhance.ts); the last pass copes better with uneven
-// lighting and low contrast.
+// The ways an image is read. Engraved codes need the image cleaned up first
+// (see enhance.ts); "lowContrast" copes better with uneven lighting.
 const plain: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
 const lowContrast: ReaderOptions = { ...base, binarizer: 'GlobalHistogram', tryDenoise: true }
+
+// Camera frames already arrive at changing sizes (see frame.ts), so the
+// reader does not have to scale them down again. That halves the time for a
+// frame without a code, which is nearly every frame.
+const frame: ReaderOptions = { ...plain, tryDownscale: false }
+const frameLowContrast: ReaderOptions = { ...lowContrast, tryDownscale: false }
+
+// Besides the two readings every frame gets, every third frame gets one of
+// these, in turn.
+const FRAME_EXTRAS = ['dark', 'lowContrast'] as const
 
 export interface DecodeRequest {
   id: number
   image: ImageData
+  effort: Effort
 }
 
 export interface DecodeResponse {
@@ -47,25 +57,35 @@ async function read(image: ImageData, options: ReaderOptions): Promise<ScanResul
   return hit ? { text: hit.text.trim(), format: hit.format } : null
 }
 
-async function decode(image: ImageData): Promise<ScanResult | null> {
-  const printed = await read(image, plain)
-  if (printed) return printed
+function thinned(image: ImageData, thin: 'light' | 'dark'): ImageData {
+  return thinAndSmooth(toGray(image), image.width, image.height, thin)
+}
 
-  // Light marking on dark gear is the common engraving, so it comes first.
-  const gray = toGray(image)
-  for (const thin of ['light', 'dark'] as const) {
-    const engraved = await read(thinAndSmooth(gray, image.width, image.height, thin), plain)
-    if (engraved) return engraved
-  }
+async function decodeFrame(image: ImageData, attempt: number): Promise<ScanResult | null> {
+  // As it is, for printed codes, and with the light areas thinned: light
+  // marking on dark gear is the common engraving.
+  const found = (await read(image, frame)) ?? (await read(thinned(image, 'light'), frame))
+  if (found || attempt % 3 !== 2) return found
 
-  return read(image, lowContrast)
+  const extra = FRAME_EXTRAS[Math.floor(attempt / 3) % FRAME_EXTRAS.length]
+  return extra === 'dark' ? read(thinned(image, 'dark'), frame) : read(image, frameLowContrast)
+}
+
+async function decodePhoto(image: ImageData): Promise<ScanResult | null> {
+  return (
+    (await read(image, plain)) ??
+    (await read(thinned(image, 'light'), plain)) ??
+    (await read(thinned(image, 'dark'), plain)) ??
+    (await read(image, lowContrast))
+  )
 }
 
 self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {
-  const { id, image } = event.data
+  const { id, image, effort } = event.data
   const reply = (response: DecodeResponse) => self.postMessage(response)
 
-  decode(image).then(
+  const work = effort.kind === 'frame' ? decodeFrame(image, effort.attempt) : decodePhoto(image)
+  work.then(
     (result) => reply({ id, result }),
     (error: unknown) => reply({ id, result: null, error: String(error) }),
   )

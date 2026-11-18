@@ -28,11 +28,11 @@ export function createZxingDecoder(): Decoder {
   worker.addEventListener('error', () => failAll(new Error('The scanner could not be loaded.')))
 
   return {
-    decode(image) {
+    decode(image, effort = { kind: 'photo' }) {
       return new Promise((resolve, reject) => {
         const id = nextId++
         pending.set(id, { resolve, reject })
-        const request: DecodeRequest = { id, image }
+        const request: DecodeRequest = { id, image, effort }
         // Hand the pixels over instead of copying them.
         worker.postMessage(request, [image.data.buffer])
       })

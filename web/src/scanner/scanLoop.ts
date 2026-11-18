@@ -19,13 +19,14 @@ export function startScanning(
   async function run() {
     while (!stopped) {
       // readyState 2 means the video has a current frame.
-      const frame = video.readyState >= 2 ? grabFrame(video, canvas, attempt++) : null
+      const frame = video.readyState >= 2 ? grabFrame(video, canvas, attempt) : null
       if (!frame) {
         await wait(100)
         continue
       }
 
-      const result = await decoder.decode(frame).catch(() => null)
+      const result = await decoder.decode(frame, { kind: 'frame', attempt }).catch(() => null)
+      attempt++
       if (stopped) return
       if (result) {
         onResult(result)

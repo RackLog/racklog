@@ -12,7 +12,7 @@ export const SCAN_AREA = 0.6
  */
 const FRAME_SCALES = [1, 1.5, 0.75, 2]
 const MIN_SIZE = 480
-const MAX_SIZE = 1600
+const MAX_SIZE = 1300
 
 function context(canvas: HTMLCanvasElement, size: number): CanvasRenderingContext2D | null {
   canvas.width = size

@@ -1,27 +1,12 @@
-import { createNativeDecoder } from './nativeDecoder'
 import type { Decoder } from './types'
 import { createZxingDecoder } from './zxingDecoder'
 
 /**
- * The decoder the app uses: the browser's native scanner first where there
- * is one, because it is fastest, then zxing-cpp for everything it misses,
- * such as inverted codes.
+ * The decoder the app uses: zxing-cpp compiled to WebAssembly, on every
+ * device. The browser's own scanner (Shape Detection API) is deliberately
+ * not used: it exists only in some browsers and reads different codes on
+ * each, so the same tag would scan on one phone and not on another.
  */
 export function createDecoder(): Decoder {
-  const zxing = createZxingDecoder()
-  const native = createNativeDecoder()
-
-  return {
-    async decode(image) {
-      const fast = await native
-      if (fast) {
-        const result = await fast.decode(image).catch(() => null)
-        if (result) return result
-      }
-      return zxing.decode(image)
-    },
-    dispose() {
-      zxing.dispose()
-    },
-  }
+  return createZxingDecoder()
 }

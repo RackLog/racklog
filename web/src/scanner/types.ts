@@ -7,12 +7,19 @@ export interface ScanResult {
 }
 
 /**
+ * How much work to put into one image. A camera frame is one of many, so it
+ * gets a short look that changes from frame to frame; a photo is the only
+ * chance and gets everything.
+ */
+export type Effort = { kind: 'photo' } | { kind: 'frame'; attempt: number }
+
+/**
  * Finds a code in an image. Implementations can be swapped, e.g. for a
  * commercial SDK, without touching the camera handling or the UI.
  */
 export interface Decoder {
   /** Resolves with null when the image contains no readable code. */
-  decode(image: ImageData): Promise<ScanResult | null>
+  decode(image: ImageData, effort?: Effort): Promise<ScanResult | null>
   /** Frees workers and other resources. */
   dispose(): void
 }
