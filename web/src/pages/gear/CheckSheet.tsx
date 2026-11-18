@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { addCheck } from '../../api'
 import { checkResultLabel, today } from '../../format'
+import { useSession } from '../../session'
 import type { CheckResult } from '../../types'
 import { Button, Icon, Modal, Notice, TextField, type IconName } from '../../ui'
 
@@ -22,7 +23,8 @@ export interface CheckSheetProps {
   /** Whether the gear belongs to a group; discarding takes it out. */
   grouped: boolean
   onClose: () => void
-  onSaved: (result: CheckResult) => void
+  /** `queued`: kept on the device because the server could not be reached. */
+  onSaved: (result: CheckResult, queued: boolean) => void
 }
 
 /**
@@ -31,6 +33,7 @@ export interface CheckSheetProps {
  * a passed inspection is never recorded by accident.
  */
 export function CheckSheet({ materialId, materialName, grouped, onClose, onSaved }: CheckSheetProps) {
+  const { me } = useSession()
   const formId = useId()
   const groupLabel = useId()
   const [result, setResult] = useState<CheckResult | null>(null)
@@ -51,9 +54,13 @@ export function CheckSheet({ materialId, materialName, grouped, onClose, onSaved
     setBusy(true)
     setError(null)
     try {
-      // Today is left out so the server records the current time.
-      await addCheck(materialId, { result, date: date === today() ? undefined : date })
-      onSaved(result)
+      // Today is left out so the inspection carries the current time.
+      const { queued } = await addCheck(
+        materialId,
+        { result, date: date === today() ? undefined : date },
+        { materialName, inspector: { id: me.user.id, name: me.user.name } },
+      )
+      onSaved(result, queued)
     } catch {
       setError('Die Prüfung konnte nicht gespeichert werden. Versuch es noch einmal.')
       setBusy(false)

@@ -328,6 +328,12 @@ func Migrate(db *sql.DB) error {
 		// A "#rrggbb" seed color the web app themes itself with for this
 		// organization. Empty for the default theme.
 		`ALTER TABLE organizations ADD COLUMN IF NOT EXISTS color TEXT NOT NULL DEFAULT '';`,
+
+		// An ID the client picks for an inspection it recorded without a
+		// connection. Sending the same inspection again finds the first copy
+		// instead of adding a second one.
+		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS client_id UUID;`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS checks_client_id_key ON checks (organization_id, client_id) WHERE client_id IS NOT NULL;`,
 	}
 
 	// Execute each migration step individually for better error handling

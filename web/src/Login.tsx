@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, login, lookupInvitation, register, registrationEnabled } from './api'
 import { roleLabel } from './format'
 import { navigate } from './route'
+import { isNative, serverUrl } from './server'
 import type { InvitationInfo } from './types'
 import { Button, ButtonGroup, Icon, Notice, TextField } from './ui'
 
@@ -9,6 +10,8 @@ export interface LoginProps {
   /** Token of an invitation link the user arrived with, or null. */
   invitation: string | null
   onLoggedIn: () => void
+  /** Opens the server choice. Only offered in the native app. */
+  onChangeServer?: () => void
 }
 
 /**
@@ -16,7 +19,7 @@ export interface LoginProps {
  * joins that organization, otherwise they start an organization of their own
  * (only where the installation allows open registration).
  */
-export function Login({ invitation, onLoggedIn }: LoginProps) {
+export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [canRegister, setCanRegister] = useState(false)
   // undefined: still loading. null: the link is not valid any more.
@@ -193,6 +196,14 @@ export function Login({ invitation, onLoggedIn }: LoginProps) {
           <Button type="submit" size="lg" busy={busy} trailingIcon="arrow-forward">
             {registering ? 'Konto anlegen' : 'Anmelden'}
           </Button>
+          {isNative() && onChangeServer && (
+            <p className="login-server muted">
+              Server: {serverUrl().replace(/^https?:\/\//, '')}{' '}
+              <Button variant="text" size="sm" onClick={onChangeServer}>
+                Ändern
+              </Button>
+            </p>
+          )}
         </form>
       </section>
     </main>

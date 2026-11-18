@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { findMaterialByTag } from '../api'
+import { findMaterialByTag, OfflineError } from '../api'
+import { isOnline } from '../offline/network'
 import { navigate } from '../route'
 import { NfcDialog } from '../scan/NfcDialog'
 import { ScanDialog } from '../scan/ScanDialog'
@@ -29,10 +30,17 @@ export function ScanAction({ variant }: ScanActionProps) {
     try {
       const match = await findMaterialByTag(tag)
       if (match) navigate(path(`/material/${match.id}`))
-      else if (can('inspector')) navigate(`${path('/material')}?neu=${encodeURIComponent(tag)}`)
+      else if (!isOnline()) {
+        // The stored list may be older than the tag, and new gear needs the server.
+        snackbar.show(`„${tag}“ ist auf diesem Gerät nicht bekannt. Neues Material lässt sich nur mit Verbindung anlegen.`)
+      } else if (can('inspector')) navigate(`${path('/material')}?neu=${encodeURIComponent(tag)}`)
       else snackbar.show(`Zu „${tag}“ gibt es in dieser Organisation kein Material.`)
-    } catch {
-      snackbar.show('Das Material konnte nicht gesucht werden.')
+    } catch (err) {
+      snackbar.show(
+        err instanceof OfflineError
+          ? 'Keine Verbindung, und das Material dieser Organisation ist noch nicht auf diesem Gerät.'
+          : 'Das Material konnte nicht gesucht werden.',
+      )
     }
   }
 

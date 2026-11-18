@@ -16,6 +16,7 @@ import {
 import { MoreSheet } from './MoreSheet'
 import { OrgSwitcher } from './OrgSwitcher'
 import { ScanAction } from './ScanAction'
+import { SyncStatus } from './SyncStatus'
 import { useMediaQuery, WIDE_QUERY } from './useMediaQuery'
 import './shell.css'
 
@@ -68,7 +69,10 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
         )}
         <div className="app-body">
           <TopAppBar title={switcher} trailing={inOrg ? undefined : <AccountMenu />} />
-          <main className="app-main">{children}</main>
+          <main className="app-main">
+            <SyncStatus />
+            {children}
+          </main>
         </div>
       </div>
     )
@@ -79,7 +83,10 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
   return (
     <div className={inOrg ? 'app app-phone has-bar' : 'app app-phone'}>
       <TopAppBar title={switcher} trailing={<AccountMenu />} />
-      <main className="app-main">{children}</main>
+      <main className="app-main">
+        <SyncStatus />
+        {children}
+      </main>
       {inOrg && section && FAB_SECTIONS.includes(section) && sub !== '/material/aendern' && (
         <div className="app-fab-slot">
           <ScanAction variant="extended" />

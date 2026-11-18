@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError, deleteMaterial, getMaterial, removeMaterialFromGroup, setMaterialActive } from '../api'
 import { checkResultLabel, formatDate, formatMonth, materialName } from '../format'
 import { useMaterialTypes } from '../hooks'
+import { onSynced } from '../offline/sync'
 import { link, navigate } from '../route'
 import { useSession } from '../session'
 import { ScanAction } from '../shell/ScanAction'
@@ -18,6 +19,7 @@ import {
   Skeleton,
   useSnackbar,
   type MenuEntry,
+  Notice,
 } from '../ui'
 import { LoadFailed, StatePill, StateTile } from './gear/bits'
 import { CheckSheet } from './gear/CheckSheet'
@@ -96,6 +98,9 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   }, [id, version])
 
   const reload = () => setVersion((v) => v + 1)
+
+  // Inspections recorded offline have reached the server: show its version.
+  useEffect(() => onSynced(() => setVersion((v) => v + 1)), [])
 
   function open(next: Dialog) {
     setActionError(null)
@@ -287,7 +292,13 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         title="Prüfhistorie"
         subtitle={checks.length > 0 ? `${checks.length} ${checks.length === 1 ? 'Prüfung' : 'Prüfungen'}` : undefined}
       >
-        <CheckTimeline checks={checks} />
+        {material.history_missing && (
+          <Notice variant="info">
+            Ohne Verbindung ist von diesem Material nur der Listeneintrag auf dem Gerät. Frühere
+            Prüfungen und verknüpfte Teile erscheinen, sobald der Server wieder erreichbar ist.
+          </Notice>
+        )}
+        {(!material.history_missing || checks.length > 0) && <CheckTimeline checks={checks} />}
       </Card>
 
       {((material.active && canEdit) || linked.length > 0) && (
@@ -342,12 +353,14 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
           materialName={name}
           grouped={grouped}
           onClose={() => setDialog(null)}
-          onSaved={(result) => {
+          onSaved={(result, queued) => {
             setDialog(null)
             snackbar.show(
-              result === 'Passed'
-                ? `Prüfung gespeichert: „${name}“ bestanden.`
-                : `„${name}“ ausgesondert und deaktiviert.`,
+              queued
+                ? `Prüfung für „${name}“ auf diesem Gerät gespeichert. Sie wird übertragen, sobald der Server erreichbar ist.`
+                : result === 'Passed'
+                  ? `Prüfung gespeichert: „${name}“ bestanden.`
+                  : `„${name}“ ausgesondert und deaktiviert.`,
             )
             reload()
             invalidateGearList()

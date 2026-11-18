@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { setStoredDataOwner } from './api'
+import { startSync } from './offline/sync'
 import { AppRoutes, ShellLoading } from './shell/AppRoutes'
 import { useMe } from './shell/useMe'
 import { AccountProvider, type Account } from './session'
@@ -19,6 +21,22 @@ export function Home({ invitation, onLogout }: HomeProps) {
     [me, reload, onLogout],
   )
 
+  const userId = me?.user.id
+  useEffect(() => {
+    if (userId === undefined) return
+    let stop: (() => void) | undefined
+    let cancelled = false
+    // Data stored for another user goes first, then this user's waiting
+    // inspections are sent.
+    void setStoredDataOwner(userId).then(() => {
+      if (!cancelled) stop = startSync(userId)
+    })
+    return () => {
+      cancelled = true
+      stop?.()
+    }
+  }, [userId])
+
   if (failed) {
     return (
       <main className="app-loading">
@@ -36,7 +54,10 @@ export function Home({ invitation, onLogout }: HomeProps) {
             </div>
           }
         >
-          <p>Vielleicht ist der Server gerade nicht erreichbar.</p>
+          <p>
+            Vielleicht ist der Server gerade nicht erreichbar. Ohne Verbindung öffnet sich RackLog nur
+            auf Geräten, auf denen du schon einmal angemeldet warst.
+          </p>
         </EmptyState>
       </main>
     )

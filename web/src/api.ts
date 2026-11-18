@@ -3,7 +3,16 @@
 // The access token lives in memory only. The backend also sets an HttpOnly
 // refresh-token cookie on login, which restoreSession() uses to get a new
 // access token after a reload or when the old one has expired.
+//
+// Without a connection the client answers reads from what the device stored
+// the last time it was online, and keeps new inspections until the server can
+// be reached again (see src/offline).
 
+import { CLEARABLE, clear, META, read, RESPONSES, write } from './offline/db'
+import { detailFromSummary, loadGear, saveGear, searchLocally } from './offline/gear'
+import { reportReachable } from './offline/network'
+import { detailWithPending, queueCheck, withPending, type PendingCheck } from './offline/outbox'
+import { apiUrl } from './server'
 import type {
   CheckInput,
   ImportResult,
@@ -38,13 +47,23 @@ export class ApiError extends Error {
   }
 }
 
+/** The server could not be reached. `status` is 0. */
+export class OfflineError extends ApiError {
+  constructor() {
+    super(0, 'the server could not be reached')
+    this.name = 'OfflineError'
+  }
+}
+
+type Refresh = 'ok' | 'rejected' | 'offline'
+
 interface TokenResponse {
   access_token: string
 }
 
 let accessToken: string | null = null
 let organizationId: number | null = null
-let refreshInFlight: Promise<boolean> | null = null
+let refreshInFlight: Promise<Refresh> | null = null
 let onSessionLost: (() => void) | null = null
 
 /** Registers a callback for when the session can no longer be refreshed. */
@@ -57,6 +76,54 @@ export function setOrganization(id: number | null): void {
   organizationId = id
 }
 
+// Whether this browser has signed in before. Without a connection the session
+// cannot be checked, and this decides between the stored data and the login.
+const SESSION_FLAG = 'racklog.signed-in'
+
+function rememberSession(signedIn: boolean): void {
+  try {
+    if (signedIn) localStorage.setItem(SESSION_FLAG, '1')
+    else localStorage.removeItem(SESSION_FLAG)
+  } catch {
+    // Storage is blocked; the app then asks for the login when offline.
+  }
+}
+
+function hadSession(): boolean {
+  try {
+    return localStorage.getItem(SESSION_FLAG) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Answers that mean "no server behind the proxy", not an answer of RackLog. */
+const GATEWAY_ERRORS = [502, 503, 504]
+
+/** fetch() that reports whether the server was reached and throws OfflineError if not. */
+async function reach(url: string, init?: RequestInit): Promise<Response> {
+  let res: Response
+  try {
+    res = await fetch(url, init)
+  } catch (err) {
+    // An aborted request says nothing about the connection.
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
+    reportReachable(false)
+    throw new OfflineError()
+  }
+  if (GATEWAY_ERRORS.includes(res.status)) {
+    reportReachable(false)
+    throw new OfflineError()
+  }
+  reportReachable(true)
+  return res
+}
+
+/** Forgets everything the device stored for reading without a connection. */
+async function forgetStoredData(): Promise<void> {
+  await Promise.all(CLEARABLE.map((store) => clear(store)))
+}
+
 async function toError(res: Response): Promise<ApiError> {
   const text = (await res.text()).trim()
   return new ApiError(res.status, text || res.statusText)
@@ -64,7 +131,7 @@ async function toError(res: Response): Promise<ApiError> {
 
 /** Posts to an endpoint that signs the user in and keeps the access token. */
 async function signIn(path: string, body: unknown): Promise<void> {
-  const res = await fetch(`/api${path}`, {
+  const res = await reach(apiUrl(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -72,6 +139,7 @@ async function signIn(path: string, body: unknown): Promise<void> {
   if (!res.ok) throw await toError(res)
   const data = (await res.json()) as TokenResponse
   accessToken = data.access_token
+  rememberSession(true)
 }
 
 export const login = (email: string, password: string): Promise<void> =>
@@ -83,7 +151,7 @@ export const register = (input: RegisterInput): Promise<void> => signIn('/regist
 /** Whether this installation lets anyone create an account. */
 export async function registrationEnabled(): Promise<boolean> {
   try {
-    const res = await fetch('/api/config')
+    const res = await fetch(apiUrl('/config'))
     return res.ok && ((await res.json()) as { registration_enabled: boolean }).registration_enabled
   } catch {
     return false
@@ -92,21 +160,25 @@ export async function registrationEnabled(): Promise<boolean> {
 
 /** What an invitation link is for, or null if it is no longer valid. */
 export async function lookupInvitation(token: string): Promise<InvitationInfo | null> {
-  const res = await fetch(`/api/invitations/lookup?token=${encodeURIComponent(token)}`)
+  const res = await fetch(apiUrl(`/invitations/lookup?token=${encodeURIComponent(token)}`))
   return res.ok ? ((await res.json()) as InvitationInfo) : null
 }
 
 /** Tries to get a new access token from the refresh cookie. */
-export function restoreSession(): Promise<boolean> {
-  refreshInFlight ??= (async () => {
+function refresh(): Promise<Refresh> {
+  refreshInFlight ??= (async (): Promise<Refresh> => {
     try {
-      const res = await fetch('/api/refresh', { method: 'POST' })
-      if (!res.ok) return false
+      const res = await reach(apiUrl('/refresh'), { method: 'POST' })
+      if (!res.ok) {
+        rememberSession(false)
+        return 'rejected'
+      }
       const data = (await res.json()) as TokenResponse
       accessToken = data.access_token
-      return true
+      rememberSession(true)
+      return 'ok'
     } catch {
-      return false
+      return 'offline'
     } finally {
       refreshInFlight = null
     }
@@ -114,42 +186,115 @@ export function restoreSession(): Promise<boolean> {
   return refreshInFlight
 }
 
-export async function logout(): Promise<void> {
-  accessToken = null
-  await fetch('/api/logout', { method: 'POST' }).catch(() => undefined)
+/**
+ * Whether the user is signed in. Without a connection that cannot be checked,
+ * so a browser that was signed in before counts as signed in and works with
+ * the stored data until the server answers again.
+ */
+export async function restoreSession(): Promise<boolean> {
+  const result = await refresh()
+  return result === 'ok' || (result === 'offline' && hadSession())
 }
 
-function send(path: string, init: RequestInit): Promise<Response> {
+export async function logout(): Promise<void> {
+  accessToken = null
+  rememberSession(false)
+  await forgetStoredData()
+  await fetch(apiUrl('/logout'), { method: 'POST' }).catch(() => undefined)
+}
+
+/**
+ * Ends the session on this device without asking the server, and drops the
+ * stored data. For the native app when the user switches to another server.
+ */
+export async function forgetSession(): Promise<void> {
+  accessToken = null
+  rememberSession(false)
+  await forgetStoredData()
+}
+
+/**
+ * Tells the client who is signed in. Data stored for another user is
+ * dropped, so nobody reads a predecessor's gear on a shared device.
+ */
+export async function setStoredDataOwner(userId: number): Promise<void> {
+  const owner = await read<number>(META, 'owner')
+  if (owner !== undefined && owner !== userId) await forgetStoredData()
+  if (owner !== userId) await write(META, userId, 'owner')
+}
+
+/** `organization` overrides the organization of the current page. */
+function send(path: string, init: RequestInit, organization: number | null): Promise<Response> {
   const headers = new Headers(init.headers)
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
-  if (organizationId !== null) headers.set('X-Organization-ID', String(organizationId))
+  if (organization !== null) headers.set('X-Organization-ID', String(organization))
   // FormData sets its own multipart content type.
   if (typeof init.body === 'string') headers.set('Content-Type', 'application/json')
-  return fetch(`/api${path}`, { ...init, headers })
+  return reach(apiUrl(path), { ...init, headers })
 }
 
 /** Sends an authenticated request and renews the session once if needed. */
-async function request(path: string, init: RequestInit = {}): Promise<Response> {
-  let res = await send(path, init)
+async function request(
+  path: string,
+  init: RequestInit = {},
+  organization: number | null = organizationId,
+): Promise<Response> {
+  let res = await send(path, init, organization)
 
-  if (res.status === 401 && (await restoreSession())) {
-    res = await send(path, init)
+  if (res.status === 401) {
+    const renewed = await refresh()
+    // The connection dropped between the two requests. The session is not lost.
+    if (renewed === 'offline') throw new OfflineError()
+    if (renewed === 'ok') res = await send(path, init, organization)
   }
   if (res.status === 401) {
     accessToken = null
+    rememberSession(false)
+    void forgetStoredData()
     onSessionLost?.()
   }
   if (!res.ok) throw await toError(res)
   return res
 }
 
-/** Calls an authenticated endpoint, e.g. api<Member[]>('/members'). */
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await request(path, init)
+/** Answers that are the same for every organization of the user. */
+const sharedPath = (path: string): boolean => path.startsWith('/me') || path.startsWith('/catalog')
 
-  // Several endpoints answer 200 or 204 with an empty body.
-  const text = await res.text()
-  return (text ? JSON.parse(text) : undefined) as T
+/**
+ * Searches are not stored one by one; without a connection they are answered
+ * from the stored gear list instead (see searchMaterials).
+ */
+const storable = (path: string): boolean => !path.startsWith('/materials?')
+
+const responseKey = (path: string): string =>
+  `${sharedPath(path) ? '-' : (organizationId ?? '-')}:${path}`
+
+const parse = <T,>(text: string): T => (text ? JSON.parse(text) : undefined) as T
+
+/**
+ * Calls an authenticated endpoint, e.g. api<Member[]>('/members').
+ *
+ * Answers to reads are kept on the device. If the server cannot be reached,
+ * the last answer to the same request is returned instead; without one the
+ * call rejects with an OfflineError.
+ */
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isRead = (init.method ?? 'GET').toUpperCase() === 'GET'
+  const key = isRead && storable(path) ? responseKey(path) : null
+
+  try {
+    const res = await request(path, init)
+    // Several endpoints answer 200 or 204 with an empty body.
+    const text = await res.text()
+    if (key) void write(RESPONSES, text, key)
+    return parse<T>(text)
+  } catch (err) {
+    if (key && err instanceof OfflineError) {
+      const stored = await read<string>(RESPONSES, key)
+      if (stored !== undefined) return parse<T>(stored)
+    }
+    throw err
+  }
 }
 
 export const listMaterialTypes = async (): Promise<MaterialType[]> =>
@@ -188,7 +333,7 @@ export interface MaterialSearch {
   offset?: number
 }
 
-export async function searchMaterials(search: MaterialSearch = {}): Promise<MaterialSummary[]> {
+function searchPath(search: MaterialSearch): string {
   const params = new URLSearchParams()
   if (search.q) params.set('q', search.q)
   if (search.tagId) params.set('tag_id', search.tagId)
@@ -200,11 +345,81 @@ export async function searchMaterials(search: MaterialSearch = {}): Promise<Mate
   if (search.dueWithinDays) params.set('due_within_days', String(search.dueWithinDays))
   if (search.limit !== undefined) params.set('limit', String(search.limit))
   if (search.offset) params.set('offset', String(search.offset))
-  return (await api<MaterialSummary[] | null>(`/materials?${params}`)) ?? []
+  return `/materials?${params}`
 }
 
-export const getMaterial = (id: number): Promise<MaterialDetail> =>
-  api<MaterialDetail>(`/materials/${id}`)
+/** The stored material types of the current organization, if any. */
+async function storedMaterialTypes(): Promise<MaterialType[] | undefined> {
+  const stored = await read<string>(RESPONSES, responseKey('/material-types'))
+  return stored === undefined ? undefined : (parse<MaterialType[] | null>(stored) ?? [])
+}
+
+/**
+ * Searches the gear of the current organization. Without a connection the
+ * search runs over the gear list stored on the device; it rejects with an
+ * OfflineError if that organization was never opened while online.
+ *
+ * Inspections that still wait on this device are already counted in.
+ */
+export async function searchMaterials(search: MaterialSearch = {}): Promise<MaterialSummary[]> {
+  const organization = organizationId
+  if (organization === null) return (await api<MaterialSummary[] | null>(searchPath(search))) ?? []
+  try {
+    const found = (await api<MaterialSummary[] | null>(searchPath(search))) ?? []
+    return found.map((m) => withPending(m, organization))
+  } catch (err) {
+    if (!(err instanceof OfflineError)) throw err
+    const snapshot = await loadGear(organization)
+    if (!snapshot) throw err
+    // Filter after counting the waiting inspections in, so gear that was
+    // discarded offline leaves the "active" list right away.
+    const items = snapshot.items.map((m) => withPending(m, organization))
+    return searchLocally(items, search, await storedMaterialTypes())
+  }
+}
+
+/** The most gear one request returns; the server caps `limit` at this. */
+const SNAPSHOT_PAGE = 10_000
+
+/**
+ * Downloads the whole gear list of the current organization to the device,
+ * for searching and scanning without a connection. Resolves false if the
+ * server could not be reached or the device could not store the list.
+ */
+export async function downloadGear(): Promise<boolean> {
+  const organization = organizationId
+  if (organization === null) return false
+  try {
+    const items: MaterialSummary[] = []
+    for (let offset = 0; ; offset += SNAPSHOT_PAGE) {
+      const res = await request(searchPath({ limit: SNAPSHOT_PAGE, offset }), {}, organization)
+      const page = ((await res.json()) as MaterialSummary[] | null) ?? []
+      items.push(...page)
+      if (page.length < SNAPSHOT_PAGE) break
+    }
+    return await saveGear(organization, items)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A piece of gear with its history. Without a connection it comes from the
+ * device: the page as it was last opened, else the row of the stored gear
+ * list (then `history_missing` is set).
+ */
+export async function getMaterial(id: number): Promise<MaterialDetail> {
+  const organization = organizationId
+  if (organization === null) return api<MaterialDetail>(`/materials/${id}`)
+  try {
+    return detailWithPending(await api<MaterialDetail>(`/materials/${id}`), organization)
+  } catch (err) {
+    if (!(err instanceof OfflineError)) throw err
+    const row = (await loadGear(organization))?.items.find((m) => m.id === id)
+    if (!row) throw err
+    return detailWithPending(detailFromSummary(row), organization)
+  }
+}
 
 /** Creates the material together with a first inspection. */
 export const createMaterial = (input: MaterialCreateInput): Promise<MaterialDetail> =>
@@ -220,9 +435,90 @@ export const deleteMaterial = (id: number): Promise<void> =>
 export const setMaterialActive = (id: number, active: boolean): Promise<MaterialDetail> =>
   api<MaterialDetail>(`/materials/${id}/active`, json('PATCH', { active }))
 
-/** A "Discarded" inspection also deactivates the material. */
-export const addCheck = (materialId: number, input: CheckInput): Promise<{ id: number }> =>
-  api<{ id: number }>(`/materials/${materialId}/checks`, json('POST', input))
+/** A random UUID. crypto.randomUUID() is missing on pages served without HTTPS. */
+function newClientId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+/** How long a new inspection waits for the server before it is kept for later. */
+const CHECK_TIMEOUT_MS = 8000
+
+export interface CheckContext {
+  /** Shown in the list of inspections that wait for a connection. */
+  materialName: string
+  /** The signed-in user, who carried out the inspection. */
+  inspector: { id: number; name: string }
+}
+
+/**
+ * Records an inspection. A "Discarded" inspection also deactivates the
+ * material.
+ *
+ * If the server cannot be reached, or does not answer within a few seconds,
+ * the inspection is kept on the device and sent later (see offline/sync.ts);
+ * the result then has `queued: true`. Every inspection carries a client ID,
+ * so one that did reach the server before the connection broke is not stored
+ * a second time.
+ */
+export async function addCheck(
+  materialId: number,
+  input: CheckInput,
+  context: CheckContext,
+): Promise<{ queued: boolean }> {
+  const organization = organizationId
+  if (organization === null) throw new Error('addCheck needs an organization')
+
+  const check: PendingCheck = {
+    client_id: newClientId(),
+    user_id: context.inspector.id,
+    organization_id: organization,
+    material_id: materialId,
+    material_name: context.materialName,
+    result: input.result,
+    // The moment of the inspection, not the moment it reaches the server.
+    date: input.date ?? new Date().toISOString(),
+    checked_by_name: context.inspector.name,
+    created_at: new Date().toISOString(),
+  }
+
+  // The native app's requests cannot be aborted, so the wait ends on its own
+  // clock. A request that still gets through afterwards does no harm: the
+  // server knows the client ID when the inspection is sent again.
+  const abort = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => {
+      abort.abort()
+      resolve('timeout')
+    }, CHECK_TIMEOUT_MS)
+  })
+  try {
+    const outcome = await Promise.race([sendCheck(check, abort.signal), timeout])
+    if (outcome !== 'timeout') return { queued: false }
+  } catch (err) {
+    const aborted = err instanceof DOMException && err.name === 'AbortError'
+    if (!aborted && !(err instanceof OfflineError)) throw err
+  } finally {
+    clearTimeout(timer)
+  }
+  await queueCheck(check)
+  return { queued: true }
+}
+
+/** Sends an inspection to the server. Safe to repeat for the same inspection. */
+export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Promise<void> {
+  const body: CheckInput = { result: check.result, date: check.date, client_id: check.client_id }
+  await request(
+    `/materials/${check.material_id}/checks`,
+    { ...json('POST', body), signal },
+    check.organization_id,
+  )
+}
 
 /** Finds a piece of gear by its exact tag ID, or null. */
 export async function findMaterialByTag(tagId: string): Promise<MaterialSummary | null> {

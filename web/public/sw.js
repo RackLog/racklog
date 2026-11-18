@@ -1,10 +1,44 @@
 // Service worker: keeps the app itself available without a connection, so
-// RackLog opens in a hall or at the crag. It does not cache any data. Every
-// /api request still needs the server.
+// RackLog opens in a hall or at the crag. On install it stores every file of
+// the build, including pages and the scanner that were never opened.
+//
+// It does not touch /api. What the app knows about gear without a connection
+// lives in IndexedDB, see src/offline.
 
-const CACHE = 'racklog-shell-v1'
+// Never read: vite.config.ts replaces it with a hash of the build, so a new build
+// installs a new worker and stores its files.
+const _BUILD = '__BUILD__'
+const CACHE = 'racklog-shell-v2'
 
-self.addEventListener('install', () => self.skipWaiting())
+async function precache() {
+  const response = await fetch('/precache.json', { cache: 'no-store' })
+  if (!response.ok) return
+  const { files } = await response.json()
+  const cache = await caches.open(CACHE)
+
+  const stored = new Set((await cache.keys()).map((request) => new URL(request.url).pathname))
+  // Files under /assets never change; everything else is fetched again.
+  const wanted = files.filter((file) => !file.startsWith('/assets/') || !stored.has(file))
+  await Promise.all(
+    wanted.map((file) => cache.add(new Request(file, { cache: 'reload' })).catch(() => undefined)),
+  )
+
+  // Drop the hashed files of earlier builds.
+  for (const request of await cache.keys()) {
+    const path = new URL(request.url).pathname
+    if (path.startsWith('/assets/') && !files.includes(path)) await cache.delete(request)
+  }
+}
+
+self.addEventListener('install', (event) => {
+  // A failed download must not block the update; files are also stored as
+  // they are requested.
+  event.waitUntil(
+    precache()
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
+  )
+})
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(

@@ -1,8 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { logout, restoreSession, setSessionLostHandler } from './api'
+import { forgetSession, logout, restoreSession, setSessionLostHandler } from './api'
 import { Home } from './Home'
 import { Login } from './Login'
 import { match, useRoute } from './route'
+import { needsServer, serverUrl, setServerUrl } from './server'
+import { ServerSetup } from './ServerSetup'
 import { ShellLoading } from './shell/AppRoutes'
 import { SnackbarProvider } from './ui'
 
@@ -10,18 +12,27 @@ import { SnackbarProvider } from './ui'
 // part of the main bundle.
 const Gallery = lazy(() => import('./pages/Gallery').then((m) => ({ default: m.Gallery })))
 
-type Status = 'checking' | 'signedOut' | 'signedIn'
+// 'server': the native app does not know yet which server to talk to.
+type Status = 'server' | 'checking' | 'signedOut' | 'signedIn'
 
 export default function App() {
-  const [status, setStatus] = useState<Status>('checking')
+  const [status, setStatus] = useState<Status>(needsServer() ? 'server' : 'checking')
   const route = useRoute()
   // The token of an invitation link like "#/einladung/3f9a…", or null.
   const invitation = match('/einladung/:token', route)?.token ?? null
 
   useEffect(() => {
     setSessionLostHandler(() => setStatus('signedOut'))
-    restoreSession().then((ok) => setStatus(ok ? 'signedIn' : 'signedOut'))
+    if (!needsServer()) restoreSession().then((ok) => setStatus(ok ? 'signedIn' : 'signedOut'))
     return () => setSessionLostHandler(null)
+  }, [])
+
+  /** The native app was pointed at a server: forget the old one's session and data. */
+  const chooseServer = useCallback(async (url: string) => {
+    if (url !== serverUrl()) await forgetSession()
+    setServerUrl(url)
+    setStatus('checking')
+    setStatus((await restoreSession()) ? 'signedIn' : 'signedOut')
   }, [])
 
   const signOut = useCallback(async () => {
@@ -36,10 +47,23 @@ export default function App() {
         <Gallery />
       </Suspense>
     )
+  } else if (status === 'server') {
+    content = (
+      <ServerSetup
+        onChosen={(url) => void chooseServer(url)}
+        onCancel={needsServer() ? undefined : () => setStatus('signedOut')}
+      />
+    )
   } else if (status === 'checking') {
     content = <ShellLoading />
   } else if (status === 'signedOut') {
-    content = <Login invitation={invitation} onLoggedIn={() => setStatus('signedIn')} />
+    content = (
+      <Login
+        invitation={invitation}
+        onLoggedIn={() => setStatus('signedIn')}
+        onChangeServer={() => setStatus('server')}
+      />
+    )
   } else {
     content = <Home invitation={invitation} onLogout={signOut} />
   }

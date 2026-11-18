@@ -117,6 +117,9 @@ An inspection of a piece of gear.
 - `result` TEXT: `Passed` or `Discarded`
 - `checked_by` → `users(id)` ON DELETE SET NULL, the inspector. NULL for
   imported inspections and those from before there were users.
+- `client_id` UUID, chosen by the client for an inspection it recorded without
+  a connection; NULL otherwise. UNIQUE per organization, so sending the same
+  inspection twice stores it once.
 
 ### `material_groups` and `material_group_members`
 Gear that belongs together, e.g. the carabiners of one lanyard. A group needs

@@ -4,6 +4,7 @@
 // the detail page would lose the search and start loading from scratch.
 
 import { useEffect } from 'react'
+import { onSynced } from '../../offline/sync'
 import type { MaterialSummary } from '../../types'
 
 export type StatusFilter = 'active' | 'inactive' | 'all'
@@ -50,6 +51,9 @@ const listeners = new Set<() => void>()
 export function invalidateGearList(): void {
   for (const listener of listeners) listener()
 }
+
+// Inspections recorded offline have reached the server: lists show its version.
+onSynced(invalidateGearList)
 
 /** Calls `onChange` whenever invalidateGearList() is called. */
 export function useGearListChanges(onChange: () => void): void {

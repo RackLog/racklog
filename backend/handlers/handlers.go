@@ -12,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -291,7 +292,7 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID)
+		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID, "")
 		if err != nil {
 			log.Printf("CreateMaterial: failed to insert initial check: %v", err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -388,7 +389,7 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		// A new tag counts as an inspection of the gear.
 		if req.TagID != nil && strings.TrimSpace(*req.TagID) != "" {
-			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID)
+			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, "")
 			if err != nil {
 				log.Printf("UpdateMaterial: failed to insert check after tag swap: %v", err)
 				// Don't fail the entire operation for check insertion failure
@@ -494,6 +495,8 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 	}
 }
 
+var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
 func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
@@ -544,8 +547,34 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID)
+		clientID := strings.ToLower(strings.TrimSpace(req.ClientID))
+		if clientID != "" {
+			if !uuidPattern.MatchString(clientID) {
+				http.Error(w, "invalid client_id", http.StatusBadRequest)
+				return
+			}
+			// The same inspection sent again, e.g. after the answer to the
+			// first attempt was lost on a bad connection.
+			var existing int
+			err = tx.QueryRowContext(r.Context(), `SELECT id FROM checks WHERE organization_id = $1 AND client_id = $2`, organizationID, clientID).Scan(&existing)
+			if err == nil {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(map[string]int{"id": existing})
+				return
+			}
+			if err != sql.ErrNoRows {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+		}
+
+		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID, clientID)
 		if err != nil {
+			if clientID != "" && isUniqueConstraint(err) {
+				// Two copies of the request raced; the other one won.
+				http.Error(w, "inspection is being saved, try again", http.StatusConflict)
+				return
+			}
 			log.Printf("AddCheck: failed to insert check: %v", err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -1163,17 +1192,19 @@ func parseFlexibleTimestamp(value string) (time.Time, error) {
 }
 
 // insertCheck records an inspection. The inspector is the signed-in user of
-// the request the context belongs to.
-func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, organizationID int) (int, error) {
+// the request the context belongs to. clientID is the ID the client chose for
+// the inspection, or "".
+func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, organizationID int, clientID string) (int, error) {
 	var checkedBy sql.NullInt64
 	if userID, ok := ctx.Value("user_id").(int); ok {
 		checkedBy = sql.NullInt64{Int64: int64(userID), Valid: true}
 	}
+	client := sql.NullString{String: clientID, Valid: clientID != ""}
 
 	var id int
 	err := tx.QueryRowContext(ctx,
-		`INSERT INTO checks (date, result, id_material, organization_id, checked_by) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		date, result, materialID, organizationID, checkedBy,
+		`INSERT INTO checks (date, result, id_material, organization_id, checked_by, client_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		date, result, materialID, organizationID, checkedBy, client,
 	).Scan(&id)
 	return id, err
 }

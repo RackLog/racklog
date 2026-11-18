@@ -1,0 +1,25 @@
+node_modules/
+
+# Copied from ../web/dist by "cap sync".
+ios/App/App/public/
+android/app/src/main/assets/public/
+
+# Written by "cap sync" on every run.
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/
+
+# Build output and local settings.
+ios/App/build/
+ios/App/Pods/
+ios/DerivedData/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml

@@ -30,7 +30,7 @@ the inspection history of every item.
 | `deploy/`          | Docker Compose setup and example configuration | working |
 | `web/`             | Web app (React, TypeScript, Vite)              | started |
 | `web/src/scanner/` | Tag scanning: camera, decoder, NFC             | started |
-| `mobile/`          | Native iOS and Android shell around the web app | planned |
+| `mobile/`          | Native iOS and Android shell around the web app | scaffold, untested on devices |
 
 ## Run it
 
@@ -81,6 +81,8 @@ code.
   Nothing is loaded from a CDN.
 - **NFC:** reads the tag's serial number. Only Chrome on Android supports this;
   iOS browsers cannot read NFC serial numbers.
+  The native app in `mobile/` reads tags with the phone's own NFC reader,
+  also on the iPhone (not yet tried on a device).
 
 ## Develop the web app
 
@@ -111,6 +113,31 @@ different backend.
 
 The database layout is described in [backend/SCHEMA.md](backend/SCHEMA.md).
 
+## Working without a connection
+
+Halls, stores and crags often have no network. The web app keeps working
+there, in the browser and installed to the home screen:
+
+- **It opens.** A service worker stores every file of the app on the first
+  visit.
+- **Gear is on the device.** Opening an organization while online copies its
+  gear list to the device (IndexedDB). Search, filters and tag scans are
+  answered from that copy. Pages opened before show as they were; gear never
+  opened shows its list entry without the inspection history.
+- **Inspections are kept and sent later.** An inspection recorded without a
+  connection, or on one too slow to answer within 8 seconds, waits on the
+  device and is sent when the server is reachable again. A bar at the top
+  counts what is waiting. Each inspection carries an ID of its own
+  (`client_id`), so one that is sent twice is stored once.
+- **Only inspections.** Creating or editing gear, types, groups and members
+  needs the server.
+
+To open offline, the browser must have been signed in on that device before.
+Signing out removes the stored gear; inspections that are still waiting stay
+and are sent when the same user signs in again. If the server turns an
+inspection down (the gear was deleted meanwhile, or the role no longer allows
+it), the bar says so and the inspection can be dropped.
+
 ## Tests
 
 The API tests need a PostgreSQL database. They register users and
@@ -132,8 +159,9 @@ The web app has no automated tests yet; `npm run build` and `npm run lint` in
 - The schema migrations use PostgreSQL syntax, so SQLite does not work.
 - No password reset, no email, no way to delete an account or an organization
   from the app, and no limit on login attempts.
-- The app can be installed and opens without a connection, but it needs the
-  server for all data. Working offline is not supported.
+- Offline, only inspections can be recorded; everything else needs the
+  server. The offline flow is tested in a desktop browser, not yet on a phone.
+- The native app in `mobile/` has not been built or run on a device.
 
 ## License
 

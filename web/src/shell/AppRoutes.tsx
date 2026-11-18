@@ -6,6 +6,7 @@ import { legacyRedirect, navigate, orgPath, parseOrgPath, useRoute } from '../ro
 import { roleAtLeast, SessionProvider, useAccount, type Session } from '../session'
 import type { Me } from '../types'
 import { applyTheme, LoadingIndicator } from '../ui'
+import { refreshGear } from '../offline/sync'
 import { AppShell } from './AppShell'
 import { JoinInvitation } from './JoinInvitation'
 import { lastOrganization, rememberOrganization } from './lastOrganization'
@@ -64,7 +65,11 @@ export function AppRoutes({ invitation }: { invitation: string | null }) {
 
   const organizationId = organization?.id
   useEffect(() => {
-    if (organizationId !== undefined) rememberOrganization(organizationId)
+    if (organizationId === undefined) return
+    rememberOrganization(organizationId)
+    // Copies the gear list to the device, so scanning and searching also
+    // work where there is no connection.
+    refreshGear(true)
   }, [organizationId])
 
   const session = useMemo<Session | null>(

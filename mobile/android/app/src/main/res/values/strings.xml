@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RackLog</string>
+    <string name="title_activity_main">RackLog</string>
+    <string name="package_name">org.racklog.app</string>
+    <string name="custom_url_scheme">org.racklog.app</string>
+</resources>

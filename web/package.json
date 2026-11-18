@@ -11,6 +11,8 @@
     "tokens": "node scripts/generate-tokens.ts"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capgo/capacitor-nfc": "^8.3.11",
     "@fontsource-variable/roboto-flex": "^5.3.0",
     "@material/material-color-utilities": "^0.4.0",
     "react": "^19.3.1",

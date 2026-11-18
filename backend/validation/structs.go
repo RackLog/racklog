@@ -100,6 +100,9 @@ type ToggleMaterialActiveRequest struct {
 type AddCheckRequest struct {
 	Date   string `json:"date"` // Flexible format
 	Result string `json:"result" validate:"required,oneof=Passed Discarded"`
+	// ClientID makes the request safe to repeat: a second request with the
+	// same ID answers with the inspection the first one created.
+	ClientID string `json:"client_id" validate:"omitempty,uuid"`
 }
 
 type BulkUpdateMaterialsRequest struct {

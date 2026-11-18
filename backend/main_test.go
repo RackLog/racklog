@@ -482,6 +482,28 @@ func TestMaterialLifecycle(t *testing.T) {
 	})
 }
 
+func TestRepeatedCheckIsStoredOnce(t *testing.T) {
+	mt := createType(t, "Offline type", 365)
+	created := createMaterial(t, "OFFLINE-0001", mt.ID, "2025-01-10")
+	path := fmt.Sprintf("/materials/%d/checks", created.ID)
+	check := map[string]any{"result": "Passed", "date": "2025-06-01T09:30:00Z", "client_id": "7b0d5c1e-3a52-4c8e-9f0a-2d6c1b7e4a10"}
+
+	var first, second struct {
+		ID int `json:"id"`
+	}
+	wantStatus(t, "first attempt", http.StatusCreated, call(t, http.MethodPost, path, check, &first))
+	wantStatus(t, "same check again", http.StatusOK, call(t, http.MethodPost, path, check, &second))
+	if first.ID == 0 || first.ID != second.ID {
+		t.Errorf("both attempts should name the same check, got %d and %d", first.ID, second.ID)
+	}
+	if detail := getMaterial(t, created.ID); len(detail.Checks) != 2 {
+		t.Errorf("want the initial check plus one, got %d checks", len(detail.Checks))
+	}
+
+	bad := map[string]any{"result": "Passed", "client_id": "not-a-uuid"}
+	wantStatus(t, "malformed client_id", http.StatusBadRequest, call(t, http.MethodPost, path, bad, nil))
+}
+
 func TestDuplicateTagIsRejected(t *testing.T) {
 	mt := createType(t, "Duplicate type", 365)
 	createMaterial(t, "DUPLICATE-0001", mt.ID, "")

@@ -191,12 +191,16 @@ export interface Check {
   organization_id: number
   /** The inspector. Missing for old and imported inspections. */
   checked_by_name?: string
+  /** Recorded on this device and not on the server yet. Never sent by the API. */
+  pending?: boolean
 }
 
 export interface CheckInput {
   /** Leave out to use the current time. */
   date?: string
   result: CheckResult
+  /** A UUID that makes the request safe to repeat, see addCheck in api.ts. */
+  client_id?: string
 }
 
 /** A piece of gear as it appears in search results. */
@@ -239,6 +243,11 @@ export interface LinkedMaterial {
 export interface MaterialDetail extends MaterialSummary {
   checks: Check[] | null
   linked_materials: LinkedMaterial[] | null
+  /**
+   * Set by the app, never by the API: without a connection only the list row
+   * of this gear was on the device, so history and linked gear are unknown.
+   */
+  history_missing?: boolean
 }
 
 export interface MaterialCreateInput {

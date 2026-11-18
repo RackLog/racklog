@@ -463,3 +463,47 @@ body:has(.app-fab-slot) {
   background: var(--md-secondary-container);
   border-radius: var(--md-shape-md);
 }
+
+/* Connection and waiting inspections, at the top of every page. */
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  font: var(--md-body-medium);
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-lg);
+}
+
+.sync-status.is-offline {
+  color: var(--md-on-warning-container);
+  background: var(--md-warning-container);
+}
+
+.sync-status.is-refused {
+  color: var(--md-on-error-container);
+  background: var(--md-error-container);
+}
+
+.sync-status-icon {
+  flex-shrink: 0;
+}
+
+.sync-status-text {
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+/* The chosen server below the sign-in button (native app only). */
+
+.login-server {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+}

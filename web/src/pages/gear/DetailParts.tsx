@@ -134,6 +134,7 @@ export function CheckTimeline({ checks }: { checks: Check[] }) {
                 <span className="gear-timeline-result">
                   {checkResultLabel[check.result]}
                   {index === 0 && <span className="gear-timeline-tag">Letzte Prüfung</span>}
+                  {check.pending && <span className="gear-timeline-tag">Noch nicht übertragen</span>}
                 </span>
                 <span className="gear-timeline-meta">
                   <time dateTime={check.date}>{formatDate(check.date)}</time>
