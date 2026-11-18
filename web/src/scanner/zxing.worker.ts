@@ -4,6 +4,7 @@
 
 import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
+import { thinAndSmooth, toGray } from './enhance'
 import type { ScanResult } from './types'
 
 // Serve the WebAssembly file from this app. The library's default is a CDN,
@@ -24,12 +25,11 @@ const base: ReaderOptions = {
   maxNumberOfSymbols: 1,
 }
 
-// Tried in order until one finds a code. The second pass copes better with
-// uneven lighting and low contrast, e.g. laser-engraved metal.
-const passes: ReaderOptions[] = [
-  { ...base, binarizer: 'LocalAverage' },
-  { ...base, binarizer: 'GlobalHistogram', tryDenoise: true },
-]
+// Tried in order until one finds a code. Engraved codes need the image
+// cleaned up first (see enhance.ts); the last pass copes better with uneven
+// lighting and low contrast.
+const plain: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
+const lowContrast: ReaderOptions = { ...base, binarizer: 'GlobalHistogram', tryDenoise: true }
 
 export interface DecodeRequest {
   id: number
@@ -42,12 +42,23 @@ export interface DecodeResponse {
   error?: string
 }
 
+async function read(image: ImageData, options: ReaderOptions): Promise<ScanResult | null> {
+  const hit = (await readBarcodes(image, options)).find((r) => r.isValid && r.text.trim())
+  return hit ? { text: hit.text.trim(), format: hit.format } : null
+}
+
 async function decode(image: ImageData): Promise<ScanResult | null> {
-  for (const options of passes) {
-    const hit = (await readBarcodes(image, options)).find((r) => r.isValid && r.text.trim())
-    if (hit) return { text: hit.text.trim(), format: hit.format }
+  const printed = await read(image, plain)
+  if (printed) return printed
+
+  // Light marking on dark gear is the common engraving, so it comes first.
+  const gray = toGray(image)
+  for (const thin of ['light', 'dark'] as const) {
+    const engraved = await read(thinAndSmooth(gray, image.width, image.height, thin), plain)
+    if (engraved) return engraved
   }
-  return null
+
+  return read(image, lowContrast)
 }
 
 self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import {
   CameraError,
   createDecoder,
-  imageFromFile,
+  decodePhoto,
   openCamera,
   SCAN_AREA,
   startScanning,
@@ -137,7 +137,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
     setPhotoBusy(true)
     setPhotoError(false)
     try {
-      const result = await decoderRef.current.decode(await imageFromFile(file))
+      const result = await decodePhoto(decoderRef.current, file)
       if (result) onResult(result.text)
       else setPhotoError(true)
     } catch {

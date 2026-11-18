@@ -4,7 +4,7 @@
 
 export { CameraError, openCamera, type Camera, type CameraErrorKind, type ZoomRange } from './camera'
 export { createDecoder } from './decoder'
-export { imageFromFile, SCAN_AREA } from './frame'
+export { decodePhoto, SCAN_AREA } from './frame'
 export { nfcSupported, normalizeSerialNumber, readNfcTag } from './nfc'
 export { startScanning } from './scanLoop'
 export type { Decoder, ScanResult } from './types'

@@ -8,8 +8,9 @@ the inspection history of every item.
 > version. The web app is being rewritten and covers what the API offers:
 > inventories, material types, gear with inspections and groups, CSV import,
 > statistics and the PDF report. Tags can be scanned with the camera (QR and
-> Data Matrix, including inverted codes) and read by NFC on Android. Scanning
-> has only been tested with generated images so far, not on real gear.
+> Data Matrix, including inverted and laser-engraved codes) and read by NFC on
+> Android. Scanning has been tested with generated images and photos of
+> engraved codes on three devices, not yet with a phone camera on real gear.
 
 ## What it does
 

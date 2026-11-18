@@ -128,7 +128,7 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
           value={tag}
           onChange={setTag}
           minLength={5}
-          maxLength={40}
+          maxLength={100}
         />
         {tagSwapped && (
           <Notice variant="info">

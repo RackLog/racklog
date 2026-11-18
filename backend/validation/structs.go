@@ -75,7 +75,7 @@ type MaterialTypeRequest struct {
 
 type CreateMaterialRequest struct {
 	// TagID is what a scan of the gear's tag returns. Gear may have no tag.
-	TagID              string `json:"tag_id" validate:"omitempty,min=5,max=40"`
+	TagID              string `json:"tag_id" validate:"omitempty,min=5,max=100"`
 	AltName            string `json:"alt_name" validate:"max=100"`
 	MaterialTypeID     int    `json:"material_type_id" validate:"required"`
 	Info               string `json:"info" validate:"max=500"`
@@ -86,7 +86,7 @@ type CreateMaterialRequest struct {
 
 type UpdateMaterialRequest struct {
 	// TagID is left alone when absent, removed when empty and swapped otherwise.
-	TagID          *string `json:"tag_id" validate:"omitempty,max=40"`
+	TagID          *string `json:"tag_id" validate:"omitempty,max=100"`
 	AltName        string  `json:"alt_name" validate:"max=100"`
 	MaterialTypeID int     `json:"material_type_id" validate:"required"`
 	Info           string  `json:"info" validate:"max=500"`

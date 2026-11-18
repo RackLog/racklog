@@ -14,11 +14,12 @@ export function startScanning(
 ): () => void {
   const canvas = document.createElement('canvas')
   let stopped = false
+  let attempt = 0
 
   async function run() {
     while (!stopped) {
       // readyState 2 means the video has a current frame.
-      const frame = video.readyState >= 2 ? grabFrame(video, canvas) : null
+      const frame = video.readyState >= 2 ? grabFrame(video, canvas, attempt++) : null
       if (!frame) {
         await wait(100)
         continue
