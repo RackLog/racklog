@@ -26,11 +26,6 @@
   padding: 48px 0;
 }
 
-.load-more {
-  display: flex;
-  justify-content: center;
-}
-
 /* Search and filters above a list. */
 .filters {
   display: flex;
@@ -43,97 +38,10 @@
   flex: 1 1 200px;
 }
 
-.filters > .filters-search {
-  flex-basis: 100%;
-}
-
-@media (min-width: 840px) {
-  .filters > .filters-search {
-    flex-basis: 320px;
-  }
-}
-
 .filters .field-control.is-select select {
   min-height: 40px;
   border-radius: var(--md-shape-full);
   font: var(--md-label-large);
-}
-
-/* A list that shows the previous result while a new search is running. */
-.stale {
-  opacity: 0.55;
-  transition: opacity var(--md-motion-effects-default);
-}
-
-/* Label and value pairs. */
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-  gap: 12px 24px;
-  margin: 0;
-}
-
-.facts dt {
-  font: var(--md-label-large);
-  color: var(--md-on-surface-variant);
-  padding-top: 2px;
-}
-
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.facts-mono {
-  font-family: var(--md-font-mono);
-  font-size: 0.95em;
-}
-
-@media (max-width: 359px) {
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-
-  .facts dd {
-    margin-bottom: 10px;
-  }
-}
-
-.detail-badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font: var(--md-body-medium);
-}
-
-.table th,
-.table td {
-  padding: 12px 0;
-  text-align: start;
-  border-top: 1px solid var(--md-outline-variant);
-}
-
-.table th {
-  font: var(--md-label-large);
-  color: var(--md-on-surface-variant);
-  border-top: 0;
-}
-
-.table .num {
-  padding-inline-start: 12px;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
 }
 
 code,
@@ -155,14 +63,6 @@ code {
   color: var(--md-on-surface);
   background: var(--md-surface-container-highest);
   border-radius: var(--md-shape-lg);
-}
-
-.plain-list {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-inline-start: 20px;
-  overflow-wrap: anywhere;
 }
 
 /* Grid of key numbers. */
@@ -211,12 +111,6 @@ code {
   padding: 0 16px 16px;
 }
 
-.catalog-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 12px;
-}
-
 /* Tag field: text field with the scan buttons beside it. */
 .tag-field {
   display: flex;
@@ -235,87 +129,7 @@ code {
   margin-top: calc(1.25rem + 6px);
 }
 
-/* Scan dialog */
-
-.scan-view {
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: #000;
-  border-radius: var(--md-shape-xl);
-}
-
-.scan-view video {
-  width: 100%;
-  height: 100%;
-  /* Shows the centered square of the camera image, which is what is scanned. */
-  object-fit: cover;
-}
-
-.scan-frame {
-  position: absolute;
-  border: 3px solid #fff;
-  border-radius: var(--md-shape-xl);
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
-}
-
-.scan-starting {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
-.scan-hint {
-  font: var(--md-body-medium);
-  color: var(--md-on-surface-variant);
-}
-
-.scan-unavailable {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding-top: 8px;
-}
-
-.scan-unavailable-icon,
-.nfc-wait-icon {
-  display: grid;
-  place-items: center;
-  width: 80px;
-  height: 80px;
-  color: var(--md-on-tertiary-container);
-  background: var(--md-tertiary-container);
-  border-radius: 42% 58% 54% 46% / 50% 44% 56% 50%;
-}
-
-.scan-unavailable .notice {
-  width: 100%;
-}
-
-.scan-zoom {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--md-on-surface-variant);
-}
-
-.scan-zoom input {
-  flex: 1;
-  height: 48px;
-  accent-color: var(--md-primary);
-}
-
-.scan-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.scan-actions > * {
-  flex: 1 1 auto;
-}
+/* A file input dressed as a button ("Foto auswählen" in the scan dialog). */
 
 label.btn:focus-within {
   outline: var(--md-focus-ring);
@@ -325,18 +139,6 @@ label.btn:focus-within {
 label.btn.is-busy {
   cursor: default;
   opacity: 0.7;
-}
-
-.nfc-wait {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 8px 0;
-  text-align: center;
-}
-
-.nfc-wait-icon {
-  animation: md-pulse 1.8s ease-in-out infinite;
 }
 
 /* Small tonal icon in a list's leading slot. */

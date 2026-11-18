@@ -408,72 +408,7 @@ body:has(.app-fab-slot) {
   overflow-wrap: anywhere;
 }
 
-.org-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.org-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-xl);
-}
-
-.org-card-text {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  min-width: 0;
-}
-
-.org-card-name {
-  font: var(--md-title-large-emphasized);
-  overflow-wrap: anywhere;
-}
-
-.org-card .btn {
-  grid-column: 1 / -1;
-  justify-self: end;
-}
-
-.account-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-}
-
-.account-hero-text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.account-hero-name {
-  font: var(--md-headline-small-emphasized);
-  overflow-wrap: anywhere;
-}
-
-.account-hero-email {
-  color: var(--md-on-surface-variant);
-  overflow-wrap: anywhere;
-}
-
 /* Organization overview shortcuts */
-
-.shortcut-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
-  gap: 8px;
-}
 
 .shortcut {
   position: relative;
