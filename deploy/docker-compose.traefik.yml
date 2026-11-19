@@ -1,0 +1,27 @@
+# Puts RackLog behind a Traefik reverse proxy that runs on the same host and
+# gets the HTTPS certificate. Use it together with the main file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+#
+# or copy it to docker-compose.override.yml, which is picked up on its own.
+#
+# In .env, set RACKLOG_DOMAIN, COOKIE_SECURE=true and
+# RACKLOG_PORT=127.0.0.1:8080, so the port is not open past the proxy.
+
+services:
+  racklog:
+    networks: [default, proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-proxy}"
+      - "traefik.http.routers.racklog.rule=Host(`${RACKLOG_DOMAIN:?set RACKLOG_DOMAIN in .env}`)"
+      - "traefik.http.routers.racklog.entrypoints=websecure"
+      - "traefik.http.routers.racklog.tls=true"
+      - "traefik.http.routers.racklog.tls.certresolver=${TRAEFIK_CERTRESOLVER:-myresolver}"
+      - "traefik.http.services.racklog.loadbalancer.server.port=8080"
+
+networks:
+  # The network Traefik is attached to. It must exist already.
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}
