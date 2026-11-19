@@ -13,6 +13,8 @@ import {
 import { Button, buttonClass, Icon, IconButton, LoadingIndicator, Notice } from '../ui'
 import { useCameraSwitch } from './cameraChoice'
 import { ScanSurface } from './ScanSurface'
+import { sightText, useSight } from './sight'
+import { SightOverlay } from './SightOverlay'
 
 const cameraProblem: Record<CameraErrorKind, { title: string; text: string; retry: boolean }> = {
   insecure: { title: 'Kamera nur über HTTPS', text: 'Foto des Codes geht trotzdem.', retry: false },
@@ -47,6 +49,7 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
   const [torch, setTorch] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoError, setPhotoError] = useState(false)
+  const { sight, onSight, clear: clearSight } = useSight(videoRef)
 
   useEffect(() => {
     onResultRef.current = onResult
@@ -80,10 +83,15 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
         if (opened.zoom) setZoom(opened.zoom.value)
         const decoder = decoderRef.current
         if (!decoder) return
-        stopScanning = startScanning(video, decoder, (result) => {
-          navigator.vibrate?.(60)
-          onResultRef.current(result.text)
-        })
+        stopScanning = startScanning(
+          video,
+          decoder,
+          (result) => {
+            navigator.vibrate?.(60)
+            onResultRef.current(result.text)
+          },
+          { onSight },
+        )
       },
       (error: unknown) => {
         if (!closed) setCameraError(error instanceof CameraError ? error.kind : 'failed')
@@ -95,8 +103,9 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
       stopScanning?.()
       cameraRef.current?.stop()
       cameraRef.current = null
+      clearSight()
     }
-  }, [attempt, deviceId])
+  }, [attempt, deviceId, onSight, clearSight])
 
   const { canSwitch, switchCamera } = useCameraSwitch(camera, (next) => {
     setCamera(null)
@@ -247,6 +256,7 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
               style={{ inset: `${((1 - SCAN_AREA) / 2) * 100}%` }}
               aria-hidden="true"
             />
+            <SightOverlay sight={sight} />
             {!camera && (
               <div className="scanner-starting">
                 <LoadingIndicator label="Kamera wird gestartet" contained />
@@ -254,7 +264,7 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
             )}
           </div>
           <p className="scanner-hint" aria-live="polite">
-            {camera ? 'Code in den Rahmen' : 'Kamera startet …'}
+            {!camera ? 'Kamera startet …' : sight ? sightText[sight.kind] : 'Code in den Rahmen'}
           </p>
         </>
       )}

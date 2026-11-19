@@ -187,7 +187,9 @@
   color: var(--md-on-surface-variant);
   background: transparent;
   border: 0;
-  border-radius: var(--md-shape-full);
+  /* Half the size, not 999px: the morph to a rounded square has to run over
+     the visible range, or it snaps at the very end and springs past zero. */
+  border-radius: calc(var(--icon-btn-size) / 2);
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;

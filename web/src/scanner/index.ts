@@ -18,5 +18,11 @@ export { createDecoder } from './decoder'
 export { decodePhoto, SCAN_AREA } from './frame'
 export { nfcSupported, normalizeSerialNumber, readNfcTag, watchNfcTags } from './nfc'
 export { createRepeatGuard, type RepeatGuard, type RepeatGuardOptions } from './repeatGuard'
-export { startContinuousScanning, startScanning, type ContinuousOptions } from './scanLoop'
-export type { Decoder, Effort, ScanResult } from './types'
+export {
+  startContinuousScanning,
+  startScanning,
+  type ContinuousOptions,
+  type ScanOptions,
+  type Sighting,
+} from './scanLoop'
+export type { Decoded, Decoder, Effort, Point, ScanResult } from './types'

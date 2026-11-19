@@ -733,7 +733,7 @@
   width: 44px;
   height: 44px;
   color: var(--md-on-surface-variant);
-  border-radius: var(--md-shape-full);
+  border-radius: 22px;
   transition: background-color var(--md-motion-effects-default), border-radius var(--md-motion-spatial-default);
 }
 

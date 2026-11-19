@@ -155,6 +155,7 @@ body:has(.app-fab-slot) {
 }
 
 .account-button .avatar {
+  border-radius: 20px;
   transition: border-radius var(--md-motion-spatial-fast), transform var(--md-motion-spatial-fast);
 }
 

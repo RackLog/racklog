@@ -113,7 +113,9 @@ function toCameraError(error: unknown): CameraError {
 export async function openCamera(video: HTMLVideoElement, options: OpenCameraOptions = {}): Promise<Camera> {
   if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('insecure')
 
-  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } }
+  // As much as the camera gives: an engraved code a few millimetres wide has
+  // modules of only two pixels at 1080p, too few to read.
+  const size = { width: { ideal: 3840 }, height: { ideal: 2160 } }
   const rear: MediaStreamConstraints = { audio: false, video: { facingMode: { ideal: 'environment' }, ...size } }
   const wanted = options.deviceId ?? rememberedCamera()
 

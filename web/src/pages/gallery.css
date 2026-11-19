@@ -54,7 +54,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--md-shape-full);
+  border-radius: 14px;
   cursor: pointer;
   transition: border-radius var(--md-motion-spatial-fast);
 }

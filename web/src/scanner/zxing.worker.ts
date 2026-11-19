@@ -4,8 +4,8 @@
 
 import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
-import { thinAndSmooth, toGray } from './enhance'
-import type { Effort, ScanResult } from './types'
+import { grayImage, sharpen, thinAndSmooth, toGray } from './enhance'
+import type { Decoded, Effort, Point } from './types'
 
 // Serve the WebAssembly file from this app. The library's default is a CDN,
 // which would not work offline or on a closed network.
@@ -21,24 +21,18 @@ const base: ReaderOptions = {
   tryHarder: true,
   tryRotate: true,
   tryInvert: true,
-  tryDownscale: true,
+  // The caller already tries several sizes (see frame.ts).
+  tryDownscale: false,
   maxNumberOfSymbols: 1,
+  // A code that was found but not read is reported too, so the UI can show it.
+  returnErrors: true,
 }
 
-// The ways an image is read. Engraved codes need the image cleaned up first
-// (see enhance.ts); "lowContrast" copes better with uneven lighting.
-const plain: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
-const lowContrast: ReaderOptions = { ...base, binarizer: 'GlobalHistogram', tryDenoise: true }
-
-// Camera frames already arrive at changing sizes (see frame.ts), so the
-// reader does not have to scale them down again. That halves the time for a
-// frame without a code, which is nearly every frame.
-const frame: ReaderOptions = { ...plain, tryDownscale: false }
-const frameLowContrast: ReaderOptions = { ...lowContrast, tryDownscale: false }
-
-// Besides the two readings every frame gets, every third frame gets one of
-// these, in turn.
-const FRAME_EXTRAS = ['dark', 'lowContrast'] as const
+// The two ways the reader separates light from dark. "histogram" uses one
+// threshold for the whole image and is what reads small or slightly blurred
+// codes; "local" adapts to its surroundings and copes with uneven lighting.
+const histogram: ReaderOptions = { ...base, binarizer: 'GlobalHistogram' }
+const local: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
 
 export interface DecodeRequest {
   id: number
@@ -48,36 +42,97 @@ export interface DecodeRequest {
 
 export interface DecodeResponse {
   id: number
-  result: ScanResult | null
+  decoded: Decoded
   error?: string
 }
 
-async function read(image: ImageData, options: ReaderOptions): Promise<ScanResult | null> {
-  const hit = (await readBarcodes(image, options)).find((r) => r.isValid && r.text.trim())
-  return hit ? { text: hit.text.trim(), format: hit.format } : null
+const nothing: Decoded = { result: null, unreadable: null }
+
+async function read(image: ImageData, options: ReaderOptions): Promise<Decoded> {
+  const found = await readBarcodes(image, options)
+  const corners = (r: (typeof found)[number]): Point[] =>
+    [r.position.topLeft, r.position.topRight, r.position.bottomRight, r.position.bottomLeft].map((p) => ({
+      x: p.x / image.width,
+      y: p.y / image.height,
+    }))
+
+  const hit = found.find((r) => r.isValid && r.text.trim())
+  if (hit) return { result: { text: hit.text.trim(), format: hit.format, corners: corners(hit) }, unreadable: null }
+  const seen = found.find((r) => !r.isValid)
+  return { result: null, unreadable: seen ? corners(seen) : null }
 }
 
-function thinned(image: ImageData, thin: 'light' | 'dark'): ImageData {
-  return thinAndSmooth(toGray(image), image.width, image.height, thin)
+/**
+ * Reads the image in the given ways, one after another, until a code is
+ * read. Otherwise remembers where a code was seen but not read.
+ */
+async function readFirst(looks: Array<() => Promise<Decoded>>): Promise<Decoded> {
+  let unreadable: Point[] | null = null
+  for (const look of looks) {
+    const decoded = await look()
+    if (decoded.result) return decoded
+    unreadable ??= decoded.unreadable
+  }
+  return { result: null, unreadable }
 }
 
-async function decodeFrame(image: ImageData, attempt: number): Promise<ScanResult | null> {
-  // As it is, for printed codes, and with the light areas thinned: light
-  // marking on dark gear is the common engraving.
-  const found = (await read(image, frame)) ?? (await read(thinned(image, 'light'), frame))
-  if (found || attempt % 3 !== 2) return found
-
-  const extra = FRAME_EXTRAS[Math.floor(attempt / 3) % FRAME_EXTRAS.length]
-  return extra === 'dark' ? read(thinned(image, 'dark'), frame) : read(image, frameLowContrast)
+/**
+ * The cleaned-up versions of an image (see enhance.ts), each computed only
+ * when a reading gets that far.
+ */
+function versions(image: ImageData) {
+  const { width, height } = image
+  const lazy = <T>(make: () => T) => {
+    let made: T | undefined
+    return () => (made ??= make())
+  }
+  const gray = lazy(() => toGray(image))
+  const sharpGray = lazy(() => sharpen(gray(), width, height))
+  return {
+    /** Light areas thinned: light marking on dark gear, the common engraving. */
+    light: lazy(() => thinAndSmooth(gray(), width, height, 'light')),
+    /** Dark areas thinned: dark marking on light gear. */
+    dark: lazy(() => thinAndSmooth(gray(), width, height, 'dark')),
+    /** Sharpened: codes that are small or slightly out of focus. */
+    sharp: lazy(() => grayImage(sharpGray(), width, height)),
+    sharpLight: lazy(() => thinAndSmooth(sharpGray(), width, height, 'light')),
+    sharpDark: lazy(() => thinAndSmooth(sharpGray(), width, height, 'dark')),
+  }
 }
 
-async function decodePhoto(image: ImageData): Promise<ScanResult | null> {
-  return (
-    (await read(image, plain)) ??
-    (await read(thinned(image, 'light'), plain)) ??
-    (await read(thinned(image, 'dark'), plain)) ??
-    (await read(image, lowContrast))
-  )
+// Every reading takes a few milliseconds, so a frame gets all that matter,
+// the ones that read most often first. Dark marking on light gear is rarer
+// and gets every other frame.
+function decodeFrame(image: ImageData, attempt: number): Promise<Decoded> {
+  const v = versions(image)
+  const looks = [
+    () => read(image, histogram),
+    () => read(v.sharp(), histogram),
+    () => read(v.light(), local),
+    () => read(v.sharpLight(), local),
+    () => read(v.light(), histogram),
+    () => read(image, local),
+  ]
+  if (attempt % 2 === 1) looks.push(() => read(v.dark(), local), () => read(v.sharpDark(), local))
+  return readFirst(looks)
+}
+
+function decodePhoto(image: ImageData): Promise<Decoded> {
+  const v = versions(image)
+  return readFirst([
+    () => read(image, histogram),
+    () => read(image, local),
+    () => read(v.light(), local),
+    () => read(v.light(), histogram),
+    () => read(v.sharp(), histogram),
+    () => read(v.sharp(), local),
+    () => read(v.sharpLight(), local),
+    () => read(v.sharpLight(), histogram),
+    () => read(v.dark(), local),
+    () => read(v.dark(), histogram),
+    () => read(v.sharpDark(), local),
+    () => read(image, { ...histogram, tryDenoise: true }),
+  ])
 }
 
 self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {
@@ -86,7 +141,7 @@ self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {
 
   const work = effort.kind === 'frame' ? decodeFrame(image, effort.attempt) : decodePhoto(image)
   work.then(
-    (result) => reply({ id, result }),
-    (error: unknown) => reply({ id, result: null, error: String(error) }),
+    (decoded) => reply({ id, decoded }),
+    (error: unknown) => reply({ id, decoded: nothing, error: String(error) }),
   )
 })

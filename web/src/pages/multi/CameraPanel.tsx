@@ -8,6 +8,8 @@ import {
   type CameraErrorKind,
 } from '../../scanner'
 import { useCameraSwitch } from '../../scan/cameraChoice'
+import { sightText, useSight } from '../../scan/sight'
+import { SightOverlay } from '../../scan/SightOverlay'
 import { IconButton, LoadingIndicator } from '../../ui'
 
 const problemText: Record<CameraErrorKind, string> = {
@@ -37,6 +39,7 @@ export function CameraPanel({ onCode, onStop }: CameraPanelProps) {
   const [deviceId, setDeviceId] = useState<string | undefined>(undefined)
   const [torch, setTorch] = useState(false)
   const [hit, setHit] = useState(0)
+  const { sight, onSight, clear: clearSight } = useSight(videoRef)
 
   useEffect(() => {
     onCodeRef.current = onCode
@@ -65,7 +68,7 @@ export function CameraPanel({ onCode, onStop }: CameraPanelProps) {
             setHit((h) => h + 1)
             onCodeRef.current(result.text)
           },
-          { goneAfterMs: 3000 },
+          { onSight },
         )
       },
       (error: unknown) => {
@@ -78,8 +81,9 @@ export function CameraPanel({ onCode, onStop }: CameraPanelProps) {
       stopScanning?.()
       opened?.stop()
       decoder.dispose()
+      clearSight()
     }
-  }, [attempt, deviceId])
+  }, [attempt, deviceId, onSight, clearSight])
 
   const { canSwitch, switchCamera } = useCameraSwitch(camera, (next) => {
     setCamera(null)
@@ -117,6 +121,12 @@ export function CameraPanel({ onCode, onStop }: CameraPanelProps) {
           className={camera ? (hit > 0 ? 'multi-camera-frame is-live is-hit' : 'multi-camera-frame is-live') : 'multi-camera-frame'}
           aria-hidden="true"
         />
+        <SightOverlay sight={sight} />
+        {sight && (
+          <p className={`multi-camera-sight is-${sight.kind}`} aria-live="polite">
+            {sightText[sight.kind]}
+          </p>
+        )}
         {!camera && (
           <div className="multi-camera-starting">
             <LoadingIndicator label="Kamera wird gestartet" contained />

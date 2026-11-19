@@ -1,8 +1,8 @@
-import type { Decoder, ScanResult } from './types'
+import type { Decoded, Decoder } from './types'
 import type { DecodeRequest, DecodeResponse } from './zxing.worker'
 
 interface Pending {
-  resolve: (result: ScanResult | null) => void
+  resolve: (decoded: Decoded) => void
   reject: (error: Error) => void
 }
 
@@ -18,12 +18,12 @@ export function createZxingDecoder(): Decoder {
   }
 
   worker.addEventListener('message', (event: MessageEvent<DecodeResponse>) => {
-    const { id, result, error } = event.data
+    const { id, decoded, error } = event.data
     const request = pending.get(id)
     if (!request) return
     pending.delete(id)
     if (error) request.reject(new Error(error))
-    else request.resolve(result)
+    else request.resolve(decoded)
   })
   worker.addEventListener('error', () => failAll(new Error('The scanner could not be loaded.')))
 

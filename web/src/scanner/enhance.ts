@@ -79,3 +79,54 @@ export function thinAndSmooth(
   }
   return out
 }
+
+/**
+ * Sharpens a gray image (unsharp mask): each pixel is pushed away from the
+ * average of its surroundings. A camera held close to a small code is rarely
+ * in perfect focus, and the modules of a slightly blurred code run into each
+ * other; this pulls them apart again. Returns a new gray image.
+ */
+export function sharpen(gray: Uint8ClampedArray, width: number, height: number): Uint8ClampedArray {
+  // Blur over five pixels with the weights 1-2-2-2-1, rows then columns.
+  const rows = new Uint16Array(gray.length)
+  for (let y = 0; y < height; y++) {
+    const row = y * width
+    for (let x = 0; x < width; x++) {
+      const l1 = row + Math.max(0, x - 1)
+      const l2 = row + Math.max(0, x - 2)
+      const r1 = row + Math.min(width - 1, x + 1)
+      const r2 = row + Math.min(width - 1, x + 2)
+      rows[row + x] = gray[l2] + 2 * (gray[l1] + gray[row + x] + gray[r1]) + gray[r2]
+    }
+  }
+
+  const out = new Uint8ClampedArray(gray.length)
+  for (let y = 0; y < height; y++) {
+    const row = y * width
+    const u1 = Math.max(0, y - 1) * width
+    const u2 = Math.max(0, y - 2) * width
+    const d1 = Math.min(height - 1, y + 1) * width
+    const d2 = Math.min(height - 1, y + 2) * width
+    for (let x = 0; x < width; x++) {
+      // 64 times the blurred value.
+      const blurred = rows[u2 + x] + 2 * (rows[u1 + x] + rows[row + x] + rows[d1 + x]) + rows[d2 + x]
+      const value = gray[row + x]
+      // value + 1.5 × (value − blurred); the array clamps to 0–255.
+      out[row + x] = value + (3 * (value * 64 - blurred)) / 128
+    }
+  }
+  return out
+}
+
+/** A gray image as the RGBA pixels the reader takes. */
+export function grayImage(gray: Uint8ClampedArray, width: number, height: number): ImageData {
+  const out = new ImageData(width, height)
+  const pixels = out.data
+  for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+    pixels[p] = gray[i]
+    pixels[p + 1] = gray[i]
+    pixels[p + 2] = gray[i]
+    pixels[p + 3] = 255
+  }
+  return out
+}

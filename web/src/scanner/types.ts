@@ -1,9 +1,28 @@
+/** A point in an image, as fractions of its width and height (0 to 1). */
+export interface Point {
+  x: number
+  y: number
+}
+
 /** A code that was read from an image. */
 export interface ScanResult {
   /** The content of the code, trimmed. */
   text: string
   /** The kind of code, e.g. "QRCode" or "DataMatrix". */
   format: string
+  /** The four corners of the code in the image. */
+  corners: Point[]
+}
+
+/** What one look at an image found. */
+export interface Decoded {
+  /** The code that was read, or null. */
+  result: ScanResult | null
+  /**
+   * The corners of a code that was found but could not be read (too small,
+   * blurred, damaged), or null. Lets the UI show that something is in view.
+   */
+  unreadable: Point[] | null
 }
 
 /**
@@ -18,8 +37,7 @@ export type Effort = { kind: 'photo' } | { kind: 'frame'; attempt: number }
  * commercial SDK, without touching the camera handling or the UI.
  */
 export interface Decoder {
-  /** Resolves with null when the image contains no readable code. */
-  decode(image: ImageData, effort?: Effort): Promise<ScanResult | null>
+  decode(image: ImageData, effort?: Effort): Promise<Decoded>
   /** Frees workers and other resources. */
   dispose(): void
 }

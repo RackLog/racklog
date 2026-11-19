@@ -10,9 +10,22 @@ export const SCAN_AREA = 0.6
  * when its modules are a few pixels wide: enlarging helps with small or
  * distant codes, reducing with large, grainy ones such as engravings.
  */
-const FRAME_SCALES = [1, 1.5, 0.75, 2]
+const FRAME_SCALES = [1, 2, 1, 1.5, 1, 0.5]
 const MIN_SIZE = 480
-const MAX_SIZE = 1300
+const MAX_SIZE = 1600
+
+/** The scanned part of a video frame, in video pixels. */
+export interface ScanArea {
+  x: number
+  y: number
+  side: number
+}
+
+export function scanArea(video: HTMLVideoElement): ScanArea | null {
+  const side = Math.floor(Math.min(video.videoWidth, video.videoHeight) * SCAN_AREA)
+  if (side <= 0) return null
+  return { x: (video.videoWidth - side) / 2, y: (video.videoHeight - side) / 2, side }
+}
 
 function context(canvas: HTMLCanvasElement, size: number): CanvasRenderingContext2D | null {
   canvas.width = size
@@ -30,16 +43,15 @@ export function grabFrame(
   canvas: HTMLCanvasElement,
   attempt = 0,
 ): ImageData | null {
-  const side = Math.floor(Math.min(video.videoWidth, video.videoHeight) * SCAN_AREA)
-  if (side <= 0) return null
+  const area = scanArea(video)
+  if (!area) return null
+  const { x, y, side } = area
 
   const scale = FRAME_SCALES[attempt % FRAME_SCALES.length]
   const size = Math.round(Math.min(MAX_SIZE, Math.max(MIN_SIZE, side * scale)))
   const ctx = context(canvas, size)
   if (!ctx) return null
 
-  const x = (video.videoWidth - side) / 2
-  const y = (video.videoHeight - side) / 2
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(video, x, y, side, side, 0, 0, size, size)
   return ctx.getImageData(0, 0, size, size)
@@ -77,7 +89,7 @@ export async function decodePhoto(decoder: Decoder, file: Blob): Promise<ScanRes
       const side = Math.min(size, longer)
       if (side === previous) continue
       previous = side
-      const result = await decoder.decode(imageFromBitmap(bitmap, side))
+      const { result } = await decoder.decode(imageFromBitmap(bitmap, side))
       if (result) return result
     }
     return null
