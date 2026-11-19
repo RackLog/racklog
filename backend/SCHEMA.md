@@ -135,3 +135,24 @@ at least two members; the API deletes a group that falls below that.
 Organizations used to be called "mandates". On startup the `mandates` table
 and all `mandate_id` columns are renamed, and the first user (from
 `ADMIN_EMAIL` and `ADMIN_PASS`) becomes owner of every existing organization.
+
+## Importing from RFIDmanager
+
+RFIDmanager is the predecessor of RackLog. A plain `pg_dump` of its database
+is imported with
+
+```
+racklog import-rfidmanager [-owner EMAIL] [-dry-run] DUMP.sql.gz
+```
+
+`DUMP` may be `-` for standard input, which is how it is used with Docker:
+
+```
+docker compose exec -T racklog ./racklog import-rfidmanager -owner EMAIL - < DUMP.sql.gz
+```
+
+Every mandate becomes a new organization next to the existing ones, owned by
+the user named with `-owner`. The old `uuid` column becomes `tag_id`, and
+production dates change from `MM-YYYY` to `YYYY-MM`. The import happens in
+one transaction and is refused if an organization of the same name exists,
+unless `-allow-duplicate-names` is given. The code is in `legacyimport/`.

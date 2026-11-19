@@ -32,6 +32,14 @@ func main() {
 		dbSource = "./data/0materials.db"
 	}
 
+	// "racklog import-rfidmanager ..." imports instead of serving.
+	if len(os.Args) > 1 && os.Args[1] == importCommand {
+		if err := runLegacyImport(dbDriver, dbSource, os.Args[2:]); err != nil {
+			log.Fatalf("Import failed: %v", err)
+		}
+		return
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
