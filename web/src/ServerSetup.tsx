@@ -40,7 +40,7 @@ export function ServerSetup({ onChosen, onCancel }: ServerSetupProps) {
     <main className="login">
       <section className="login-hero" aria-hidden="true">
         <span className="login-mark">
-          <Icon name="verified" size={44} />
+          <Icon name="racklog" size={44} />
         </span>
         <p className="login-brand">RackLog</p>
         <p className="login-tagline">PSA erfassen, prüfen und dokumentieren</p>
