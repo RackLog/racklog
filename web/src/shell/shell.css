@@ -8,20 +8,20 @@
 .app-main {
   display: grid;
   align-content: start;
-  gap: 16px;
+  gap: 12px;
   width: min(100%, 960px);
   min-width: 0;
   margin: 0 auto;
-  padding: 8px 16px 32px;
+  padding: 4px 16px 24px;
 }
 
 /* Room for the navigation bar and the FAB above it. */
 .app-phone.has-bar .app-main {
-  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  padding-bottom: calc(144px + env(safe-area-inset-bottom));
 }
 
 .app-wide .app-main {
-  padding: 8px 24px 48px;
+  padding: 4px 24px 32px;
 }
 
 .app-wide.has-rail .app-body {
@@ -37,17 +37,17 @@
 .app-fab-slot {
   position: fixed;
   right: 16px;
-  bottom: calc(72px + 16px + env(safe-area-inset-bottom));
+  bottom: calc(64px + 12px + env(safe-area-inset-bottom));
   z-index: 19;
 }
 
 /* Snackbars float above the bar and the FAB on phones. */
 body:has(.app-phone.has-bar) {
-  --snackbar-offset: 88px;
+  --snackbar-offset: 76px;
 }
 
 body:has(.app-fab-slot) {
-  --snackbar-offset: 160px;
+  --snackbar-offset: 148px;
 }
 
 .app-loading {
@@ -63,10 +63,10 @@ body:has(.app-fab-slot) {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   max-width: 100%;
-  min-height: 56px;
-  padding: 6px 12px 6px 6px;
+  min-height: 48px;
+  padding: 4px 8px 4px 4px;
   color: var(--md-on-surface);
   text-align: start;
   background: transparent;
@@ -104,11 +104,11 @@ body:has(.app-fab-slot) {
 .org-switcher-brand {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   color: var(--md-on-primary-container);
   background: var(--md-primary-container);
-  border-radius: var(--md-shape-md);
+  border-radius: var(--md-shape-sm);
 }
 
 .org-switcher-text {
@@ -124,7 +124,7 @@ body:has(.app-fab-slot) {
 }
 
 .org-switcher-role {
-  font: var(--md-label-medium);
+  font: var(--md-label-small);
   letter-spacing: 0.03em;
   color: var(--md-on-surface-variant);
 }
@@ -193,41 +193,42 @@ body:has(.app-fab-slot) {
   white-space: nowrap;
 }
 
-/* "Mehr" sheet */
+/* "Mehr" sheet: rows of icon and label, two columns where they fit. */
 
 .more-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
 }
 
 .more-tile {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 16px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 12px 0 6px;
   font: var(--md-label-large);
   color: var(--md-on-surface);
-  text-align: center;
   text-decoration: none;
   background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-lg-inc);
+  border-radius: var(--md-shape-md);
   transition: border-radius var(--md-motion-spatial-fast);
 }
 
 .more-tile:active {
-  border-radius: var(--md-shape-xl-inc);
+  border-radius: var(--md-shape-lg-inc);
 }
 
 .more-tile-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
   color: var(--md-on-secondary-container);
   background: var(--md-secondary-container);
-  border-radius: var(--md-shape-lg);
+  border-radius: var(--md-shape-sm);
 }
 
 .more-tile.is-active {
@@ -249,9 +250,9 @@ body:has(.app-fab-slot) {
 .more-link {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 56px;
-  padding: 0 16px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
   font: var(--md-body-large);
   color: var(--md-on-surface);
   text-decoration: none;
@@ -260,11 +261,11 @@ body:has(.app-fab-slot) {
 }
 
 .more-link:first-child {
-  border-radius: var(--md-shape-lg) var(--md-shape-lg) var(--md-shape-xs) var(--md-shape-xs);
+  border-radius: var(--md-shape-md) var(--md-shape-md) var(--md-shape-xs) var(--md-shape-xs);
 }
 
 .more-link:last-child {
-  border-radius: var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-lg) var(--md-shape-lg);
+  border-radius: var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-md) var(--md-shape-md);
 }
 
 .more-link span {
@@ -275,35 +276,41 @@ body:has(.app-fab-slot) {
   color: var(--md-on-surface-variant);
 }
 
-/* Login */
+/* Login: on phones a slim brand row above the form; from 840 px the brand
+   panel sits beside it. */
 
 .login {
   display: grid;
+  align-content: start;
   min-height: 100dvh;
   background: var(--md-surface-container);
 }
 
 .login-hero {
-  display: grid;
-  justify-items: start;
-  align-content: end;
-  gap: 8px;
-  padding: calc(40px + env(safe-area-inset-top)) 24px 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
   color: var(--md-on-primary-container);
   background: var(--md-primary-container);
-  border-radius: 0 0 var(--md-shape-xxl) var(--md-shape-xxl);
+  border-radius: 0 0 var(--md-shape-xl) var(--md-shape-xl);
 }
 
 .login-mark {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   color: var(--md-on-primary);
   background: var(--md-primary);
   border-radius: 42% 58% 54% 46% / 50% 44% 56% 50%;
   animation: login-mark 900ms var(--md-motion-spatial-slow-easing) both;
+}
+
+.login-mark .md-icon {
+  width: 24px;
+  height: 24px;
 }
 
 @keyframes login-mark {
@@ -314,11 +321,11 @@ body:has(.app-fab-slot) {
 }
 
 .login-brand {
-  font: var(--md-display-medium-emphasized);
-  letter-spacing: -0.02em;
+  font: var(--md-title-large-emphasized);
 }
 
 .login-tagline {
+  display: none;
   font: var(--md-title-medium);
   opacity: 0.85;
 }
@@ -327,14 +334,14 @@ body:has(.app-fab-slot) {
   display: grid;
   align-content: start;
   justify-items: center;
-  padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+  padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
 }
 
 .login-form {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   width: min(100%, 420px);
-  padding: 24px 20px;
+  padding: 16px;
   background: var(--md-surface-container-lowest);
   border-radius: var(--md-shape-xl);
 }
@@ -347,27 +354,47 @@ body:has(.app-fab-slot) {
 
 .login-header {
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 
 .login-header h1 {
-  font: var(--md-headline-medium-emphasized);
+  font: var(--md-title-large-emphasized);
 }
 
 .login-form .btn[type='submit'] {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 @media (min-width: 840px) {
   .login {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: stretch;
     padding: 16px;
     gap: 16px;
   }
 
   .login-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
     padding: 48px;
     border-radius: var(--md-shape-xxl);
+  }
+
+  .login-mark {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+  }
+
+  .login-mark .md-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .login-tagline {
+    display: block;
   }
 
   .login-panel {
@@ -375,11 +402,17 @@ body:has(.app-fab-slot) {
   }
 
   .login-form {
+    gap: 16px;
     padding: 32px;
+  }
+
+  .login-header h1 {
+    font: var(--md-headline-small-emphasized);
   }
 
   .login-brand {
     font: var(--md-display-large-emphasized);
+    letter-spacing: -0.02em;
   }
 }
 
@@ -387,15 +420,15 @@ body:has(.app-fab-slot) {
 
 .narrow-page {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   width: min(100%, 560px);
-  margin: 16px auto 0;
+  margin: 8px auto 0;
 }
 
 .invitation-head {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .invitation-kicker {
@@ -404,32 +437,12 @@ body:has(.app-fab-slot) {
 }
 
 .invitation-title {
-  font: var(--md-headline-small-emphasized);
+  font: var(--md-title-large-emphasized);
   overflow-wrap: anywhere;
 }
 
-/* Organization overview shortcuts */
+/* State layer on the tiles and rows of the "Mehr" sheet. */
 
-.shortcut {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 16px 8px 8px;
-  font: var(--md-title-small);
-  color: var(--md-on-surface);
-  text-decoration: none;
-  background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-lg);
-  transition: border-radius var(--md-motion-spatial-fast);
-}
-
-.shortcut:active {
-  border-radius: var(--md-shape-xl);
-}
-
-.shortcut::after,
 .more-tile::after,
 .more-link::after {
   content: '';
@@ -446,22 +459,12 @@ body:has(.app-fab-slot) {
   position: relative;
 }
 
-:is(.shortcut, .more-tile, .more-link):hover::after {
+:is(.more-tile, .more-link):hover::after {
   opacity: var(--md-state-hover);
 }
 
-:is(.shortcut, .more-tile, .more-link):active::after {
+:is(.more-tile, .more-link):active::after {
   opacity: var(--md-state-pressed);
-}
-
-.shortcut-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  color: var(--md-on-secondary-container);
-  background: var(--md-secondary-container);
-  border-radius: var(--md-shape-md);
 }
 
 /* Connection and waiting inspections, at the top of every page. */
@@ -469,12 +472,13 @@ body:has(.app-fab-slot) {
 .sync-status {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 16px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 4px 4px 12px;
   font: var(--md-body-medium);
   color: var(--md-on-secondary-container);
   background: var(--md-secondary-container);
-  border-radius: var(--md-shape-lg);
+  border-radius: var(--md-shape-md);
 }
 
 .sync-status.is-offline {
@@ -494,7 +498,7 @@ body:has(.app-fab-slot) {
 .sync-status-text {
   flex: 1;
   min-width: 0;
-  padding-block: 6px;
+  padding-block: 4px;
 }
 
 /* The chosen server below the sign-in button (native app only). */

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import {
   ApiError,
   createInvitation,
@@ -16,7 +16,7 @@ import {
   Avatar,
   Badge,
   Button,
-  Card,
+  ButtonGroup,
   ConfirmDialog,
   Icon,
   IconButton,
@@ -31,7 +31,7 @@ import {
   useSnackbar,
 } from '../ui'
 import { LoadError } from './org/LoadError'
-import { formatRemaining, plural } from './org/text'
+import { formatRemaining } from './org/text'
 import { useLoad } from './org/useLoad'
 import './org/org.css'
 
@@ -66,10 +66,11 @@ const loadTeam = async (): Promise<TeamData> => {
  * here; everyone sees their own role, what it allows, and can leave.
  */
 export function Team() {
-  const { organization, can, path } = useSession()
+  const { can, path } = useSession()
   const isAdmin = can('admin')
   const query = useRouteQuery()
   const [inviting, setInviting] = useState(() => isAdmin && new URLSearchParams(query).has('einladen'))
+  const [showRoles, setShowRoles] = useState(false)
 
   // Drop "?einladen=1" so the dialog does not open again on the way back.
   useEffect(() => {
@@ -80,40 +81,48 @@ export function Team() {
     <>
       <PageHeader
         title="Team"
-        subtitle={organization.name}
         actions={
-          isAdmin && (
-            <Button icon="person-add" onClick={() => setInviting(true)}>
-              Einladen
-            </Button>
-          )
+          <>
+            <IconButton icon="info" label="Was die Rollen dürfen" onClick={() => setShowRoles(true)} />
+            {isAdmin && (
+              <Button icon="person-add" size="sm" onClick={() => setInviting(true)}>
+                Einladen
+              </Button>
+            )}
+          </>
         }
       />
       {isAdmin ? (
         <AdminTeam inviting={inviting} onInvitingChange={setInviting} />
       ) : (
-        <>
-          <YourRole />
-          <LeaveCard />
-        </>
+        <YourRole />
       )}
+      <LeaveRow />
+      <RolesDialog open={showRoles} onClose={() => setShowRoles(false)} />
     </>
   )
 }
 
+/** For members who cannot manage the team: who they are here. */
 function YourRole() {
   const { me, organization } = useSession()
   return (
-    <Card title="Deine Rolle">
-      <div className="role-summary">
-        <Avatar name={me.user.name} size="lg" decorative />
-        <p>
-          Du bist hier <strong>{roleLabel[organization.role]}</strong>.{' '}
-          <span className="muted">
-            Mitglieder und Einladungen verwalten die Admins und Inhaber dieser Organisation.
-          </span>
-        </p>
-      </div>
+    <div className="team-self">
+      <Avatar name={me.user.name} size="sm" decorative />
+      <span className="team-self-text">
+        <strong>{me.user.name}</strong>
+        <span>{me.user.email}</span>
+      </span>
+      <Badge variant="primary">{roleLabel[organization.role]}</Badge>
+    </div>
+  )
+}
+
+/** What each role may do; reference material behind the info button. */
+function RolesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { organization } = useSession()
+  return (
+    <Modal open={open} title="Rollen" onClose={onClose}>
       <dl className="team-roles">
         {ROLES.map((role) => (
           <div key={role} className={role === organization.role ? 'is-current' : undefined}>
@@ -125,12 +134,12 @@ function YourRole() {
           </div>
         ))}
       </dl>
-    </Card>
+    </Modal>
   )
 }
 
 /** Leaving, for everyone. The last owner is refused by the server. */
-function LeaveCard() {
+function LeaveRow() {
   const { me, organization, reload } = useSession()
   const snackbar = useSnackbar()
   const [confirming, setConfirming] = useState(false)
@@ -152,16 +161,12 @@ function LeaveCard() {
   }
 
   return (
-    <Card title="Organisation verlassen">
-      <p className="muted">
-        Du verlierst den Zugriff auf das Material und die Prüfungen von „{organization.name}“.
-        Deine erfassten Prüfungen bleiben erhalten. Zurück kommst du nur mit einer neuen Einladung.
-      </p>
-      <div className="actions">
-        <Button variant="outlined" icon="logout" onClick={() => setConfirming(true)}>
-          Organisation verlassen
-        </Button>
-      </div>
+    <section className="danger-row" aria-label="Organisation verlassen">
+      <Icon name="logout" size={20} className="danger-row-icon" />
+      <span className="danger-row-text">Organisation verlassen</span>
+      <Button variant="outlined" size="sm" onClick={() => setConfirming(true)}>
+        Verlassen
+      </Button>
       <ConfirmDialog
         open={confirming}
         title="Organisation verlassen?"
@@ -175,10 +180,10 @@ function LeaveCard() {
           setError(null)
         }}
       >
-        Du verlierst den Zugriff auf „{organization.name}“. Zurück kommst du nur mit einer neuen
-        Einladung.
+        Du verlierst den Zugriff auf „{organization.name}“. Deine erfassten Prüfungen bleiben
+        erhalten. Zurück kommst du nur mit einer neuen Einladung.
       </ConfirmDialog>
-    </Card>
+    </section>
   )
 }
 
@@ -267,14 +272,15 @@ function AdminTeam({ inviting, onInvitingChange }: AdminTeamProps) {
       )}
       {error && <Notice variant="error">{error}</Notice>}
 
-      <Card
-        title="Mitglieder"
-        subtitle={members ? plural(members.length, 'Person', 'Personen') : undefined}
-      >
+      <section className="team-section" aria-labelledby="team-members">
+        <h2 id="team-members" className="team-head">
+          Mitglieder{members && ` · ${members.length}`}
+        </h2>
         {sorted === undefined ? (
           !failed && <MemberSkeleton />
         ) : (
-          <List>
+          <div className="team-list">
+            <List>
             {sorted.map((member) => {
               const self = member.user_id === me.user.id
               // Only owners may change or remove owners.
@@ -282,13 +288,14 @@ function AdminTeam({ inviting, onInvitingChange }: AdminTeamProps) {
               return (
                 <ListItem
                   key={member.user_id}
-                  leading={<Avatar name={member.name} decorative />}
-                  title={
-                    <>
-                      {member.name} {self && <Badge variant="primary">Du</Badge>}
-                    </>
+                  leading={<Avatar name={member.name} size="sm" decorative />}
+                  title={member.name}
+                  detail={
+                    <span title={`seit ${formatDate(member.joined_at)}`}>
+                      {self && <strong className="team-you">Du · </strong>}
+                      {member.email}
+                    </span>
                   }
-                  detail={`${member.email} · seit ${formatDate(member.joined_at)}`}
                   actions={
                     <span className="team-member-role">
                       {locked ? (
@@ -303,36 +310,34 @@ function AdminTeam({ inviting, onInvitingChange }: AdminTeamProps) {
                           disabled={busy}
                         />
                       )}
-                      {!self && !locked && (
+                      {!self && !locked ? (
                         <IconButton
                           icon="person-remove"
                           label={`${member.name} entfernen`}
                           onClick={() => setRemoving(member)}
                           disabled={busy}
                         />
+                      ) : (
+                        <span className="team-action-slot" aria-hidden="true" />
                       )}
                     </span>
                   }
                 />
               )
             })}
-          </List>
+            </List>
+          </div>
         )}
-      </Card>
+      </section>
 
-      <Card
-        title="Offene Einladungen"
-        subtitle="Jeder Link gilt einmal und 14 Tage lang. Er wird nur beim Anlegen angezeigt."
-        actions={
-          <Button variant="tonal" size="sm" icon="person-add" onClick={() => onInvitingChange(true)}>
-            Einladen
-          </Button>
-        }
-      >
+      <section className="team-section" aria-labelledby="team-invitations">
+        <h2 id="team-invitations" className="team-head">
+          Offene Einladungen{data && data.invitations.length > 0 && ` · ${data.invitations.length}`}
+        </h2>
         {data === undefined ? (
           !failed && <Skeleton lines={2} />
         ) : data.invitations.length === 0 ? (
-          <p className="muted">Keine offenen Einladungen.</p>
+          <p className="team-none">Keine</p>
         ) : (
           <List>
             {data.invitations.map((invitation) => (
@@ -340,33 +345,23 @@ function AdminTeam({ inviting, onInvitingChange }: AdminTeamProps) {
                 key={invitation.id}
                 leading={
                   <span className="list-icon">
-                    <Icon name="mail" />
+                    <Icon name="mail" size={20} />
                   </span>
                 }
-                title={
-                  <>
-                    {invitation.email || 'Ohne Notiz'} <Badge>{roleLabel[invitation.role]}</Badge>
-                  </>
-                }
-                detail={`${formatRemaining(invitation.expires_at)}, bis ${formatDate(invitation.expires_at)}`}
+                title={invitation.email || 'Ohne Notiz'}
+                detail={`${roleLabel[invitation.role]} · ${formatRemaining(invitation.expires_at)}, bis ${formatDate(invitation.expires_at)}`}
                 actions={
-                  <Button
-                    variant="text"
-                    size="sm"
+                  <IconButton
                     icon="close"
+                    label={`Einladung ${invitation.email || 'ohne Notiz'} zurückziehen`}
                     onClick={() => void withdraw(invitation)}
-                    aria-label={`Einladung ${invitation.email || 'ohne Notiz'} zurückziehen`}
-                  >
-                    Zurückziehen
-                  </Button>
+                  />
                 }
               />
             ))}
           </List>
         )}
-      </Card>
-
-      <LeaveCard />
+      </section>
 
       {inviting && (
         <InviteDialog
@@ -429,13 +424,6 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
   const [created, setCreated] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator.share === 'function'
-  const rolesRef = useRef<HTMLFieldSetElement>(null)
-
-  // The dialog focuses its first field; in a radio group that should be the
-  // chosen role, or Space would pick another one.
-  useEffect(() => {
-    rolesRef.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
-  }, [])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -482,21 +470,17 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
         onClose={() => onClose(true)}
         footer={<Button onClick={() => onClose(true)}>Fertig</Button>}
       >
-        <Notice variant="success">
-          Einladung als <strong>{roleLabel[role]}</strong> angelegt.
-        </Notice>
         <p>
-          Schick diesen Link der Person, die du einladen willst. Er gilt 14 Tage und nur einmal. Du
-          siehst ihn nur jetzt.
+          Als <strong>{roleLabel[role]}</strong>, 14 Tage und einmal gültig. Du siehst ihn nur jetzt.
         </p>
         <div className="invite-link">
           <code>{created}</code>
           <div className="actions">
-            <Button variant="tonal" icon={copied ? 'check' : 'content-copy'} onClick={() => void copy()}>
+            <Button variant="tonal" size="sm" icon={copied ? 'check' : 'content-copy'} onClick={() => void copy()}>
               {copied ? 'Kopiert' : 'Link kopieren'}
             </Button>
             {canShare && (
-              <Button variant="tonal" icon="open-in-new" onClick={() => void share()}>
+              <Button variant="tonal" size="sm" icon="open-in-new" onClick={() => void share()}>
                 Teilen
               </Button>
             )}
@@ -523,27 +507,15 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
       }
     >
       <form id={formId} className="stack" onSubmit={submit}>
-        <fieldset className="role-options" ref={rolesRef}>
-          <legend>Rolle</legend>
-          {roles.map((r) => (
-            <label key={r} className="role-option">
-              <input
-                type="radio"
-                name={`${formId}-role`}
-                value={r}
-                checked={role === r}
-                onChange={() => setRole(r)}
-              />
-              <span>
-                <strong>{roleLabel[r]}</strong>
-                <small>{roleDescription[r]}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <ButtonGroup
+          label="Rolle"
+          fullWidth
+          options={roles.map((r) => ({ value: r, label: roleLabel[r] }))}
+          value={role}
+          onChange={setRole}
+        />
         <TextField
-          label="Für wen? (optional)"
-          hint="Nur als Notiz in der Liste, zum Beispiel die E-Mail-Adresse. RackLog verschickt keine E-Mails."
+          label="Notiz, z. B. E-Mail (optional)"
           type="email"
           value={email}
           onChange={setEmail}

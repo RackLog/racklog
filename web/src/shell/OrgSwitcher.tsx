@@ -60,7 +60,6 @@ export function OrgSwitcher({ current, sub }: OrgSwitcherProps) {
     {
       key: 'all',
       label: 'Alle Organisationen',
-      supporting: me.organizations.length > 1 ? 'Mit Kennzahlen, Dringendes zuerst' : undefined,
       icon: 'apartment',
       href: link('/organisationen'),
     },
@@ -91,7 +90,7 @@ export function OrgSwitcher({ current, sub }: OrgSwitcherProps) {
             }}
           >
             {current ? (
-              <Avatar name={current.name} color={current.color} shape="square" decorative />
+              <Avatar name={current.name} color={current.color} shape="square" size="sm" decorative />
             ) : (
               <span className="org-switcher-brand" aria-hidden="true">
                 <Icon name="apartment" />

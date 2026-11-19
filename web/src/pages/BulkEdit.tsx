@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { bulkUpdateMaterials, findMaterialByTag } from '../api'
-import { formatDate, materialName, today } from '../format'
+import { signal } from '../feedback'
+import { materialName, today } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { link } from '../route'
 import { TagField } from '../scan/TagField'
@@ -8,9 +9,7 @@ import { useSession } from '../session'
 import type { MaterialSummary } from '../types'
 import {
   Button,
-  Card,
   ConfirmDialog,
-  EmptyState,
   IconButton,
   Notice,
   PageHeader,
@@ -18,15 +17,18 @@ import {
   TextField,
   useSnackbar,
 } from '../ui'
-import { StateTile } from './gear/bits'
+import { GearLine, StateMark } from './gear/bits'
+import { joinParts } from './gear/joinParts'
+import { useLeaveGuard } from './gear/discardGuard'
 import { invalidateGearList } from './gear/listStore'
 import { gearStatus } from './gear/status'
-import { pieces } from './gear/util'
+import { pieces, useAudioUnlock } from './gear/util'
 
 /**
  * Changes type, production date or note of several pieces of gear at once.
  * The gear is collected by scanning or typing tag IDs; a scanned tag is
- * added right away, so a whole box can be scanned in one go.
+ * added right away, so a whole box can be scanned in one go. Leaving the
+ * page with collected gear or a change asks first.
  */
 export function BulkEdit() {
   const { path } = useSession()
@@ -44,6 +46,10 @@ export function BulkEdit() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
+  useAudioUnlock()
+  const nothingToChange = typeId === 'keep' && !production && !info.trim()
+  const leavePrompt = useLeaveGuard(items.length > 0 || !nothingToChange || tag.trim() !== '')
+
   async function add(value: string) {
     const wanted = value.trim()
     if (!wanted) return
@@ -53,16 +59,19 @@ export function BulkEdit() {
     try {
       const match = await findMaterialByTag(wanted)
       if (!match) {
-        setAddError(`Zur Tag-ID „${wanted}“ gibt es in dieser Organisation kein Material.`)
+        setAddError(`„${wanted}“ nicht gefunden.`)
+        signal('error')
       } else if (items.some((item) => item.id === match.id)) {
         setAddError(`„${materialName(match)}“ ist schon in der Liste.`)
+        signal('warning')
       } else {
         setItems((list) => [match, ...list])
         setTag('')
-        navigator.vibrate?.(30)
+        signal('success')
       }
     } catch {
-      setAddError('Das Material konnte nicht gesucht werden.')
+      setAddError('Suche fehlgeschlagen.')
+      signal('error')
     } finally {
       setAdding(false)
     }
@@ -73,7 +82,6 @@ export function BulkEdit() {
     void add(tag)
   }
 
-  const nothingToChange = typeId === 'keep' && !production && !info.trim()
   const newType = typeId === 'keep' ? undefined : types?.find((t) => t.id === typeId)
 
   function review(event: FormEvent) {
@@ -100,16 +108,16 @@ export function BulkEdit() {
       setProduction('')
       setInfo('')
     } catch {
-      setSaveError('Die Änderung konnte nicht gespeichert werden.')
+      setSaveError('Nicht gespeichert.')
     } finally {
       setSaving(false)
     }
   }
 
   const changes = [
-    newType && `Materialtyp wird „${newType.name}“`,
-    production && `Herstellungsdatum wird ${production.split('-').reverse().join('.')}`,
-    info.trim() && `Notiz wird „${info.trim()}“`,
+    newType && `Typ „${newType.name}“`,
+    production && `hergestellt ${production.split('-').reverse().join('.')}`,
+    info.trim() && `Notiz „${info.trim()}“`,
   ].filter(Boolean)
 
   return (
@@ -117,98 +125,86 @@ export function BulkEdit() {
       <PageHeader
         title="Mehrere Teile ändern"
         back={{ href: link(path('/material')), label: 'Material' }}
-        subtitle="Sammle die Teile, indem du sie scannst oder ihre Tag-ID eingibst. Danach legst du fest, was sich bei allen ändert."
+        actions={
+          <Button variant="tonal" icon="bolt" href={link(`${path("/multi")}?modus=aendern`)} className="gear-head-action">
+            Multimodus
+          </Button>
+        }
       />
 
-      <Card title="1. Teile sammeln" subtitle={items.length > 0 ? `${pieces(items.length)} gesammelt` : undefined}>
-        <form className="stack" onSubmit={submitTag}>
+      <div className="gear-panel stack gear-tight">
+        <form className="gear-tag-bare" onSubmit={submitTag}>
           <TagField
-            label="Tag-ID"
-            hint="Ein gescannter Tag kommt sofort in die Liste."
+            label="Tag-ID hinzufügen"
+            hideLabel
+            placeholder="Tag-ID"
             value={tag}
             onChange={setTag}
-            // A scanned tag is added right away, without pressing the button.
+            enterKeyHint="go"
+            aria-busy={adding || undefined}
+            // A scanned tag is added right away.
             onScan={(scanned) => void add(scanned)}
           />
-          {addError && <Notice variant="error">{addError}</Notice>}
-          <div className="actions">
-            <Button type="submit" variant="tonal" icon="playlist-add" busy={adding} disabled={!tag.trim()}>
-              Hinzufügen
-            </Button>
-            {items.length > 0 && (
-              <Button variant="text" onClick={() => setItems([])}>
-                Liste leeren
-              </Button>
-            )}
-          </div>
         </form>
+        {addError && <Notice variant="error">{addError}</Notice>}
+        <form className="stack gear-tight" onSubmit={review}>
+          <SelectField<number | 'keep'>
+            label="Neuer Materialtyp"
+            options={[
+              { value: 'keep', label: 'unverändert' },
+              ...(types ?? []).map((t) => ({ value: t.id, label: t.name })),
+            ]}
+            value={typeId}
+            onChange={setTypeId}
+          />
+          <div className="gear-pair">
+            <TextField
+              label="Hergestellt"
+              type="month"
+              max={today().slice(0, 7)}
+              value={production}
+              onChange={setProduction}
+            />
+            <TextField label="Notiz" placeholder="unverändert" value={info} onChange={setInfo} maxLength={500} />
+          </div>
+          <Button type="submit" size="lg" disabled={nothingToChange || items.length === 0} icon="check">
+            {items.length > 0 ? `${pieces(items.length)} ändern` : 'Ändern'}
+          </Button>
+        </form>
+      </div>
 
-        {items.length === 0 ? (
-          <EmptyState icon="checklist" title="Noch keine Teile">
-            <p>Scanne den ersten Tag oder tippe eine Tag-ID ein.</p>
-          </EmptyState>
-        ) : (
-          <ul className="gear-rows" aria-label="Gesammelte Teile">
+      <section className="gear-section" aria-labelledby="bulk-items-title">
+        <h2 id="bulk-items-title" className="gear-section-title">
+          {items.length > 0 ? pieces(items.length) : 'Noch keine Teile'}
+          {items.length > 0 && (
+            <Button variant="text" size="sm" className="gear-section-action" onClick={() => setItems([])}>
+              Leeren
+            </Button>
+          )}
+        </h2>
+        {items.length > 0 && (
+          <ul className="gear-lines" aria-label="Gesammelte Teile">
             {items.map((item) => (
-              <li key={item.id} className="gear-row">
-                <span className="gear-row-link">
-                  <StateTile state={gearStatus(item, types?.find((t) => t.id === item.material_type_id)).state} />
-                  <span className="gear-row-text">
-                    <span className="gear-row-title">{materialName(item)}</span>
-                    <span className="gear-row-meta">
-                      {item.material_type_name}
-                      {item.tag_id && (
-                        <>
-                          {' · '}
-                          <span className="gear-mono">{item.tag_id}</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="gear-row-check">Geprüft {formatDate(item.last_check_date)}</span>
-                  </span>
-                </span>
-                <IconButton
-                  icon="close"
-                  className="gear-row-action"
-                  label={`${materialName(item)} entfernen`}
-                  onClick={() => setItems((list) => list.filter((other) => other.id !== item.id))}
-                />
-              </li>
+              <GearLine
+                key={item.id}
+                mark={<StateMark state={gearStatus(item, types?.find((t) => t.id === item.material_type_id)).state} />}
+                title={materialName(item)}
+                sub={joinParts(
+                  item.material_type_name,
+                  item.alt_name && item.tag_id && <span className="gear-mono">{item.tag_id}</span>,
+                )}
+                action={
+                  <IconButton
+                    icon="close"
+                    label={`${materialName(item)} entfernen`}
+                    onClick={() => setItems((list) => list.filter((other) => other.id !== item.id))}
+                  />
+                }
+              />
             ))}
           </ul>
         )}
-      </Card>
-
-      {items.length > 0 && (
-        <Card title="2. Änderung festlegen" subtitle="Leere Felder bleiben bei allen Teilen, wie sie sind.">
-          <form className="stack" onSubmit={review}>
-            <SelectField<number | 'keep'>
-              label="Materialtyp"
-              options={[
-                { value: 'keep', label: 'Nicht ändern' },
-                ...(types ?? []).map((t) => ({ value: t.id, label: t.name })),
-              ]}
-              value={typeId}
-              onChange={setTypeId}
-            />
-            <div className="gear-form-row">
-              <TextField
-                label="Hergestellt im"
-                type="month"
-                max={today().slice(0, 7)}
-                value={production}
-                onChange={setProduction}
-              />
-              <TextField label="Notiz" value={info} onChange={setInfo} maxLength={500} />
-            </div>
-            <div className="actions">
-              <Button type="submit" size="lg" disabled={nothingToChange} icon="check">
-                {pieces(items.length)} ändern
-              </Button>
-            </div>
-          </form>
-        </Card>
-      )}
+      </section>
 
       <ConfirmDialog
         open={confirming}
@@ -219,8 +215,9 @@ export function BulkEdit() {
         onConfirm={() => void apply()}
         onCancel={() => setConfirming(false)}
       >
-        {changes.join(', ')}. Das gilt für alle {pieces(items.length)} in der Liste.
+        {changes.join(', ')}.
       </ConfirmDialog>
+      {leavePrompt}
     </>
   )
 }

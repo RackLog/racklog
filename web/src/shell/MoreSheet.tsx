@@ -11,12 +11,21 @@ export interface MoreSheetProps {
 
 /** The destinations that do not fit into the phone's navigation bar. */
 export function MoreSheet({ open, current, onClose }: MoreSheetProps) {
-  const { organization, path } = useSession()
+  const { organization, path, can } = useSession()
   const sections = MORE_SECTIONS.filter((s) => allowed(s, organization.role))
 
   return (
     <Modal open={open} title="Mehr" onClose={onClose}>
       <nav className="more-grid" aria-label="Weitere Bereiche">
+        {can('inspector') && (
+          // Not a section of its own, but the work screen for many pieces in a row.
+          <a className="more-tile" href={link(path('/multi'))} onClick={onClose}>
+            <span className="more-tile-icon">
+              <Icon name="bolt" />
+            </span>
+            <span>Multimodus</span>
+          </a>
+        )}
         {sections.map((section) => {
           const destination = DESTINATIONS[section]
           const active = section === current

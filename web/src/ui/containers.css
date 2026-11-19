@@ -7,11 +7,11 @@
   /* List items inside a card sit one tone apart from it. */
   --list-item-bg: var(--md-surface-container-lowest);
   display: grid;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
-  padding: 20px;
+  padding: 12px;
   background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-xl);
+  border-radius: var(--md-shape-lg-inc);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,7 +22,8 @@
 
 @media (min-width: 600px) {
   .card {
-    padding: 24px;
+    gap: 12px;
+    padding: 16px;
   }
 }
 
@@ -40,29 +41,31 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 4px 12px;
+  min-height: 40px;
+  padding-inline-start: 4px;
 }
 
 .card-heading {
   display: grid;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
 }
 
 .card-title {
-  font: var(--md-title-large-emphasized);
+  font: var(--md-title-medium-emphasized);
   overflow-wrap: anywhere;
 }
 
 .card-subtitle {
-  font: var(--md-body-medium);
+  font: var(--md-body-small);
   color: var(--md-on-surface-variant);
 }
 
 .card-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
 /* List */
@@ -83,7 +86,7 @@
   align-items: center;
   column-gap: 4px;
   min-width: 0;
-  min-height: 56px;
+  min-height: 48px;
   transition: border-radius var(--md-motion-spatial-fast);
 }
 
@@ -112,10 +115,10 @@
   display: flex;
   flex: 1 1 160px;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
-  min-height: 56px;
-  padding: 10px 16px;
+  min-height: 48px;
+  padding: 6px 12px;
   color: inherit;
   text-decoration: none;
   border-radius: inherit;
@@ -138,7 +141,7 @@
 .list-text {
   display: grid;
   flex: 1;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -149,7 +152,8 @@
 }
 
 .list-detail {
-  font: var(--md-body-medium);
+  font: var(--md-body-small);
+  letter-spacing: 0.02em;
   color: var(--md-on-surface-variant);
 }
 
@@ -166,7 +170,7 @@
   justify-content: flex-end;
   gap: 4px;
   margin-inline-start: auto;
-  padding: 4px 8px 4px 16px;
+  padding: 0 4px 0 8px;
 }
 
 .list-plain .list-main {
@@ -180,6 +184,7 @@
 /* A role select inside a list row stays compact. */
 .list-actions .field select {
   min-height: 40px;
+  padding-inline: 12px 36px;
   border-radius: var(--md-shape-full);
   font: var(--md-label-large);
 }
@@ -189,13 +194,13 @@
 .notice {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 10px 12px;
   font: var(--md-body-medium);
   letter-spacing: 0.01em;
   color: var(--md-on-secondary-container);
   background: var(--md-secondary-container);
-  border-radius: var(--md-shape-lg);
+  border-radius: var(--md-shape-md);
 }
 
 .notice-icon {
@@ -204,7 +209,7 @@
 
 .notice-text {
   min-width: 0;
-  padding-top: 1px;
+  padding-top: 0;
   overflow-wrap: anywhere;
 }
 
@@ -234,9 +239,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
-  padding: 0 10px;
-  font: var(--md-label-medium-emphasized);
+  height: 20px;
+  padding: 0 8px;
+  font: var(--md-label-small-emphasized);
   letter-spacing: 0.02em;
   white-space: nowrap;
   vertical-align: middle;
@@ -285,10 +290,10 @@
 .modal-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: min(100vw - 48px, 560px);
+  gap: 12px;
+  width: min(100vw - 48px, 520px);
   max-height: calc(100dvh - 48px);
-  padding: 24px;
+  padding: 16px 20px 20px;
   overflow: hidden;
   background: var(--md-surface-container-high);
   border-radius: var(--md-shape-xl);
@@ -312,21 +317,21 @@
 }
 
 .modal-header h2 {
-  font: var(--md-headline-small);
+  font: var(--md-title-large-emphasized);
   overflow-wrap: anywhere;
 }
 
 .modal-close {
-  margin: -8px -12px -8px 0;
+  margin: -4px -12px -4px 0;
 }
 
 .modal-content {
   --list-item-bg: var(--md-surface-container-lowest);
   display: grid;
-  gap: 16px;
+  gap: 12px;
   min-height: 0;
-  margin: 0 -24px;
-  padding: 4px 24px;
+  margin: 0 -20px;
+  padding: 2px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
   font: var(--md-body-medium);
@@ -379,7 +384,7 @@
   .modal.is-wide .modal-panel {
     width: 100%;
     max-height: calc(100dvh - 40px);
-    padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
     border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
     animation-name: sheet-in;
   }
@@ -390,15 +395,15 @@
     flex-shrink: 0;
     width: 32px;
     height: 4px;
-    margin-bottom: 4px;
+    margin-bottom: 0;
     background: var(--md-on-surface-variant);
     border-radius: var(--md-shape-full);
     opacity: 0.4;
   }
 
   .modal-content {
-    margin: 0 -20px;
-    padding: 4px 20px;
+    margin: 0 -16px;
+    padding: 2px 16px;
   }
 
   .modal-footer > .btn {
@@ -442,7 +447,7 @@
 }
 
 .menu-header {
-  padding: 12px 12px 8px;
+  padding: 8px 12px 4px;
 }
 
 .menu-heading {
@@ -617,17 +622,16 @@
 .empty-state {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 40px 16px;
+  gap: 8px;
+  padding: 24px 12px;
   text-align: center;
 }
 
 .empty-state-icon {
   display: grid;
   place-items: center;
-  width: 80px;
-  height: 80px;
-  margin-bottom: 4px;
+  width: 48px;
+  height: 48px;
   color: var(--md-on-tertiary-container);
   background: var(--md-tertiary-container);
   /* A soft "cookie" shape rather than a plain circle. */
@@ -635,19 +639,19 @@
 }
 
 .empty-state-title {
-  font: var(--md-title-large-emphasized);
+  font: var(--md-title-medium-emphasized);
 }
 
 .empty-state-text {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   max-width: 44ch;
   font: var(--md-body-medium);
   color: var(--md-on-surface-variant);
 }
 
 .empty-state-action {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 /* Skeleton */
@@ -674,7 +678,7 @@
 
 .skeleton-rect {
   width: 100%;
-  height: 72px;
+  height: 48px;
   border-radius: var(--md-shape-lg);
 }
 
@@ -699,24 +703,27 @@
   }
 }
 
-/* Stat card */
+/* Stat card: a small tile, label over number. Several fit in a row on a
+   phone (see .stat-grid). */
 
 .stat-card {
   position: relative;
   display: grid;
+  grid-template-rows: auto 1fr;
   align-content: start;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-  padding: 16px 20px 18px;
+  min-height: 56px;
+  padding: 8px 10px;
   color: var(--md-on-surface);
   text-decoration: none;
   background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-lg-inc);
+  border-radius: var(--md-shape-md);
   transition: border-radius var(--md-motion-spatial-fast);
 }
 
 .stat-card.is-link:active {
-  border-radius: var(--md-shape-xl-inc);
+  border-radius: var(--md-shape-lg-inc);
 }
 
 .stat-card.is-link:focus-visible {
@@ -725,21 +732,35 @@
 
 .stat-card-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font: var(--md-label-large);
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  font: var(--md-label-medium);
+  letter-spacing: 0.02em;
   color: var(--md-on-surface-variant);
 }
 
+.stat-card-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stat-card-top .md-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .stat-card-value {
-  font: var(--md-display-small-emphasized);
+  align-self: end;
+  font: var(--md-title-large-emphasized);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .stat-card-trend {
-  font: var(--md-body-small);
+  font: var(--md-label-small);
   color: var(--md-on-surface-variant);
 }
 
@@ -768,12 +789,13 @@
   color: inherit;
 }
 
-/* Page header */
+/* Page header: one compact row, title and actions side by side when they
+   fit. The subtitle is a small line, not a block. */
 
 .page-header {
   display: grid;
-  gap: 8px;
-  padding: 8px 4px 4px;
+  gap: 0;
+  padding: 4px 4px 0;
 }
 
 .page-header-back {
@@ -781,43 +803,51 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: 6px;
+  gap: 4px;
   min-height: 40px;
   margin-inline-start: -12px;
-  padding: 0 14px 0 10px;
+  padding: 0 12px 0 10px;
   font: var(--md-label-large);
   color: var(--md-primary);
   text-decoration: none;
   border-radius: var(--md-shape-full);
 }
 
+.page-header-back::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
 .page-header-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 4px 12px;
+  min-height: 48px;
 }
 
 .page-header-text {
   display: grid;
-  gap: 4px;
+  gap: 0;
   min-width: 0;
 }
 
 .page-title {
-  font: var(--md-headline-medium-emphasized);
+  font: var(--md-title-large-emphasized);
   overflow-wrap: anywhere;
 }
 
 @media (min-width: 600px) {
   .page-title {
-    font: var(--md-headline-large-emphasized);
+    font: var(--md-headline-small-emphasized);
   }
 }
 
 .page-subtitle {
-  font: var(--md-body-medium);
+  font: var(--md-body-small);
+  letter-spacing: 0.02em;
   color: var(--md-on-surface-variant);
 }
 

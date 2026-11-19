@@ -7,6 +7,7 @@ import { roleAtLeast, SessionProvider, useAccount, type Session } from '../sessi
 import type { Me } from '../types'
 import { applyTheme, LoadingIndicator } from '../ui'
 import { refreshGear } from '../offline/sync'
+import { forgetMultiLogExcept, multiOwner } from '../pages/multi/store'
 import { AppShell } from './AppShell'
 import { JoinInvitation } from './JoinInvitation'
 import { lastOrganization, rememberOrganization } from './lastOrganization'
@@ -67,10 +68,12 @@ export function AppRoutes({ invitation }: { invitation: string | null }) {
   useEffect(() => {
     if (organizationId === undefined) return
     rememberOrganization(organizationId)
+    // The Multimodus log belongs to the organization it was made in.
+    forgetMultiLogExcept(multiOwner(me.user.id, organizationId))
     // Copies the gear list to the device, so scanning and searching also
     // work where there is no connection.
     refreshGear(true)
-  }, [organizationId])
+  }, [organizationId, me.user.id])
 
   const session = useMemo<Session | null>(
     () =>

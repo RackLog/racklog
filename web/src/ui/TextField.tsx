@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes, type Ref } from 'react'
 import { Icon } from './Icon'
 import type { IconName } from './icons'
 
@@ -15,6 +15,8 @@ export interface TextFieldProps
   icon?: IconName
   /** Hides the label visually. It stays available to screen readers. */
   hideLabel?: boolean
+  /** The input element, e.g. to move the focus back to it. */
+  ref?: Ref<HTMLInputElement>
 }
 
 export function TextField({
@@ -27,6 +29,7 @@ export function TextField({
   hideLabel = false,
   id,
   className,
+  ref,
   ...rest
 }: TextFieldProps) {
   const generatedId = useId()
@@ -42,6 +45,7 @@ export function TextField({
       <div className={icon ? 'field-control has-icon' : 'field-control'}>
         {icon && <Icon name={icon} size={20} className="field-icon" />}
         <input
+          ref={ref}
           id={fieldId}
           value={value}
           onChange={(e) => onChange(e.target.value)}

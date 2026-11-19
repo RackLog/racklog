@@ -1,5 +1,5 @@
-// Opens the rear camera at high resolution and exposes zoom and torch where
-// the device supports them.
+// Opens the rear camera (or the one chosen last on this device) at high
+// resolution and exposes zoom and torch where the device supports them.
 //
 // Resolution matters most for small codes: browsers hand out 640×480 unless
 // asked for more, which leaves a 5 mm code with too few pixels per module.
@@ -34,9 +34,60 @@ export interface Camera {
   /** null when the device cannot zoom from the browser. */
   zoom: ZoomRange | null
   hasTorch: boolean
+  /** The device ID of the camera in use, or null when the browser does not tell. */
+  deviceId: string | null
   setZoom(value: number): Promise<void>
   setTorch(on: boolean): Promise<void>
   stop(): void
+}
+
+export interface OpenCameraOptions {
+  /**
+   * The camera to open. Without it, the camera last chosen with
+   * rememberCamera() on this device, else the rear camera.
+   */
+  deviceId?: string
+}
+
+const CAMERA_KEY = 'racklog.camera'
+
+/** The camera chosen last on this device, or null. */
+export function rememberedCamera(): string | null {
+  try {
+    return localStorage.getItem(CAMERA_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Remembers the chosen camera on this device for the next openCamera(). */
+export function rememberCamera(deviceId: string): void {
+  try {
+    localStorage.setItem(CAMERA_KEY, deviceId)
+  } catch {
+    // Storage blocked: the choice lasts until the page is closed.
+  }
+}
+
+/**
+ * The cameras of the device. Their labels and IDs are only complete once
+ * the page was allowed to use a camera, so call it after openCamera().
+ */
+export async function listCameras(): Promise<MediaDeviceInfo[]> {
+  if (!navigator.mediaDevices?.enumerateDevices) return []
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices()
+    return devices.filter((d) => d.kind === 'videoinput' && d.deviceId !== '')
+  } catch {
+    return []
+  }
+}
+
+/** The camera after `current` in `cameras`, wrapping around; null with fewer than two. */
+export function nextCamera(cameras: MediaDeviceInfo[], current: string | null): string | null {
+  if (cameras.length < 2) return null
+  const index = cameras.findIndex((c) => c.deviceId === current)
+  return cameras[(index + 1) % cameras.length].deviceId
 }
 
 // Camera controls that TypeScript's DOM types do not know yet.
@@ -59,26 +110,33 @@ function toCameraError(error: unknown): CameraError {
 }
 
 /** Starts the camera and shows it in the given video element. */
-export async function openCamera(video: HTMLVideoElement): Promise<Camera> {
+export async function openCamera(video: HTMLVideoElement, options: OpenCameraOptions = {}): Promise<Camera> {
   if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('insecure')
+
+  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } }
+  const rear: MediaStreamConstraints = { audio: false, video: { facingMode: { ideal: 'environment' }, ...size } }
+  const wanted = options.deviceId ?? rememberedCamera()
 
   let stream: MediaStream
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: { ideal: 'environment' },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
-      },
-    })
+    stream = await navigator.mediaDevices.getUserMedia(
+      wanted ? { audio: false, video: { deviceId: { exact: wanted }, ...size } } : rear,
+    )
   } catch (error) {
-    throw toCameraError(error)
+    // The remembered camera is gone (unplugged, or the IDs were reset):
+    // fall back to the rear camera.
+    const name = error instanceof DOMException ? error.name : ''
+    if (!wanted || (name !== 'OverconstrainedError' && name !== 'NotFoundError')) throw toCameraError(error)
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(rear)
+    } catch (again) {
+      throw toCameraError(again)
+    }
   }
 
   const [track] = stream.getVideoTracks()
   const capabilities = (track.getCapabilities?.() ?? {}) as ExtraCapabilities
-  const settings = track.getSettings() as { zoom?: number }
+  const settings = track.getSettings() as { zoom?: number; deviceId?: string }
 
   const apply = (constraints: ExtraConstraints) =>
     track.applyConstraints({ advanced: [constraints] }).catch(() => undefined)
@@ -98,11 +156,13 @@ export async function openCamera(video: HTMLVideoElement): Promise<Camera> {
         ? { min: zoom.min, max: zoom.max, step: zoom.step || 0.1, value: settings.zoom ?? zoom.min }
         : null,
     hasTorch: capabilities.torch === true,
+    deviceId: settings.deviceId || null,
     setZoom: (value) => apply({ zoom: value }),
     setTorch: (on) => apply({ torch: on }),
     stop() {
       for (const t of stream.getTracks()) t.stop()
-      video.srcObject = null
+      // A camera opened again meanwhile may already show in the same element.
+      if (video.srcObject === stream) video.srcObject = null
     },
   }
 }

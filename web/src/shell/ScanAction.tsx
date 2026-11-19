@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { findMaterialByTag, OfflineError } from '../api'
 import { isOnline } from '../offline/network'
-import { navigate } from '../route'
+import { link, navigate } from '../route'
 import { NfcDialog } from '../scan/NfcDialog'
 import { ScanDialog } from '../scan/ScanDialog'
 import { nfcSupported } from '../scanner'
 import { useSession } from '../session'
-import { Fab, Menu, useSnackbar } from '../ui'
+import { Button, Fab, Menu, useSnackbar } from '../ui'
 
 export interface ScanActionProps {
   /** extended: FAB with label for phones. compact: icon only, for the rail. */
@@ -44,6 +44,19 @@ export function ScanAction({ variant }: ScanActionProps) {
     }
   }
 
+  // Many pieces in a row are faster in the Multimodus; the dialog says where it is.
+  const multiLink = can('inspector') ? (
+    <Button
+      variant="text"
+      icon="bolt"
+      href={link(path('/multi'))}
+      onClick={() => setMode(null)}
+      className="scanner-multi"
+    >
+      Viele Teile? Multimodus
+    </Button>
+  ) : undefined
+
   const fabProps = {
     icon: 'qr-code-scanner' as const,
     label: 'Scannen',
@@ -60,6 +73,18 @@ export function ScanAction({ variant }: ScanActionProps) {
           items={[
             { key: 'code', label: 'Code scannen', icon: 'qr-code-scanner', onSelect: () => setMode('camera') },
             { key: 'nfc', label: 'NFC-Tag lesen', icon: 'nfc', onSelect: () => setMode('nfc') },
+            ...(can('inspector')
+              ? [
+                  'divider' as const,
+                  {
+                    key: 'multi',
+                    label: 'Multimodus',
+                    supporting: 'Viele Teile nacheinander',
+                    icon: 'bolt' as const,
+                    href: link(path('/multi')),
+                  },
+                ]
+              : []),
           ]}
           trigger={(props) => <Fab {...fabProps} {...props} />}
         />
@@ -68,7 +93,11 @@ export function ScanAction({ variant }: ScanActionProps) {
       )}
       {mode === 'camera' &&
         createPortal(
-          <ScanDialog onResult={(tag) => void open(tag)} onClose={() => setMode(null)} />,
+          <ScanDialog
+            onResult={(tag) => void open(tag)}
+            onClose={() => setMode(null)}
+            extra={multiLink}
+          />,
           document.body,
         )}
       {mode === 'nfc' &&

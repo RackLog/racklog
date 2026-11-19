@@ -177,6 +177,14 @@
   flex: 1 1 auto;
 }
 
+.scanner-multi {
+  justify-self: center;
+}
+
+.scanner.is-dark .btn-text {
+  color: #fff;
+}
+
 .scanner-photo input:focus-visible {
   outline: none;
 }

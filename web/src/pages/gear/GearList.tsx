@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { searchMaterials, type MaterialSearch } from '../../api'
-import { formatDate, materialName } from '../../format'
+import { signal } from '../../feedback'
+import { materialName } from '../../format'
 import { useDebounced, useMaterialTypes } from '../../hooks'
 import { link, navigate, useRouteQuery } from '../../route'
+import { ScanDialog } from '../../scan/ScanDialog'
+import { nfcSupported, watchNfcTags } from '../../scanner'
 import { useSession } from '../../session'
 import type { MaterialSummary, MaterialType } from '../../types'
 import {
@@ -17,29 +21,89 @@ import {
   Skeleton,
   TextField,
   useSnackbar,
+  type IconName,
   type MenuTriggerProps,
 } from '../../ui'
 import { MaterialForm } from '../MaterialForm'
-import { StatePill, StateTile } from './bits'
+import { GearLine, StateMark, StateWord } from './bits'
+import { joinParts } from './joinParts'
 import {
+  clearScanOpened,
   defaultFilters,
   filtersFromQuery,
   LIST_PARAMS,
+  markScanOpened,
+  nfcSearchWanted,
+  rememberedSort,
   rememberList,
+  rememberSort,
   restoreList,
+  scanOpenedId,
+  setNfcSearchWanted,
   useGearListChanges,
   type GearFilters,
   type GearResult,
+  type GearSort,
   type StatusFilter,
 } from './listStore'
-import { DUE_SOON_DAYS, gearStatus, shortDays } from './status'
+import { DUE_SOON_DAYS, gearStatus, stateLook, statusWord } from './status'
+import { dialogOpen, formatDay, looksLikeTag, typingInField } from './util'
 
 const PAGE_SIZE = 50
+/**
+ * Sorting by name, last inspection or type only means something across the
+ * whole list, so those orders load everything up to this many rows at once.
+ */
+const WHOLE_LIST_LIMIT = 2000
+/** Overdue and due-soon gear is fetched on its own, up to this many each. */
+const PRIORITY_LIMIT = 1000
 
 const statusLabel: Record<StatusFilter, string> = {
   active: 'Aktiv',
   inactive: 'Inaktiv',
-  all: 'Aktiv und inaktiv',
+  all: 'Aktiv + inaktiv',
+}
+
+const sortLabel: Record<GearSort, string> = {
+  due: 'Fälligkeit',
+  name: 'Name',
+  checked: 'Zuletzt geprüft',
+  type: 'Typ',
+  created: 'Neu erfasst',
+}
+
+const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' })
+
+/** Overdue first, then due soon, then the rest, then inactive gear. */
+function bucket(material: MaterialSummary, type: MaterialType | undefined): number {
+  if (!material.active) return 3
+  if (material.is_overdue) return 0
+  return gearStatus(material, type).state === 'due-soon' ? 1 : 2
+}
+
+/** Adds rows that are not in `items` yet, keeping the order of first appearance. */
+function union(items: MaterialSummary[], more: MaterialSummary[]): MaterialSummary[] {
+  const seen = new Set(items.map((m) => m.id))
+  return [...items, ...more.filter((m) => !seen.has(m.id) && seen.add(m.id))]
+}
+
+/**
+ * One page of the search. When there is more than one page, the overdue and
+ * the due-soon gear of the same search are fetched as well, so sorting them
+ * first never leaves any behind "Mehr laden".
+ */
+async function fetchPage(search: MaterialSearch, limit: number): Promise<Omit<GearResult, 'key'>> {
+  // One extra row tells whether there is more, without a count query.
+  const page = await searchMaterials({ ...search, limit: limit + 1 })
+  const main = page.slice(0, limit)
+  const more = page.length > limit
+  const plain = !search.overdue && !search.dueWithinDays && search.active !== false
+  if (!more || !plain) return { items: main, loaded: main.length, more }
+  const [overdue, soon] = await Promise.all([
+    searchMaterials({ ...search, active: true, overdue: true, limit: PRIORITY_LIMIT }),
+    searchMaterials({ ...search, active: true, dueWithinDays: DUE_SOON_DAYS, limit: PRIORITY_LIMIT }),
+  ])
+  return { items: union(union(overdue, soon), main), loaded: main.length, more }
 }
 
 export interface GearListProps {
@@ -53,6 +117,11 @@ export interface GearListProps {
  * The searchable gear list of the organization. Deep links: "?neu=TAG" opens
  * the form for new gear with that tag (the scan FAB uses it for unknown
  * tags), "?ueberfaellig=1" and "?faellig=N" start with that filter.
+ *
+ * Scanning: a search whose only result has exactly that tag ID opens it
+ * (after Enter, the debounce, a camera or NFC scan). Leaving a piece opened
+ * that way brings back an empty, focused search for the next scan; any other
+ * visit to a piece keeps the list as it was.
  */
 export function GearList({ selectedId, split = false }: GearListProps) {
   const { can, path, organization } = useSession()
@@ -60,23 +129,42 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const types = useMaterialTypes()
   const query = useRouteQuery()
   const snackbar = useSnackbar()
+  const withNfc = nfcSupported()
 
+  // Back from a piece the search opened by its tag: start fresh.
+  const [returning] = useState(() => {
+    const opened = scanOpenedId(organization.id)
+    if (opened === null || opened === selectedId) return false
+    clearScanOpened()
+    return true
+  })
   const [restored] = useState(() => restoreList(organization.id))
-  const [filters, setFilters] = useState<GearFilters>(
-    () => filtersFromQuery(query) ?? restored?.filters ?? defaultFilters,
-  )
+  const [sort, setSort] = useState<GearSort>(rememberedSort)
+  const [filters, setFilters] = useState<GearFilters>(() => {
+    const start = filtersFromQuery(query) ?? restored?.filters ?? defaultFilters
+    return returning ? { ...start, search: '' } : start
+  })
   // null: form closed. A string: form open, starting with that tag ID.
   const [creating, setCreating] = useState<string | null>(() =>
     canEdit ? new URLSearchParams(query).get('neu') : null,
   )
-  const [result, setResult] = useState<GearResult | null>(restored?.result ?? null)
+  const [result, setResult] = useState<GearResult | null>(returning ? null : (restored?.result ?? null))
   const [failed, setFailed] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [version, setVersion] = useState(0)
+  const [scanning, setScanning] = useState(false)
+  const [nfcOn, setNfcOn] = useState(() => withNfc && nfcSearchWanted())
+  const [nfcFailed, setNfcFailed] = useState(false)
+  // A search to run now instead of after the debounce (Enter, a scan).
+  const [instant, setInstant] = useState<string | null>(null)
 
   const paneRef = useRef<HTMLDivElement>(null)
-  const scrollTop = useRef(restored?.scrollTop ?? 0)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const scrollTop = useRef(returning ? 0 : (restored?.scrollTop ?? 0))
   const resultRef = useRef(result)
+  // What the user asked for by typing or scanning; only such a search may open a piece.
+  const wanted = useRef<string | null>(null)
+  const typed = useRef(filters.search.trim())
 
   // Deep-link parameters are applied once and then dropped from the URL, so
   // the back button returns to the list as the user left it.
@@ -91,7 +179,9 @@ export function GearList({ selectedId, split = false }: GearListProps) {
     navigate(path('/material'), { replace: true })
   }, [query, canEdit, path, selectedId])
 
-  const q = useDebounced(filters.search.trim(), 300)
+  const trimmed = filters.search.trim()
+  const debounced = useDebounced(trimmed, 300)
+  const q = instant === trimmed ? trimmed : debounced
   const search = useMemo<MaterialSearch>(() => {
     const { status, typeId, due } = filters
     return {
@@ -103,29 +193,52 @@ export function GearList({ selectedId, split = false }: GearListProps) {
       dueWithinDays: typeof due === 'number' ? due : undefined,
     }
   }, [q, filters])
-  const key = JSON.stringify(search)
+  const wholeList = sort === 'name' || sort === 'checked' || sort === 'type'
+  const key = JSON.stringify({ ...search, wholeList })
 
   useEffect(() => {
     resultRef.current = result
-  }, [result])
+    typed.current = trimmed
+  })
+
+  const openPiece = useCallback(
+    (id: number) => {
+      markScanOpened(organization.id, id)
+      navigate(path(`/material/${id}`))
+    },
+    [organization.id, path],
+  )
 
   useEffect(() => {
     let cancelled = false
     // Coming back, reload as many rows as were shown so the scroll position still fits.
     const current = resultRef.current
-    const limit = Math.max(PAGE_SIZE, current?.key === key ? current.items.length : 0)
-    // One extra row tells whether there is more, without a count query.
-    searchMaterials({ ...search, limit: limit + 1 })
-      .then((items) => {
+    const limit = wholeList ? WHOLE_LIST_LIMIT : Math.max(PAGE_SIZE, current?.key === key ? current.loaded : 0)
+    fetchPage(search, limit)
+      .then((page) => {
         if (cancelled) return
-        setResult({ key, items: items.slice(0, limit), more: items.length > limit })
+        setResult({ key, ...page })
         setFailed(false)
+        // A scan or a typed tag ID that names exactly one piece opens it.
+        const asked = wanted.current
+        const only = page.items.length === 1 ? page.items[0] : null
+        if (
+          asked &&
+          q &&
+          only &&
+          asked.toLowerCase() === q.toLowerCase() &&
+          typed.current.toLowerCase() === q.toLowerCase() &&
+          only.tag_id.toLowerCase() === q.toLowerCase()
+        ) {
+          wanted.current = null
+          openPiece(only.id)
+        }
       })
       .catch(() => !cancelled && setFailed(true))
     return () => {
       cancelled = true
     }
-  }, [search, key, version])
+  }, [search, key, q, version, openPiece, wholeList])
 
   useGearListChanges(useCallback(() => setVersion((v) => v + 1), []))
 
@@ -147,6 +260,12 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   })
 
   useLayoutEffect(() => {
+    if (returning) {
+      if (split && paneRef.current) paneRef.current.scrollTop = 0
+      else window.scrollTo(0, 0)
+      inputRef.current?.focus({ preventScroll: true })
+      return
+    }
     if (!restored?.result) return
     if (split) {
       const pane = paneRef.current
@@ -160,26 +279,70 @@ export function GearList({ selectedId, split = false }: GearListProps) {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Puts a tag into the search and runs it right away. */
+  const runNow = useCallback((text: string) => {
+    const value = text.trim()
+    setFilters((f) => ({ ...f, search: value }))
+    setInstant(value)
+    wanted.current = value
+  }, [])
+
+  // Continuous NFC while switched on: every tag goes into the search.
+  useEffect(() => {
+    if (!nfcOn) return
+    const abort = new AbortController()
+    watchNfcTags(abort.signal, runNow, {
+      onError: () => {
+        if (!abort.signal.aborted) signal('error')
+      },
+    }).catch(() => {
+      if (abort.signal.aborted) return
+      setNfcOn(false)
+      setNfcSearchWanted(false)
+      setNfcFailed(true)
+      signal('error')
+    })
+    return () => abort.abort()
+  }, [nfcOn, runNow])
+
+  // A hand scanner types into whatever has the focus. Keys typed while no
+  // field has it go to the search; beside a piece the search opened, the
+  // search starts empty. "+" stays with the detail page (pass).
+  useEffect(() => {
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key.length !== 1 || event.key === ' ' || event.key === '+') return
+      if (typingInField(event.target) || dialogOpen()) return
+      const input = inputRef.current
+      if (!input) return
+      if (selectedId !== undefined && scanOpenedId(organization.id) === selectedId) {
+        clearScanOpened()
+        input.value = ''
+        setFilters((f) => ({ ...f, search: '' }))
+      }
+      input.focus({ preventScroll: true })
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [selectedId, organization.id])
+
   async function loadMore() {
     if (!result) return
     setLoadingMore(true)
     try {
-      const items = await searchMaterials({
-        ...search,
-        limit: PAGE_SIZE + 1,
-        offset: result.items.length,
-      })
+      const page = await searchMaterials({ ...search, limit: PAGE_SIZE + 1, offset: result.loaded })
       setResult((current) =>
         current?.key === key
           ? {
               key,
-              items: [...current.items, ...items.slice(0, PAGE_SIZE)],
-              more: items.length > PAGE_SIZE,
+              items: union(current.items, page.slice(0, PAGE_SIZE)),
+              loaded: current.loaded + Math.min(page.length, PAGE_SIZE),
+              more: page.length > PAGE_SIZE,
             }
           : current,
       )
     } catch {
-      snackbar.show('Weitere Teile konnten nicht geladen werden.')
+      snackbar.show('Mehr laden fehlgeschlagen.')
     } finally {
       setLoadingMore(false)
     }
@@ -189,54 +352,40 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const toggleDue = (due: GearFilters['due']) =>
     update({ due: filters.due === due ? null : due, status: 'active' })
 
+  function onSearchKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    runNow(event.currentTarget.value)
+  }
+
   const typeById = useMemo(() => new Map((types ?? []).map((t) => [t.id, t])), [types])
-  const items = result?.items ?? null
+  const sorted = useMemo(() => {
+    const rows = result?.items ?? null
+    if (!rows) return null
+    if (sort === 'created') return rows
+
+    const keyed = rows.map((m, index) => {
+      const type = typeById.get(m.material_type_id)
+      return { m, index, rank: bucket(m, type), days: gearStatus(m, type).days }
+    })
+    const byName = (a: MaterialSummary, b: MaterialSummary) => collator.compare(materialName(a), materialName(b))
+    const order: Record<Exclude<GearSort, 'created'>, (a: (typeof keyed)[number], b: (typeof keyed)[number]) => number> = {
+      // What needs attention first, and within a group the nearest due date.
+      due: (a, b) => a.rank - b.rank || (a.days ?? Infinity) - (b.days ?? Infinity),
+      name: (a, b) => byName(a.m, b.m),
+      // Most recently inspected first; never inspected last.
+      checked: (a, b) => (b.m.last_check_date ?? '').localeCompare(a.m.last_check_date ?? ''),
+      type: (a, b) => collator.compare(a.m.material_type_name, b.m.material_type_name) || byName(a.m, b.m),
+    }
+    return keyed.sort((a, b) => order[sort](a, b) || a.index - b.index).map((row) => row.m)
+  }, [result, typeById, sort])
+  const items = sorted
   const searching = result?.key !== key && !failed
   const filtered =
     Boolean(q) || filters.status !== 'active' || filters.typeId !== null || filters.due !== null
   const dueDays = typeof filters.due === 'number' ? filters.due : DUE_SOON_DAYS
   const typeName = filters.typeId !== null ? typeById.get(filters.typeId)?.name : undefined
-
-  const header = (
-    <PageHeader
-      title="Material"
-      subtitle={
-        items && !searching
-          ? `${result?.more ? `Mehr als ${items.length}` : items.length} ${items.length === 1 && !result?.more ? 'Teil' : 'Teile'}${filtered ? ' gefunden' : ''}`
-          : undefined
-      }
-      actions={
-        canEdit && (
-          <>
-            <Button icon="add" onClick={() => setCreating('')}>
-              Neues Material
-            </Button>
-            <Menu
-              label="Weitere Aktionen"
-              align="end"
-              items={[
-                {
-                  key: 'bulk',
-                  label: 'Mehrere Teile ändern',
-                  icon: 'edit-note',
-                  href: link(path('/material/aendern')),
-                },
-                {
-                  key: 'import',
-                  label: 'CSV importieren',
-                  icon: 'upload-file',
-                  href: link(path('/import')),
-                },
-              ]}
-              trigger={(props) => (
-                <IconButton icon="more-vert" label="Weitere Aktionen" variant="tonal" {...props} />
-              )}
-            />
-          </>
-        )
-      }
-    />
-  )
+  const count = items && !searching ? `${result?.more ? '> ' : ''}${items.length}` : null
 
   return (
     <div
@@ -250,20 +399,106 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           : undefined
       }
     >
-      {header}
+      <PageHeader
+        title={count !== null ? `Material · ${count}` : 'Material'}
+        actions={
+          canEdit && (
+            <>
+              <Button variant="tonal" icon="bolt" href={link(path('/multi'))} className="gear-head-action">
+                Multimodus
+              </Button>
+              <Button icon="add" onClick={() => setCreating('')} className="gear-head-action">
+                Neu
+              </Button>
+              <Menu
+                label="Weitere Aktionen"
+                align="end"
+                items={[
+                  { key: 'bulk', label: 'Mehrere Teile ändern', icon: 'edit-note', href: link(path('/material/aendern')) },
+                  { key: 'import', label: 'CSV importieren', icon: 'upload-file', href: link(path('/import')) },
+                ]}
+                trigger={(props) => <IconButton icon="more-vert" label="Weitere Aktionen" {...props} />}
+              />
+            </>
+          )
+        }
+      />
 
       <div className="gear-filters" role="search">
-        <TextField
-          label="Material suchen"
-          hideLabel
-          type="search"
-          icon="search"
-          placeholder="Tag-ID oder Bezeichnung"
-          value={filters.search}
-          onChange={(search) => update({ search })}
-          enterKeyHint="search"
-        />
-        <div className="gear-chips" role="group" aria-label="Filter">
+        <div className="gear-search">
+          <div className="gear-search-box">
+            <TextField
+              ref={inputRef}
+              label="Material suchen"
+              hideLabel
+              type="search"
+              icon="search"
+              placeholder="Tag-ID oder Name"
+              value={filters.search}
+              onChange={(value) => {
+                wanted.current = value.trim()
+                update({ search: value })
+              }}
+              onKeyDown={onSearchKey}
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+            {filters.search && (
+              <IconButton
+                icon="close"
+                label="Suche leeren"
+                size="sm"
+                className="gear-search-clear"
+                onClick={() => {
+                  wanted.current = null
+                  update({ search: '' })
+                  inputRef.current?.focus()
+                }}
+              />
+            )}
+          </div>
+          <IconButton
+            icon="qr-code-scanner"
+            label="Code scannen"
+            variant="tonal"
+            size="lg"
+            onClick={() => setScanning(true)}
+          />
+          {withNfc && (
+            <IconButton
+              icon="nfc"
+              label={nfcFailed ? 'NFC startet nicht' : nfcOn ? 'NFC aus' : 'NFC fortlaufend lesen'}
+              variant={nfcOn ? 'filled' : 'tonal'}
+              size="lg"
+              selected={nfcOn}
+              className={nfcFailed ? 'gear-nfc-failed' : undefined}
+              onClick={() => {
+                const on = !nfcOn
+                setNfcFailed(false)
+                setNfcOn(on)
+                setNfcSearchWanted(on)
+              }}
+            />
+          )}
+        </div>
+        <div className="gear-chips" role="group" aria-label="Sortierung und Filter">
+          <Menu
+            label="Sortierung"
+            items={(Object.keys(sortLabel) as GearSort[]).map((value) => ({
+              key: value,
+              label: sortLabel[value],
+              selected: sort === value,
+              onSelect: () => {
+                setSort(value)
+                rememberSort(value)
+              },
+            }))}
+            trigger={(props) => (
+              <MenuChip {...props} label={sortLabel[sort]} selected={sort !== 'due'} prefix="Sortierung" icon="swap-vert" />
+            )}
+          />
           <Chip
             variant="filter"
             label="Überfällig"
@@ -273,7 +508,7 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           />
           <Chip
             variant="filter"
-            label={dueDays === DUE_SOON_DAYS ? 'Bald fällig' : `Fällig in ${dueDays} Tagen`}
+            label={dueDays === DUE_SOON_DAYS ? 'Bald fällig' : `In ${dueDays} T. fällig`}
             icon="schedule"
             selected={typeof filters.due === 'number'}
             onClick={() => toggleDue(dueDays)}
@@ -287,23 +522,13 @@ export function GearList({ selectedId, split = false }: GearListProps) {
               onSelect: () => update({ status: s, due: s === 'active' ? filters.due : null }),
             }))}
             trigger={(props) => (
-              <MenuChip
-                {...props}
-                label={statusLabel[filters.status]}
-                selected={filters.status !== 'active'}
-                prefix="Status"
-              />
+              <MenuChip {...props} label={statusLabel[filters.status]} selected={filters.status !== 'active'} prefix="Status" />
             )}
           />
           <Menu
             label="Materialtyp"
             items={[
-              {
-                key: 'all',
-                label: 'Alle Typen',
-                selected: filters.typeId === null,
-                onSelect: () => update({ typeId: null }),
-              },
+              { key: 'all', label: 'Alle Typen', selected: filters.typeId === null, onSelect: () => update({ typeId: null }) },
               ...(types ?? []).map((t) => ({
                 key: String(t.id),
                 label: t.name,
@@ -312,30 +537,18 @@ export function GearList({ selectedId, split = false }: GearListProps) {
               })),
             ]}
             trigger={(props) => (
-              <MenuChip
-                {...props}
-                label={typeName ?? 'Alle Typen'}
-                selected={filters.typeId !== null}
-                prefix="Materialtyp"
-              />
+              <MenuChip {...props} label={typeName ?? 'Alle Typen'} selected={filters.typeId !== null} prefix="Materialtyp" />
             )}
           />
           {filtered && (
-            <Button
-              variant="text"
-              size="sm"
-              icon="close"
-              onClick={() => setFilters(defaultFilters)}
-            >
-              Zurücksetzen
-            </Button>
+            <Chip variant="assist" label="Zurücksetzen" icon="close" onClick={() => setFilters(defaultFilters)} />
           )}
         </div>
       </div>
 
       {failed && items !== null && (
         <Notice variant="error">
-          Die Liste konnte nicht aktualisiert werden.{' '}
+          Nicht aktualisiert.{' '}
           <button type="button" className="gear-inline-action" onClick={() => setVersion((v) => v + 1)}>
             Erneut versuchen
           </button>
@@ -345,15 +558,13 @@ export function GearList({ selectedId, split = false }: GearListProps) {
       {items === null && failed && (
         <EmptyState
           icon="error"
-          title="Fehler beim Laden"
+          title="Laden fehlgeschlagen"
           action={
             <Button variant="tonal" icon="refresh" onClick={() => setVersion((v) => v + 1)}>
               Erneut versuchen
             </Button>
           }
-        >
-          <p>Das Material konnte nicht geladen werden.</p>
-        </EmptyState>
+        />
       )}
 
       {items === null && !failed && <GearListSkeleton />}
@@ -365,14 +576,14 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           filtered={filtered}
           canEdit={canEdit}
           onReset={() => setFilters(defaultFilters)}
-          onCreate={() => setCreating('')}
+          onCreate={(tag) => setCreating(tag)}
           importHref={link(path('/import'))}
         />
       )}
 
       {items && items.length > 0 && (
         <ul
-          className={searching ? 'gear-rows is-stale' : 'gear-rows'}
+          className={searching ? 'gear-lines is-stale' : 'gear-lines'}
           aria-busy={searching || undefined}
           aria-label="Material"
         >
@@ -396,11 +607,24 @@ export function GearList({ selectedId, split = false }: GearListProps) {
         </div>
       )}
 
+      {scanning &&
+        createPortal(
+          <ScanDialog
+            onResult={(tag) => {
+              setScanning(false)
+              runNow(tag)
+            }}
+            onClose={() => setScanning(false)}
+          />,
+          document.body,
+        )}
+
       {creating !== null && types && (
         <MaterialForm
           types={types}
           material={null}
           initialTag={creating}
+          sound
           onClose={() => setCreating(null)}
           onSaved={(material) => {
             snackbar.show(`„${materialName(material)}“ angelegt.`)
@@ -414,6 +638,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
 }
 
 interface MenuChipProps extends MenuTriggerProps {
+  /** Icon in front of the label, e.g. for the sort chip. */
+  icon?: IconName
   label: string
   /** What the chip filters, for screen readers. */
   prefix: string
@@ -421,13 +647,14 @@ interface MenuChipProps extends MenuTriggerProps {
 }
 
 /** A filter chip that opens a menu of choices. */
-function MenuChip({ label, prefix, selected, ...trigger }: MenuChipProps) {
+function MenuChip({ label, prefix, selected, icon, ...trigger }: MenuChipProps) {
   return (
     <button
       type="button"
       className={selected ? 'chip chip-filter is-selected gear-menu-chip' : 'chip chip-filter gear-menu-chip'}
       {...trigger}
     >
+      {icon && <Icon name={icon} size={18} />}
       <span>
         <span className="visually-hidden">{prefix}: </span>
         {label}
@@ -444,55 +671,40 @@ interface GearRowProps {
   selected: boolean
 }
 
-/** One piece of gear: status shape, name, type, tag ID, last inspection and a status label. */
+/** One piece of gear: status icon, name, and status word · type · tag · last inspection. */
 function GearRow({ material, type, href, selected }: GearRowProps) {
   const status = gearStatus(material, type)
-  const name = materialName(material)
-  let pill: string | null = null
-  if (status.state === 'overdue') pill = 'Überfällig'
-  else if (status.state === 'due-soon' && status.days !== null) pill = `Fällig ${shortDays(status.days)}`
-  else if (status.state === 'inactive') pill = 'Inaktiv'
-
   return (
-    <li className={selected ? 'gear-row is-selected' : 'gear-row'}>
-      <a className="gear-row-link" href={href} aria-current={selected ? 'page' : undefined}>
-        <StateTile state={status.state} />
-        <span className="gear-row-text">
-          <span className="gear-row-title">{name}</span>
-          <span className="gear-row-meta">
-            {material.material_type_name}
-            {material.alt_name && material.tag_id && (
-              <>
-                {' · '}
-                <span className="gear-mono">{material.tag_id}</span>
-              </>
-            )}
-          </span>
-          <span className="gear-row-check">
-            {material.last_check_date
-              ? `Geprüft ${formatDate(material.last_check_date)}`
-              : 'Noch nicht geprüft'}
-          </span>
-        </span>
-        {pill && (
-          <span className="gear-row-side">
-            <StatePill state={status.state}>{pill}</StatePill>
-          </span>
-        )}
-      </a>
-    </li>
+    <GearLine
+      href={href}
+      selected={selected}
+      mark={<StateMark state={status.state} />}
+      title={materialName(material)}
+      sub={joinParts(
+        <StateWord key="s" tone={stateLook[status.state].tone}>
+          {statusWord(status, Boolean(material.last_check_date))}
+        </StateWord>,
+        material.material_type_name,
+        material.alt_name && material.tag_id && <span className="gear-mono">{material.tag_id}</span>,
+        material.last_check_date && formatDay(material.last_check_date),
+      )}
+    />
   )
 }
 
 function GearListSkeleton() {
   return (
-    <ul className="gear-rows" aria-busy="true" aria-label="Material wird geladen">
+    <ul className="gear-lines" aria-busy="true" aria-label="Material wird geladen">
       {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} className="gear-row">
-          <span className="gear-row-link">
-            <Skeleton shape="circle" width={44} height={44} />
-            <span className="gear-row-text">
+        <li key={i} className="gear-line">
+          <span className="gear-line-main">
+            <span className="gear-line-mark">
+              <Skeleton shape="circle" width={20} height={20} />
+            </span>
+            <span className="gear-line-title">
               <Skeleton width="55%" />
+            </span>
+            <span className="gear-line-sub">
               <Skeleton width="80%" />
             </span>
           </span>
@@ -508,11 +720,12 @@ interface NoGearProps {
   filtered: boolean
   canEdit: boolean
   onReset: () => void
-  onCreate: () => void
+  /** Opens the form for new gear, with this tag ID. */
+  onCreate: (tag: string) => void
   importHref: string
 }
 
-/** The empty list: nothing yet, nothing due, or nothing matching. */
+/** The empty list in one line and one button: nothing yet, nothing due, or nothing matching. */
 function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHref }: NoGearProps) {
   if (!filtered) {
     return (
@@ -522,26 +735,20 @@ function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHr
         action={
           canEdit && (
             <div className="actions gear-center">
-              <Button icon="add" onClick={onCreate}>
+              <Button icon="add" onClick={() => onCreate('')}>
                 Neues Material
               </Button>
-              <Button variant="tonal" icon="upload-file" href={importHref}>
-                CSV importieren
+              <Button variant="text" icon="upload-file" href={importHref}>
+                CSV
               </Button>
             </div>
           )
         }
-      >
-        <p>
-          In dieser Organisation ist noch kein Material erfasst.
-          {canEdit && ' Scanne einen Tag oder lege ein Teil von Hand an.'}
-        </p>
-      </EmptyState>
+      />
     )
   }
 
-  const onlyDue = filters.due !== null && !query && filters.typeId === null
-  if (onlyDue) {
+  if (filters.due !== null && !query && filters.typeId === null) {
     return (
       <EmptyState
         icon="task-alt"
@@ -551,31 +758,27 @@ function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHr
             Alles anzeigen
           </Button>
         }
-      >
-        <p>
-          {filters.due === 'overdue'
-            ? 'Alle Teile im Einsatz sind rechtzeitig geprüft.'
-            : `In den nächsten ${filters.due} Tagen wird keine Prüfung fällig.`}
-        </p>
-      </EmptyState>
+      />
     )
   }
 
+  const asTag = canEdit && looksLikeTag(query)
   return (
     <EmptyState
       icon="search"
-      title="Kein Treffer"
+      title={query ? `Kein Treffer für „${query}“` : 'Kein Treffer'}
       action={
-        <Button variant="tonal" icon="close" onClick={onReset}>
-          Filter zurücksetzen
-        </Button>
+        asTag ? (
+          <Button icon="add" onClick={() => onCreate(query)}>
+            Als neues Material anlegen
+          </Button>
+        ) : (
+          <Button variant="tonal" icon="close" onClick={onReset}>
+            Filter zurücksetzen
+          </Button>
+        )
       }
-    >
-      <p>
-        {query ? `Zu „${query}“ passt kein Material` : 'Kein Material passt zu diesen Filtern'}
-        {filters.status === 'active' ? ' im Einsatz.' : '.'}
-      </p>
-    </EmptyState>
+    />
   )
 }
 
@@ -583,9 +786,7 @@ function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHr
 export function GearListPlaceholder() {
   return (
     <div className="gear-placeholder">
-      <EmptyState icon="inventory" title="Wähle ein Teil aus">
-        <p>Status, Produktdaten und Prüfhistorie erscheinen hier. Du kannst auch einen Tag scannen.</p>
-      </EmptyState>
+      <EmptyState icon="inventory" title="Teil auswählen oder scannen" />
     </div>
   )
 }

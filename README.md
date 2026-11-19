@@ -151,16 +151,28 @@ docker run -d --name racklog-testdb -e POSTGRES_PASSWORD=test -e POSTGRES_DB=rac
 cd backend && TEST_DATABASE_URL="host=127.0.0.1 port=55432 user=postgres password=test dbname=racklog_test sslmode=disable" go test ./...
 ```
 
-The web app has no automated tests yet; `npm run build` and `npm run lint` in
-`web/` check types and common mistakes.
+The web app has integration tests in `web/e2e`: a real browser
+([Playwright](https://playwright.dev)) against the real server and the same
+kind of database. They cover working without a connection (opening, the
+stored gear list, inspections that wait and are sent later, a slow server,
+signing out) and the server choice of the native app. Playwright starts the
+server itself; the first run needs `npx playwright install chromium`.
+
+```bash
+cd web && TEST_DATABASE_URL="host=127.0.0.1 port=55432 user=postgres password=test dbname=racklog_test sslmode=disable" npm run e2e
+```
+
+`npm run build` and `npm run lint` in `web/` check types and common mistakes.
 
 ## Known gaps
 
 - The schema migrations use PostgreSQL syntax, so SQLite does not work.
-- No password reset, no email, no way to delete an account or an organization
-  from the app, and no limit on login attempts.
+- No email, so a forgotten password is reset on the server with
+  `racklog reset-password EMAIL`. No way to delete an account or an
+  organization from the app.
 - Offline, only inspections can be recorded; everything else needs the
-  server. The offline flow is tested in a desktop browser, not yet on a phone.
+  server. The offline flow is covered by the integration tests in a desktop
+  browser with a phone-sized window, not yet tried on a phone.
 - The native app in `mobile/` has not been built or run on a device.
 
 ## License

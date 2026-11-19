@@ -89,6 +89,37 @@ function rememberSession(signedIn: boolean): void {
   }
 }
 
+// Set when the user signed out while the server could not be reached. The
+// refresh-token cookie is then still valid, and only the server can end it.
+const SIGN_OUT_FLAG = 'racklog.sign-out-pending'
+
+function signOutPending(): boolean {
+  try {
+    return localStorage.getItem(SIGN_OUT_FLAG) === '1'
+  } catch {
+    return false
+  }
+}
+
+function setSignOutPending(pending: boolean): void {
+  try {
+    if (pending) localStorage.setItem(SIGN_OUT_FLAG, '1')
+    else localStorage.removeItem(SIGN_OUT_FLAG)
+  } catch {
+    // Without storage the sign-out cannot be finished later.
+  }
+}
+
+/** Ends the session on the server. Resolves false if it could not be reached. */
+async function endServerSession(): Promise<boolean> {
+  try {
+    await reach(apiUrl('/logout'), { method: 'POST' })
+    return true
+  } catch {
+    return false
+  }
+}
+
 function hadSession(): boolean {
   try {
     return localStorage.getItem(SESSION_FLAG) === '1'
@@ -140,6 +171,8 @@ async function signIn(path: string, body: unknown): Promise<void> {
   const data = (await res.json()) as TokenResponse
   accessToken = data.access_token
   rememberSession(true)
+  // Signing in replaced the cookie an unfinished sign-out was about.
+  setSignOutPending(false)
 }
 
 export const login = (email: string, password: string): Promise<void> =>
@@ -168,6 +201,12 @@ export async function lookupInvitation(token: string): Promise<InvitationInfo | 
 function refresh(): Promise<Refresh> {
   refreshInFlight ??= (async (): Promise<Refresh> => {
     try {
+      // A sign-out from a time without a connection comes first, or the old
+      // cookie would sign the user straight back in.
+      if (signOutPending()) {
+        if (await endServerSession()) setSignOutPending(false)
+        return 'rejected'
+      }
       const res = await reach(apiUrl('/refresh'), { method: 'POST' })
       if (!res.ok) {
         rememberSession(false)
@@ -200,7 +239,9 @@ export async function logout(): Promise<void> {
   accessToken = null
   rememberSession(false)
   await forgetStoredData()
-  await fetch(apiUrl('/logout'), { method: 'POST' }).catch(() => undefined)
+  // Without a connection the server keeps the session. It is ended before
+  // the next attempt to restore it, see refresh().
+  if (!(await endServerSession())) setSignOutPending(true)
 }
 
 /**
@@ -461,7 +502,8 @@ export interface CheckContext {
  *
  * If the server cannot be reached, or does not answer within a few seconds,
  * the inspection is kept on the device and sent later (see offline/sync.ts);
- * the result then has `queued: true`. Every inspection carries a client ID,
+ * the result then has `queued: true`. `clientId` names the inspection, e.g. to
+ * drop it from the outbox again before it was sent. Every inspection carries a client ID,
  * so one that did reach the server before the connection broke is not stored
  * a second time.
  */
@@ -469,7 +511,7 @@ export async function addCheck(
   materialId: number,
   input: CheckInput,
   context: CheckContext,
-): Promise<{ queued: boolean }> {
+): Promise<{ queued: boolean; clientId: string }> {
   const organization = organizationId
   if (organization === null) throw new Error('addCheck needs an organization')
 
@@ -499,7 +541,7 @@ export async function addCheck(
   })
   try {
     const outcome = await Promise.race([sendCheck(check, abort.signal), timeout])
-    if (outcome !== 'timeout') return { queued: false }
+    if (outcome !== 'timeout') return { queued: false, clientId: check.client_id }
   } catch (err) {
     const aborted = err instanceof DOMException && err.name === 'AbortError'
     if (!aborted && !(err instanceof OfflineError)) throw err
@@ -507,7 +549,7 @@ export async function addCheck(
     clearTimeout(timer)
   }
   await queueCheck(check)
-  return { queued: true }
+  return { queued: true, clientId: check.client_id }
 }
 
 /** Sends an inspection to the server. Safe to repeat for the same inspection. */
@@ -652,3 +694,16 @@ export const createInvitation = (role: Role, email: string): Promise<Invitation>
 
 export const deleteInvitation = (id: number): Promise<void> =>
   api<void>(`/invitations/${id}`, { method: 'DELETE' })
+
+/**
+ * Imports gear from a semicolon-separated CSV file, with the day the gear is
+ * recorded as created (`created_at`, RFC 3339). Without it the server takes
+ * the current time.
+ */
+export function importCsvAt({ file, materialTypeId, createdAt }: CsvImport & { createdAt?: string }): Promise<ImportResult> {
+  const body = new FormData()
+  body.set('file', file)
+  body.set('material_type_id', String(materialTypeId))
+  if (createdAt) body.set('created_at', createdAt)
+  return api<ImportResult>('/import/csv', { method: 'POST', body })
+}

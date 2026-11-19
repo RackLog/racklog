@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/RackLog/racklog/backend/models"
 	"github.com/RackLog/racklog/backend/validation"
@@ -148,7 +149,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 
 		rows, err := db.QueryContext(r.Context(), query, args...)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
@@ -164,7 +165,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 			var checkIntervalDays sql.NullInt32
 			var groupID sql.NullInt32
 			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			if groupID.Valid {
@@ -212,7 +213,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 		}
 
 		if err := rows.Err(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -236,7 +237,7 @@ func GetMaterial(getDB func() *sql.DB) http.HandlerFunc {
 				http.Error(w, "material not found", http.StatusNotFound)
 				return
 			}
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -259,6 +260,10 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
+			return
+		}
+
 		initialResult := strings.TrimSpace(req.InitialCheckResult)
 		if initialResult == "" {
 			initialResult = "Passed"
@@ -273,7 +278,7 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -288,33 +293,33 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 				http.Error(w, "material with this tag_id already exists", http.StatusConflict)
 				return
 			}
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID, "")
 		if err != nil {
 			log.Printf("CreateMaterial: failed to insert initial check: %v", err)
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if initialResult == "Discarded" {
 			_, err = tx.ExecContext(r.Context(), `UPDATE material SET active = $1 WHERE id = $2`, false, materialID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		detail, err := fetchMaterialDetail(r.Context(), db, materialID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -350,10 +355,13 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 				return
 			}
 		}
+		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
+			return
+		}
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -373,13 +381,13 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 				http.Error(w, "material with this tag_id already exists", http.StatusConflict)
 				return
 			}
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		affected, err := res.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if affected == 0 {
@@ -397,13 +405,13 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		detail, err := fetchMaterialDetail(r.Context(), db, id)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -428,7 +436,7 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -437,30 +445,30 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		var groupID int
 		err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 		if err != nil && err != sql.ErrNoRows {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM checks WHERE id_material = $1 AND organization_id = $2`, id, organizationID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		// Remove from any groups (explicitly, though cascade might handle it, we need to be sure for logic below)
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		res, err := tx.ExecContext(r.Context(), `DELETE FROM material WHERE id = $1 AND organization_id = $2`, id, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		affected, err := res.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if affected == 0 {
@@ -473,20 +481,20 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			var count int
 			err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			if count < 2 {
 				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 			}
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -531,7 +539,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -539,7 +547,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		var exists bool
 		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND organization_id = $2)`, id, organizationID).Scan(&exists)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if !exists {
@@ -563,7 +571,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 				return
 			}
 			if err != sql.ErrNoRows {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
@@ -576,14 +584,14 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 				return
 			}
 			log.Printf("AddCheck: failed to insert check: %v", err)
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if checkResult == "Discarded" {
 			_, err = tx.ExecContext(r.Context(), `UPDATE material SET active = $1 WHERE id = $2`, false, id)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 
@@ -591,14 +599,14 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			var groupID int
 			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 			if err != nil && err != sql.ErrNoRows {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 
 			// Remove material from all groups when discarded
 			_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 
@@ -607,13 +615,13 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 				var count int
 				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 				if count < 2 {
 					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 					if err != nil {
-						http.Error(w, err.Error(), http.StatusInternalServerError)
+						serverError(w, r, err)
 						return
 					}
 				}
@@ -621,7 +629,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -672,9 +680,17 @@ func ImportCSV(getDB func() *sql.DB) http.HandlerFunc {
 			}
 		}
 
+		if !requireMaterialType(w, r, db, materialTypeID, organizationID) {
+			return
+		}
+
 		result, err := importFromCSV(db, file, materialTypeID, createdAt, organizationID)
+		if errors.Is(err, errBadCSV) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -720,7 +736,7 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 
 		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -772,13 +788,13 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 
 		stats, err := getStatistics(db, startDate, endDate, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		detailed, err := getDetailedChecks(db, startDate, endDate, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -813,7 +829,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 		// Use transaction to ensure atomicity
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -821,13 +837,13 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 		// Update material active status
 		res, err := tx.ExecContext(r.Context(), `UPDATE material SET active = $1 WHERE id = $2 AND organization_id = $3`, req.Active, id, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		affected, err := res.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if affected == 0 {
@@ -841,7 +857,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 			var groupID int
 			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
 			if err != nil && err != sql.ErrNoRows {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 
@@ -849,7 +865,7 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 				// Remove material from group
 				_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 
@@ -857,13 +873,13 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 				var count int
 				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 				if count < 2 {
 					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
 					if err != nil {
-						http.Error(w, err.Error(), http.StatusInternalServerError)
+						serverError(w, r, err)
 						return
 					}
 				}
@@ -882,20 +898,20 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 					LIMIT 1
 				)`, id, organizationID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
 
 		// Commit transaction
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		detail, err := fetchMaterialDetail(r.Context(), db, id)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -925,6 +941,9 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		argCount := 1
 
 		if req.MaterialTypeID > 0 {
+			if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
+				return
+			}
 			setParts = append(setParts, fmt.Sprintf("material_type_id = $%d", argCount))
 			args = append(args, req.MaterialTypeID)
 			argCount++
@@ -963,13 +982,13 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 
 		res, err := db.ExecContext(r.Context(), query, args...)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		affected, err := res.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -979,6 +998,25 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			"uuids":         req.UUIDs,
 		})
 	}
+}
+
+// requireMaterialType reports whether the material type belongs to the
+// organization, and answers the request if it does not. Without this check a
+// member could attach the material type of another organization to their gear
+// and read its name back.
+func requireMaterialType(w http.ResponseWriter, r *http.Request, db *sql.DB, materialTypeID, organizationID int) bool {
+	var exists bool
+	err := db.QueryRowContext(r.Context(),
+		`SELECT EXISTS(SELECT 1 FROM material_type WHERE id = $1 AND organization_id = $2)`,
+		materialTypeID, organizationID).Scan(&exists)
+	if err != nil {
+		serverError(w, r, err)
+		return false
+	}
+	if !exists {
+		http.Error(w, "material type not found", http.StatusBadRequest)
+	}
+	return exists
 }
 
 // nullableTag stores a missing tag as NULL, so that any number of pieces of
@@ -1236,13 +1274,17 @@ type importResult struct {
 	Errors       []string `json:"errors"`
 }
 
+// errBadCSV marks a file that cannot be imported at all. Its text is meant
+// for the user.
+var errBadCSV = errors.New("invalid csv file")
+
 func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt time.Time, organizationID int) (*importResult, error) {
 	csvReader := csv.NewReader(reader)
 	csvReader.Comma = ';'
 
 	headers, err := csvReader.Read()
 	if err != nil {
-		return nil, fmt.Errorf("failed to read csv header: %w", err)
+		return nil, fmt.Errorf("%w: the file has no header row", errBadCSV)
 	}
 	for i, h := range headers {
 		headers[i] = strings.ToLower(strings.TrimSpace(h))
@@ -1264,7 +1306,7 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 	}
 
 	if tagIndex == -1 || dateIndex == -1 {
-		return nil, fmt.Errorf("csv must have 'tag_id' and 'date' columns")
+		return nil, fmt.Errorf("%w: it needs the columns 'tag_id' and 'date'", errBadCSV)
 	}
 
 	result := &importResult{
@@ -1306,7 +1348,8 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		err = tx.QueryRow("SELECT id FROM material WHERE tag_id = $1 AND organization_id = $2", tagID, organizationID).Scan(&existingID)
 		if err != nil && err != sql.ErrNoRows {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("db error checking tag_id %s: %v", tagID, err))
+			log.Printf("importFromCSV: checking tag_id %s: %v", tagID, err)
+			result.Errors = append(result.Errors, fmt.Sprintf("could not check tag_id %s", tagID))
 			continue
 		}
 		if existingID > 0 {
@@ -1320,14 +1363,16 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 			nullableTag(tagID), altName, materialTypeID, createdAt, true, "", "", organizationID).Scan(&materialID)
 		if err != nil {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert material with tag_id %s: %v", tagID, err))
+			log.Printf("importFromCSV: inserting material with tag_id %s: %v", tagID, err)
+			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert material with tag_id %s", tagID))
 			continue
 		}
 
 		_, err = tx.Exec("INSERT INTO checks (date, result, id_material, organization_id) VALUES ($1, $2, $3, $4)", checkDate, "Passed", materialID, organizationID)
 		if err != nil {
 			result.FailureCount++
-			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert check for tag_id %s: %v", tagID, err))
+			log.Printf("importFromCSV: inserting check for tag_id %s: %v", tagID, err)
+			result.Errors = append(result.Errors, fmt.Sprintf("failed to insert check for tag_id %s", tagID))
 			continue
 		}
 
@@ -1667,7 +1712,7 @@ func GetMaterialLinks(getDB func() *sql.DB) http.HandlerFunc {
 
 		links, err := fetchMaterialLinks(r.Context(), db, materialID, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -1690,7 +1735,7 @@ func GetMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		query := `SELECT id, name, created_at, organization_id FROM material_groups WHERE organization_id = $1 ORDER BY name`
 		rows, err := db.QueryContext(r.Context(), query, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
@@ -1699,7 +1744,7 @@ func GetMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		for rows.Next() {
 			var group models.MaterialGroup
 			if err := rows.Scan(&group.ID, &group.Name, &group.CreatedAt, &group.OrganizationID); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			groups = append(groups, group)
@@ -1730,7 +1775,7 @@ func CreateMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`INSERT INTO material_groups (name, organization_id) VALUES ($1, $2) RETURNING id`,
 			req.Name, organizationID).Scan(&groupID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -1765,13 +1810,13 @@ func DeleteMaterialGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`,
 			groupID, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		rowsAffected, err := result.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if rowsAffected == 0 {
@@ -1809,7 +1854,7 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`SELECT EXISTS(SELECT 1 FROM material WHERE id = $1 AND organization_id = $2)`,
 			materialID, organizationID).Scan(&exists)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if !exists {
@@ -1822,7 +1867,7 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`SELECT EXISTS(SELECT 1 FROM material_groups WHERE id = $1 AND organization_id = $2)`,
 			req.GroupID, organizationID).Scan(&exists)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if !exists {
@@ -1836,7 +1881,7 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`SELECT EXISTS(SELECT 1 FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND organization_id = $3)`,
 			materialID, req.GroupID, organizationID).Scan(&alreadyInGroup)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if alreadyInGroup {
@@ -1850,7 +1895,7 @@ func AddMaterialToGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`INSERT INTO material_group_members (material_id, group_id, organization_id) VALUES ($1, $2, $3) RETURNING id`,
 			materialID, req.GroupID, organizationID).Scan(&memberID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -1888,7 +1933,7 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -1898,13 +1943,13 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`DELETE FROM material_group_members WHERE material_id = $1 AND group_id = $2 AND organization_id = $3`,
 			materialID, groupID, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		rowsAffected, err := result.RowsAffected()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if rowsAffected == 0 {
@@ -1918,7 +1963,7 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 			`SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`,
 			groupID, organizationID).Scan(&count)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -1930,13 +1975,13 @@ func RemoveMaterialFromGroup(getDB func() *sql.DB) http.HandlerFunc {
 				`DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`,
 				groupID, organizationID)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -1966,7 +2011,7 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -2024,7 +2069,7 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 						WHERE group_id = $3 AND organization_id = $2
 					)`, req.SourceGroupID, organizationID, req.TargetGroupID)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 
@@ -2033,11 +2078,11 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 					`UPDATE material_group_members SET group_id = $1 WHERE group_id = $2 AND organization_id = $3`,
 					req.TargetGroupID, req.SourceGroupID, organizationID)
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					serverError(w, r, err)
 					return
 				}
 			} else {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
@@ -2045,12 +2090,12 @@ func MergeMaterialGroups(getDB func() *sql.DB) http.HandlerFunc {
 		// Delete source group
 		_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, req.SourceGroupID, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 

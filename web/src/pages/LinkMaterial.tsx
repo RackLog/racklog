@@ -59,7 +59,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     try {
       await action()
     } catch {
-      setError('Das Material konnte nicht verknüpft werden.')
+      setError('Nicht verknüpft.')
     } finally {
       setBusy(false)
     }
@@ -69,11 +69,11 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     void run(async () => {
       const other = await findMaterialByTag(value.trim())
       if (!other) {
-        setError('Zu dieser Tag-ID gibt es in dieser Organisation kein Material.')
+        setError('Tag-ID nicht gefunden.')
       } else if (other.id === material.id) {
         setError('Das ist dasselbe Material.')
       } else if (!other.active) {
-        setError(`„${materialName(other)}“ ist inaktiv und kann nicht verknüpft werden.`)
+        setError(`„${materialName(other)}“ ist inaktiv.`)
       } else if (other.group_id !== undefined && other.group_id === material.group_id) {
         setError(`„${materialName(other)}“ gehört schon dazu.`)
       } else {
@@ -105,8 +105,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
         }
       >
         <p className="confirm-text">
-          „{materialName(merge)}“ gehört schon zu einer anderen Gruppe. Beim Zusammenlegen kommen
-          alle Teile dieser Gruppe zu „{materialName(material)}“ dazu.
+          „{materialName(merge)}“ ist schon in einer Gruppe. Alle ihre Teile kommen dazu.
         </p>
         {error && <Notice variant="error">{error}</Notice>}
       </Modal>
@@ -131,8 +130,7 @@ export function LinkMaterial({ material, onClose, onLinked }: LinkMaterialProps)
     >
       <form id={formId} className="stack" onSubmit={submit}>
         <TagField
-          label="Tag-ID des anderen Materials"
-          hint={`Scanne den Tag oder gib die Tag-ID ein. Das Teil wird mit „${materialName(material)}“ zu einer Gruppe verbunden.`}
+          label="Tag-ID des anderen Teils"
           value={tag}
           onChange={setTag}
           // A scanned tag is looked up right away.

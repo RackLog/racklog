@@ -14,7 +14,7 @@ export function AccountMenu() {
       align="end"
       header={
         <div className="account-header">
-          <Avatar name={user.name} size="lg" decorative />
+          <Avatar name={user.name} decorative />
           <div className="account-header-text">
             <strong>{user.name}</strong>
             <span>{user.email}</span>
@@ -25,7 +25,6 @@ export function AccountMenu() {
         {
           key: 'account',
           label: 'Mein Konto',
-          supporting: 'Name und Passwort',
           icon: 'person',
           href: link('/konto'),
         },

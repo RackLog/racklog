@@ -1,23 +1,27 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { deleteMaterialType, listMaterialTypes } from '../api'
-import { categoryLabel, gearMaterialLabel } from '../format'
+import { CategoryIcon } from './gear/CategoryIcon'
+import { categoryLabel } from '../format'
 import { link } from '../route'
 import { useSession } from '../session'
-import type { CatalogEntry, MaterialType, MaterialTypeInput } from '../types'
+import type { MaterialType, MaterialTypeInput } from '../types'
 import {
   Button,
   ConfirmDialog,
   EmptyState,
   Icon,
   IconButton,
+  Modal,
   PageHeader,
   Skeleton,
   TextField,
   useSnackbar,
 } from '../ui'
-import { ExternalLink, LoadFailed } from './gear/bits'
-import { intervalLabel } from './gear/status'
-import { splitStandards } from './gear/util'
+import { GearLine, LoadFailed } from './gear/bits'
+import { joinParts } from './gear/joinParts'
+import { fromCatalog } from './gear/catalogPreset'
+import { Fact, ProductFacts } from './gear/DetailParts'
+import { shortInterval } from './gear/status'
 
 // Only admins open these, so they load on demand and keep the main bundle small.
 const CatalogPicker = lazy(() =>
@@ -25,38 +29,17 @@ const CatalogPicker = lazy(() =>
 )
 const TypeForm = lazy(() => import('./gear/TypeForm').then((m) => ({ default: m.TypeForm })))
 
-/** What a type is created from: nothing, or the data of a catalog entry. */
-function fromCatalog(entry: CatalogEntry): MaterialTypeInput {
-  return {
-    name: `${entry.manufacturer} ${entry.model}`.slice(0, 100),
-    check_interval_days: entry.check_interval_months
-      ? Math.round((entry.check_interval_months * 365) / 12)
-      : undefined,
-    manufacturer: entry.manufacturer,
-    model: entry.model,
-    part_number: entry.part_number,
-    category: entry.category,
-    standards: entry.standards.join(', '),
-    material: entry.material,
-    lifespan_years: entry.lifespan_years ?? undefined,
-    weight_g: entry.weight_g ?? undefined,
-    strength_kn: entry.strength_kn ?? undefined,
-    max_load_kg: entry.max_load_kg ?? undefined,
-    manual_url: entry.manual_url,
-    product_url: entry.product_url,
-    catalog_key: entry.key,
-  }
-}
-
 type Editor =
   | { kind: 'catalog' }
   | { kind: 'new'; preset: MaterialTypeInput | null }
   | { kind: 'edit'; type: MaterialType }
+  | { kind: 'show'; type: MaterialType }
   | null
 
 /**
- * The material types of the organization with their product data. Admins
- * add them from the public catalog or by hand, and edit and delete them.
+ * The material types of the organization as a plain list: name, interval
+ * and product in a row. Opening one shows its product data. Admins add types
+ * from the public catalog or by hand, and edit and delete them.
  */
 export function MaterialTypes() {
   const { can, path } = useSession()
@@ -98,9 +81,7 @@ export function MaterialTypes() {
       setDeleting(null)
       reload()
     } catch {
-      setDeleteError(
-        'Der Materialtyp konnte nicht gelöscht werden. Vermutlich gehört noch Material zu ihm. Ordne es zuerst einem anderen Typ zu.',
-      )
+      setDeleteError('Nicht gelöscht. Gehört noch Material dazu?')
     } finally {
       setDeleteBusy(false)
     }
@@ -127,11 +108,7 @@ export function MaterialTypes() {
 
   return (
     <>
-      <PageHeader
-        title="Materialtypen"
-        subtitle="Welche Arten von Material es gibt, wie oft sie geprüft werden und was der Hersteller dazu sagt."
-        actions={types && types.length > 0 ? createActions : undefined}
-      />
+      <PageHeader title="Materialtypen" actions={types && types.length > 0 ? createActions : undefined} />
 
       {types && types.length > 8 && (
         <TextField
@@ -139,53 +116,49 @@ export function MaterialTypes() {
           hideLabel
           type="search"
           icon="search"
-          placeholder="Name, Hersteller oder Kategorie"
+          placeholder="Name, Hersteller, Kategorie"
           value={query}
           onChange={setQuery}
           className="gear-filters"
         />
       )}
 
-      {loadFailed && !types && (
-        <LoadFailed onRetry={reload}>Die Materialtypen konnten nicht geladen werden.</LoadFailed>
-      )}
+      {loadFailed && !types && <LoadFailed onRetry={reload} />}
       {types === null && !loadFailed && (
-        <div className="type-grid" aria-busy="true">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} shape="rect" height={150} />
+        <ul className="gear-lines" aria-busy="true">
+          {Array.from({ length: 5 }, (_, i) => (
+            <li key={i} className="gear-line">
+              <span className="gear-line-main">
+                <span className="gear-line-title">
+                  <Skeleton width="50%" />
+                </span>
+                <span className="gear-line-sub">
+                  <Skeleton width="70%" />
+                </span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
       {types?.length === 0 && (
         <EmptyState
           icon="category"
-          title="Noch keine Materialtypen"
+          title={canEdit ? 'Noch keine Materialtypen' : 'Noch keine Materialtypen, Admins legen sie an'}
           action={canEdit && <div className="actions gear-center">{createActions}</div>}
-        >
-          <p>
-            Ein Materialtyp beschreibt eine Art von Material, zum Beispiel einen bestimmten Gurt, und
-            legt fest, wie oft er geprüft wird.
-          </p>
-          {canEdit ? (
-            <p>Am schnellsten geht es mit einem Produkt aus dem Katalog.</p>
-          ) : (
-            <p>Materialtypen legen Admins an.</p>
-          )}
-        </EmptyState>
+        />
       )}
       {types && types.length > 0 && shown.length === 0 && (
-        <EmptyState icon="search" title="Kein Treffer">
-          <p>Kein Materialtyp passt zu „{query}“.</p>
-        </EmptyState>
+        <EmptyState icon="search" title={`Kein Treffer für „${query}“`} />
       )}
 
       {shown.length > 0 && (
-        <ul className="type-grid" aria-label="Materialtypen">
+        <ul className="gear-lines" aria-label="Materialtypen">
           {shown.map((type) => (
-            <TypeCard
+            <TypeRow
               key={type.id}
               type={type}
               gearHref={link(`${path('/material')}?typ=${type.id}`)}
+              onOpen={() => setEditor({ kind: 'show', type })}
               onEdit={canEdit ? () => setEditor({ kind: 'edit', type }) : undefined}
               onDelete={
                 canEdit
@@ -198,6 +171,31 @@ export function MaterialTypes() {
             />
           ))}
         </ul>
+      )}
+
+      {editor?.kind === 'show' && (
+        <Modal
+          open
+          title={editor.type.name}
+          onClose={() => setEditor(null)}
+          footer={
+            <>
+              <Button variant="text" icon="inventory" href={link(`${path('/material')}?typ=${editor.type.id}`)}>
+                Material
+              </Button>
+              {canEdit && (
+                <Button variant="tonal" icon="edit" onClick={() => setEditor({ kind: 'edit', type: editor.type })}>
+                  Bearbeiten
+                </Button>
+              )}
+            </>
+          }
+        >
+          <dl className="gear-facts">
+            <ProductFacts type={editor.type} />
+            {editor.type.catalog_key && <Fact label="Quelle">Katalog</Fact>}
+          </dl>
+        </Modal>
       )}
 
       <Suspense fallback={null}>
@@ -237,78 +235,50 @@ export function MaterialTypes() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}
       >
-        „{deleting?.name}“ wird endgültig gelöscht. Das geht nur, solange kein Material zu diesem Typ
-        gehört.
+        „{deleting?.name}“ wird endgültig gelöscht.
       </ConfirmDialog>
     </>
   )
 }
 
-interface TypeCardProps {
+interface TypeRowProps {
   type: MaterialType
   gearHref: string
+  onOpen: () => void
   onEdit?: () => void
   onDelete?: () => void
 }
 
-/** A material type with its product data summarized. */
-function TypeCard({ type, gearHref, onEdit, onDelete }: TypeCardProps) {
+/** A material type in one row: name, then interval · product; actions trailing. */
+function TypeRow({ type, gearHref, onOpen, onEdit, onDelete }: TypeRowProps) {
   const product = [type.manufacturer, type.model].filter(Boolean).join(' ')
-  const standards = splitStandards(type.standards)
   // Catalog types are named after the product; no need to say it twice.
   const productLine = product && product !== type.name ? product : ''
   return (
-    <li className="type-card">
-      <div className="type-card-head">
-        <span className="type-card-icon" aria-hidden="true">
-          <Icon name={type.catalog_key ? 'verified' : 'category'} />
+    <GearLine
+      onClick={onOpen}
+      mark={
+        type.category ? (
+          <CategoryIcon category={type.category} size={20} className="gear-mark gear-ink-neutral" />
+        ) : (
+          <Icon name={type.catalog_key ? 'verified' : 'category'} size={20} className="gear-mark gear-ink-neutral" />
+        )
+      }
+      title={type.name}
+      sub={joinParts(
+        <span key="i" className="gear-word">
+          {shortInterval(type.check_interval_days)}
+        </span>,
+        productLine,
+        type.category && !productLine ? categoryLabel[type.category] : '',
+      )}
+      action={
+        <span className="gear-line-buttons">
+          <IconButton icon="inventory" label={`Material vom Typ ${type.name}`} href={gearHref} />
+          {onEdit && <IconButton icon="edit" label={`${type.name} bearbeiten`} onClick={onEdit} />}
+          {onDelete && <IconButton icon="delete" label={`${type.name} löschen`} onClick={onDelete} />}
         </span>
-        <div className="type-card-title">
-          <h2 className="type-card-name">{type.name}</h2>
-          {(productLine || type.part_number) && (
-            <span className="type-card-product">
-              {[productLine, type.part_number && `Art.-Nr. ${type.part_number}`].filter(Boolean).join(' · ')}
-            </span>
-          )}
-        </div>
-      </div>
-      <ul className="type-tags" aria-label="Eigenschaften">
-        <li className="type-tag is-interval">
-          <Icon name="event-upcoming" size={16} />
-          {intervalLabel(type.check_interval_days)}
-        </li>
-        {type.category && <li className="type-tag">{categoryLabel[type.category]}</li>}
-        {type.material && <li className="type-tag">{gearMaterialLabel[type.material]}</li>}
-        {Boolean(type.lifespan_years) && <li className="type-tag">Lebensdauer {type.lifespan_years} J.</li>}
-        {standards.slice(0, 3).map((s) => (
-          <li key={s} className="type-tag">
-            {s}
-          </li>
-        ))}
-        {standards.length > 3 && <li className="type-tag">+{standards.length - 3}</li>}
-        {type.catalog_key && (
-          <li className="type-tag">
-            <Icon name="verified" size={16} />
-            Aus dem Katalog
-          </li>
-        )}
-      </ul>
-      <div className="type-links">
-        <a className="gear-external" href={gearHref}>
-          <Icon name="inventory" size={18} />
-          <span>Material anzeigen</span>
-        </a>
-        {type.manual_url && <ExternalLink href={type.manual_url}>Gebrauchsanleitung</ExternalLink>}
-        {type.product_url && <ExternalLink href={type.product_url}>Produktseite</ExternalLink>}
-        {(onEdit || onDelete) && (
-          <div className="type-card-actions">
-            {onEdit && <IconButton icon="edit" label={`${type.name} bearbeiten`} onClick={onEdit} />}
-            {onDelete && (
-              <IconButton icon="delete" label={`${type.name} löschen`} onClick={onDelete} />
-            )}
-          </div>
-        )}
-      </div>
-    </li>
+      }
+    />
   )
 }

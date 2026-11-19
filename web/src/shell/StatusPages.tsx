@@ -12,12 +12,7 @@ export function NoAccess() {
           Meine Organisationen
         </Button>
       }
-    >
-      <p>
-        Du bist kein Mitglied dieser Organisation, oder es gibt sie nicht mehr. Wenn du dazugehören
-        solltest, lass dir von einem Admin einen Einladungslink schicken.
-      </p>
-    </EmptyState>
+    />
   )
 }
 
@@ -32,9 +27,7 @@ export function NotAllowed({ back }: { back: string }) {
           Zur Übersicht
         </Button>
       }
-    >
-      <p>Bitte einen Admin dieser Organisation, dir eine passende Rolle zu geben.</p>
-    </EmptyState>
+    />
   )
 }
 
@@ -48,8 +41,6 @@ export function NotFound({ home = link('/') }: { home?: string }) {
           Zur Startseite
         </Button>
       }
-    >
-      <p>Diese Adresse gibt es in RackLog nicht.</p>
-    </EmptyState>
+    />
   )
 }

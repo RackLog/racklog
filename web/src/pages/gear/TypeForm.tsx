@@ -12,6 +12,7 @@ import {
   TextField,
   type SelectOption,
 } from '../../ui'
+import { useDiscardGuard } from './discardGuard'
 
 const categoryOptions: SelectOption<GearCategory | ''>[] = [
   { value: '', label: 'Keine Angabe' },
@@ -34,7 +35,7 @@ const intervalPresets = [
   { label: 'Vierteljährlich', days: '91' },
   { label: 'Halbjährlich', days: '183' },
   { label: 'Jährlich', days: '365' },
-  { label: 'Kein Intervall', days: '' },
+  { label: 'Keins', days: '' },
 ]
 
 /** A number field's text as a number, or undefined when empty. */
@@ -49,7 +50,8 @@ export interface TypeFormProps {
   onClose: () => void
   /** Back to the catalog, for a type that started there. */
   onBack?: () => void
-  onSaved: (name: string) => void
+  /** `created` is the new type when one was created. */
+  onSaved: (name: string, created?: MaterialType) => void
 }
 
 /** Creates or edits a material type with its interval and product data. */
@@ -72,6 +74,10 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
   const [productUrl, setProductUrl] = useState(start?.product_url ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl]
+  const [initial] = useState(() => JSON.stringify(values))
+  const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(!busy && JSON.stringify(values) !== initial, onClose)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -96,22 +102,24 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
     setBusy(true)
     setError(null)
     try {
-      if (type) await updateMaterialType(type.id, input)
-      else await createMaterialType(input)
-      onSaved(input.name)
+      if (type) {
+        await updateMaterialType(type.id, input)
+        onSaved(input.name)
+      } else {
+        onSaved(input.name, await createMaterialType(input))
+      }
     } catch {
-      setError('Der Materialtyp konnte nicht gespeichert werden. Gibt es den Namen schon?')
+      setError('Nicht gespeichert. Gibt es den Namen schon?')
       setBusy(false)
     }
   }
 
-  const fromCatalog = Boolean(start?.catalog_key)
 
   return (
     <Modal
       open
       title={type ? 'Materialtyp bearbeiten' : 'Neuer Materialtyp'}
-      onClose={onClose}
+      onClose={requestClose}
       footer={
         <>
           {onBack ? (
@@ -119,7 +127,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
               Katalog
             </Button>
           ) : (
-            <Button variant="text" onClick={onClose} disabled={busy}>
+            <Button variant="text" onClick={requestClose} disabled={busy}>
               Abbrechen
             </Button>
           )}
@@ -129,33 +137,32 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
         </>
       }
     >
-      <form id={formId} className="stack" onSubmit={submit}>
-        {fromCatalog && (
-          <Notice variant="info">
-            Die Produktdaten stammen aus dem Katalog. Prüfe sie und passe sie für deine Organisation
-            an, vor allem das Prüfintervall.
-          </Notice>
-        )}
-        <TextField
-          label="Name"
-          hint="So erscheint der Typ in Listen und Formularen."
-          value={name}
-          onChange={setName}
-          minLength={2}
-          maxLength={100}
-          required
-        />
+      <form id={formId} ref={attach} className="stack gear-form" onSubmit={submit}>
+        <TextField label="Name" value={name} onChange={setName} minLength={2} maxLength={100} required />
         <div className="stack gear-tight">
-          <TextField
-            label="Prüfintervall in Tagen"
-            hint="Leer lassen, wenn dieser Typ nicht regelmäßig geprüft wird."
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            value={days}
-            onChange={setDays}
-          />
+          <div className="gear-pair">
+            <TextField
+              label="Intervall (Tage)"
+              placeholder="leer = keins"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              value={days}
+              onChange={setDays}
+            />
+            <TextField
+              label="Lebensdauer (J.)"
+              placeholder="ab Herstellung"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={100}
+              step={1}
+              value={lifespan}
+              onChange={setLifespan}
+            />
+          </div>
           <div className="gear-chips" role="group" aria-label="Häufige Intervalle">
             {intervalPresets.map((p) => (
               <Chip
@@ -175,38 +182,27 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
             <Icon name="expand-more" className="disclosure-chevron" />
           </summary>
           <div className="stack product-data">
-            <div className="gear-form-row">
+            <div className="gear-pair">
               <TextField label="Hersteller" value={manufacturer} onChange={setManufacturer} maxLength={100} />
               <TextField label="Modell" value={model} onChange={setModel} maxLength={100} />
             </div>
-            <div className="gear-form-row">
-              <TextField label="Artikelnummer" value={partNumber} onChange={setPartNumber} maxLength={100} />
+            <div className="gear-pair">
+              <TextField label="Art.-Nr." value={partNumber} onChange={setPartNumber} maxLength={100} />
               <SelectField label="Kategorie" options={categoryOptions} value={category} onChange={setCategory} />
             </div>
-            <TextField
-              label="Normen"
-              hint="Mit Komma getrennt, z. B. EN 361, EN 358."
-              value={standards}
-              onChange={setStandards}
-              maxLength={300}
-            />
-            <div className="gear-form-row">
-              <SelectField label="Material" options={materialOptions} value={material} onChange={setMaterial} />
+            <div className="gear-pair">
               <TextField
-                label="Lebensdauer in Jahren"
-                hint="Ab Herstellung. Leer: keine Grenze."
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                step={1}
-                value={lifespan}
-                onChange={setLifespan}
+                label="Normen"
+                placeholder="EN 361, EN 358"
+                value={standards}
+                onChange={setStandards}
+                maxLength={300}
               />
+              <SelectField label="Material" options={materialOptions} value={material} onChange={setMaterial} />
             </div>
-            <div className="gear-form-row">
+            <div className="gear-triple">
               <TextField
-                label="Gewicht in g"
+                label="Gewicht g"
                 type="number"
                 inputMode="decimal"
                 min={0}
@@ -215,7 +211,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
                 onChange={setWeight}
               />
               <TextField
-                label="Bruchlast in kN"
+                label="Bruchlast kN"
                 type="number"
                 inputMode="decimal"
                 min={0}
@@ -224,7 +220,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
                 onChange={setStrength}
               />
               <TextField
-                label="Max. Nutzlast in kg"
+                label="Nutzlast kg"
                 type="number"
                 inputMode="decimal"
                 min={0}
@@ -234,7 +230,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
               />
             </div>
             <TextField
-              label="Link zur Gebrauchsanleitung"
+              label="Anleitung (Link)"
               type="url"
               inputMode="url"
               placeholder="https://"
@@ -243,7 +239,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
               maxLength={500}
             />
             <TextField
-              label="Link zur Produktseite"
+              label="Produktseite (Link)"
               type="url"
               inputMode="url"
               placeholder="https://"
@@ -255,6 +251,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
         </details>
         {error && <Notice variant="error">{error}</Notice>}
       </form>
+      {discardPrompt}
     </Modal>
   )
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { acceptInvitation, ApiError, lookupInvitation } from '../api'
-import { roleDescription, roleLabel } from '../format'
+import { roleLabel } from '../format'
 import { navigate, orgPath } from '../route'
 import { useAccount } from '../session'
 import type { InvitationInfo } from '../types'
-import { Avatar, Badge, Button, Card, EmptyState, LoadingIndicator, Notice, useSnackbar } from '../ui'
+import { Avatar, Button, Card, EmptyState, LoadingIndicator, Notice, useSnackbar } from '../ui'
 
 type Lookup =
   | { state: 'loading' }
@@ -75,9 +75,7 @@ export function JoinInvitation({ token }: { token: string }) {
             Erneut versuchen
           </Button>
         }
-      >
-        <p>Vielleicht ist der Server gerade nicht erreichbar.</p>
-      </EmptyState>
+      />
     )
   }
 
@@ -92,10 +90,7 @@ export function JoinInvitation({ token }: { token: string }) {
           </Button>
         }
       >
-        <p>
-          Der Link ist abgelaufen, wurde schon benutzt oder zurückgezogen. Bitte die Person, die dich
-          eingeladen hat, um einen neuen.
-        </p>
+        <p>Bitte um einen neuen Link.</p>
       </EmptyState>
     )
   }
@@ -108,36 +103,25 @@ export function JoinInvitation({ token }: { token: string }) {
     <div className="narrow-page">
       <Card className="invitation-card">
         <div className="invitation-head">
-          <Avatar name={info.organization_name} shape="square" size="xl" decorative />
+          <Avatar name={info.organization_name} shape="square" size="lg" decorative />
           <div>
-            <p className="invitation-kicker">Einladung</p>
+            <p className="invitation-kicker">Einladung als {roleLabel[info.role]}</p>
             <h1 className="invitation-title">{info.organization_name}</h1>
           </div>
         </div>
-        <p>
-          Du bist eingeladen, „{info.organization_name}“ beizutreten, als{' '}
-          <Badge variant="primary">{roleLabel[info.role]}</Badge>
-        </p>
-        <p className="muted">
-          {roleLabel[info.role]}: {roleDescription[info.role]}.
-        </p>
         <p className="muted md-body-medium">
-          Du trittst als <strong>{me.user.name}</strong> ({me.user.email}) bei.
+          Als <strong>{me.user.name}</strong> ({me.user.email})
         </p>
         {meantForSomeoneElse && (
-          <Notice variant="warning">
-            Die Einladung ist für {info.email} gedacht. Wenn das nicht du bist, melde dich besser
-            mit dem richtigen Konto an.
-          </Notice>
+          <Notice variant="warning">Die Einladung ist für {info.email} gedacht.</Notice>
         )}
         {error && <Notice variant="error">{error}</Notice>}
         <div className="actions">
-          <Button onClick={() => void join(info)} busy={busy} icon="group-add" size="lg">
+          <Button onClick={() => void join(info)} busy={busy} icon="group-add">
             Beitreten
           </Button>
           <Button
             variant="text"
-            size="lg"
             onClick={() => navigate('/', { replace: true })}
             disabled={busy}
           >

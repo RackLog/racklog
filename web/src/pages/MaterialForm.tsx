@@ -1,11 +1,13 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError, createMaterial, updateMaterial } from '../api'
+import { signal } from '../feedback'
 import { today } from '../format'
-import { link } from '../route'
 import { TagField } from '../scan/TagField'
 import { useSession } from '../session'
 import type { MaterialDetail, MaterialSummary, MaterialType } from '../types'
-import { Button, EmptyState, Modal, Notice, SelectField, TextField } from '../ui'
+import { Button, EmptyState, IconButton, Menu, Modal, Notice, SelectField, TextField } from '../ui'
+import { useDiscardGuard } from './gear/discardGuard'
+import { NewTypeFlow } from './gear/NewTypeFlow'
 import { intervalLabel } from './gear/status'
 
 export interface MaterialFormProps {
@@ -14,24 +16,55 @@ export interface MaterialFormProps {
   material: MaterialSummary | null
   /** Tag ID to start a new material with, e.g. one that was just scanned. */
   initialTag?: string
+  /** Plays the success or error tone when new gear is created or fails. */
+  sound?: boolean
   onClose: () => void
   onSaved: (material: MaterialDetail) => void
 }
 
-/** Dialog (a bottom sheet on phones) to create a piece of gear or edit its master data. */
-export function MaterialForm({ types, material, initialTag, onClose, onSaved }: MaterialFormProps) {
-  const { path, can } = useSession()
+/**
+ * Dialog (a bottom sheet on phones) to create a piece of gear or edit its
+ * master data. Closing it with changes asks first.
+ */
+export function MaterialForm({
+  types: givenTypes,
+  material,
+  initialTag,
+  sound = false,
+  onClose,
+  onSaved,
+}: MaterialFormProps) {
+  const { can } = useSession()
+  // Types created from this form, until the caller loads the list again.
+  const [added, setAdded] = useState<MaterialType[]>([])
+  const types = [...givenTypes, ...added.filter((a) => !givenTypes.some((t) => t.id === a.id))]
+  const [newType, setNewType] = useState<'catalog' | 'own' | null>(null)
   const formId = useId()
-  const [tag, setTag] = useState(material?.tag_id ?? initialTag ?? '')
-  const [name, setName] = useState(material?.alt_name ?? '')
-  const [typeId, setTypeId] = useState<number | null>(
-    material?.material_type_id ?? (types.length === 1 ? types[0].id : null),
-  )
-  const [production, setProduction] = useState(material?.production_date ?? '')
-  const [info, setInfo] = useState(material?.info ?? '')
-  const [firstCheck, setFirstCheck] = useState(today())
+  const [start] = useState(() => ({
+    tag: material?.tag_id ?? initialTag ?? '',
+    name: material?.alt_name ?? '',
+    typeId: material?.material_type_id ?? (givenTypes.length === 1 ? givenTypes[0].id : null),
+    production: material?.production_date ?? '',
+    info: material?.info ?? '',
+    firstCheck: today(),
+  }))
+  const [tag, setTag] = useState(start.tag)
+  const [name, setName] = useState(start.name)
+  const [typeId, setTypeId] = useState<number | null>(start.typeId)
+  const [production, setProduction] = useState(start.production)
+  const [info, setInfo] = useState(start.info)
+  const [firstCheck, setFirstCheck] = useState(start.firstCheck)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const dirty =
+    tag.trim() !== start.tag.trim() ||
+    name.trim() !== start.name.trim() ||
+    typeId !== start.typeId ||
+    production !== start.production ||
+    info.trim() !== start.info.trim() ||
+    firstCheck !== start.firstCheck
+  const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(dirty && !busy, onClose)
 
   const tagId = tag.trim()
   const tagChanged = material !== null && tagId !== material.tag_id
@@ -62,41 +95,50 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
             // Today is left out so the server records the current time.
             initial_check_date: firstCheck === today() ? undefined : firstCheck,
           })
+      if (sound && !material) signal('success')
       onSaved(saved)
     } catch (err) {
+      if (sound && !material) signal('error')
       const duplicate =
         err instanceof ApiError && (err.status === 409 || /duplicate|unique/i.test(err.message))
-      setError(
-        duplicate
-          ? 'Diese Tag-ID gibt es in dieser Organisation schon.'
-          : 'Das Material konnte nicht gespeichert werden.',
-      )
+      setError(duplicate ? 'Diese Tag-ID gibt es schon.' : 'Nicht gespeichert.')
       setBusy(false)
     }
   }
 
   const title = material ? 'Material bearbeiten' : 'Neues Material'
+  const typeFlow = newType && (
+    <NewTypeFlow
+      start={newType}
+      onClose={() => setNewType(null)}
+      onCreated={(created) => {
+        setAdded((list) => [...list, created])
+        setTypeId(created.id)
+        setNewType(null)
+      }}
+    />
+  )
 
   if (types.length === 0) {
     return (
       <Modal open title={title} onClose={onClose}>
         <EmptyState
           icon="category"
-          title="Erst einen Materialtyp anlegen"
+          title={can('admin') ? 'Erst einen Materialtyp anlegen' : 'Noch kein Materialtyp, Admins legen ihn an'}
           action={
             can('admin') && (
-              <Button icon="library-add" href={link(path('/typen'))} onClick={onClose}>
-                Zu den Materialtypen
-              </Button>
+              <div className="actions gear-center">
+                <Button icon="menu-book" onClick={() => setNewType('catalog')}>
+                  Aus Katalog
+                </Button>
+                <Button variant="tonal" icon="add" onClick={() => setNewType('own')}>
+                  Neuer Typ
+                </Button>
+              </div>
             )
           }
-        >
-          <p>
-            Jedes Teil gehört zu einem Materialtyp, zum Beispiel „HMS-Karabiner“. Der Typ legt fest,
-            wie oft geprüft wird.
-            {!can('admin') && ' Bitte eine Admin-Person, einen anzulegen.'}
-          </p>
-        </EmptyState>
+        />
+        {typeFlow}
       </Modal>
     )
   }
@@ -105,10 +147,10 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
     <Modal
       open
       title={title}
-      onClose={onClose}
+      onClose={requestClose}
       footer={
         <>
-          <Button variant="text" onClick={onClose} disabled={busy}>
+          <Button variant="text" onClick={requestClose} disabled={busy}>
             Abbrechen
           </Button>
           <Button type="submit" form={formId} busy={busy} icon="check">
@@ -117,34 +159,25 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
         </>
       }
     >
-      <form id={formId} className="stack" onSubmit={submit}>
+      <form id={formId} ref={attach} className="stack gear-form" onSubmit={submit}>
         <TagField
           label="Tag-ID"
-          hint={
-            tagSwapped
-              ? undefined
-              : 'Vom NFC-Tag, QR- oder Data-Matrix-Code. Scannen oder eintippen. Leer lassen, wenn das Teil keinen Tag hat.'
-          }
+          placeholder="leer = ohne Tag"
           value={tag}
           onChange={setTag}
           minLength={5}
           maxLength={100}
         />
-        {tagSwapped && (
-          <Notice variant="info">
-            Beim Tausch des Tags wird automatisch eine bestandene Prüfung mit heutigem Datum
-            eingetragen.
-          </Notice>
-        )}
+        {tagSwapped && <Notice variant="info">Neuer Tag: wird als bestandene Prüfung eingetragen.</Notice>}
         <TextField
           label="Bezeichnung"
-          placeholder="z. B. HMS 3 oder Gurt Kinder M"
-          hint="Optional. Ohne Bezeichnung wird die Tag-ID angezeigt."
+          placeholder="z. B. HMS 3"
           value={name}
           onChange={setName}
           maxLength={100}
         />
         <div className="stack gear-tight">
+        <div className="gear-field-with-action">
           <SelectField
             label="Materialtyp"
             placeholder="Bitte wählen"
@@ -153,16 +186,28 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
             onChange={setTypeId}
             required
           />
-          {type && (
-            <p className="field-note">
-              {intervalLabel(type.check_interval_days)}
-              {type.lifespan_years ? ` · Lebensdauer ${type.lifespan_years} Jahre` : ''}
-            </p>
+          {can('admin') && (
+            <Menu
+              label="Typ anlegen"
+              align="end"
+              items={[
+                { key: 'catalog', label: 'Aus Katalog', icon: 'menu-book', onSelect: () => setNewType('catalog') },
+                { key: 'own', label: 'Neuer Typ', icon: 'add', onSelect: () => setNewType('own') },
+              ]}
+              trigger={(props) => <IconButton icon="add" label="Typ anlegen" variant="tonal" {...props} />}
+            />
           )}
         </div>
-        <div className="gear-form-row">
+        {type && (
+          <p className="field-note">
+            {intervalLabel(type.check_interval_days)}
+            {type.lifespan_years ? ` · ${type.lifespan_years} J. Lebensdauer` : ''}
+          </p>
+        )}
+        </div>
+        <div className="gear-pair">
           <TextField
-            label="Hergestellt im"
+            label="Hergestellt"
             type="month"
             max={today().slice(0, 7)}
             value={production}
@@ -179,20 +224,11 @@ export function MaterialForm({ types, material, initialTag, onClose, onSaved }: 
             />
           )}
         </div>
-        {!material && (
-          <p className="field-note gear-form-note">
-            Das Teil wird mit einer bestandenen Prüfung an diesem Tag angelegt.
-          </p>
-        )}
-        <TextField
-          label="Notiz"
-          placeholder="z. B. Lagerort"
-          value={info}
-          onChange={setInfo}
-          maxLength={500}
-        />
+        <TextField label="Notiz" placeholder="z. B. Lagerort" value={info} onChange={setInfo} maxLength={500} />
         {error && <Notice variant="error">{error}</Notice>}
       </form>
+      {typeFlow}
+      {discardPrompt}
     </Modal>
   )
 }

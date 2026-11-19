@@ -155,10 +155,7 @@ export function Gallery() {
       />
 
       <main className="gallery-main">
-        <PageHeader
-          title="RackLog UI"
-          subtitle="Material 3 Expressive: Tokens und Komponenten aus src/ui. Die Farben oben schalten das dynamische Farbschema um, wie eine Organisationsfarbe."
-        />
+        <PageHeader title="RackLog UI" subtitle="src/ui, Material 3 Expressive" />
 
         <Section id="colors" title="Farbrollen">
           <div className="gallery-swatches">
@@ -482,20 +479,18 @@ export function Gallery() {
 
         <Section id="data" title="StatCard, EmptyState, PageHeader">
           <div className="stat-grid">
-            <StatCard label="Aktives Material" value={128} icon="inventory" tone="primary" href="#/_ui" />
-            <StatCard label="Überfällig" value={3} icon="warning" tone="error" trend="+1 seit gestern" />
-            <StatCard label="Bald fällig" value={7} icon="schedule" tone="warning" />
-            <StatCard label="Prüfungen (30 Tage)" value={42} icon="fact-check" tone="success" />
-            <StatCard label="Mitglieder" value={5} icon="group" />
+            <StatCard label="Aktiv" value={128} tone="primary" href="#/_ui" />
+            <StatCard label="Überfällig" value={3} icon="warning" tone="error" href="#/_ui" />
+            <StatCard label="Fällig in 30 T." value={7} icon="event-upcoming" tone="warning" />
+            <StatCard label="Prüfungen 30 T." value={42} />
+            <StatCard label="Bestanden" value={40} tone="success" trend="95 %" />
           </div>
           <Card variant="outlined">
             <EmptyState
               icon="inventory"
               title="Noch kein Material"
               action={<Button icon="add">Neues Material</Button>}
-            >
-              <p>In dieser Organisation gibt es noch kein Material.</p>
-            </EmptyState>
+            />
           </Card>
           <Card variant="outlined">
             <PageHeader

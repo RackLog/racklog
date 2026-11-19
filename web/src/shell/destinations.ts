@@ -23,7 +23,7 @@ export interface Destination {
 }
 
 export const DESTINATIONS: Record<Section, Destination> = {
-  uebersicht: { section: 'uebersicht', label: 'Übersicht', icon: 'dashboard', minimum: 'viewer' },
+  uebersicht: { section: 'uebersicht', label: 'Übersicht', icon: 'racklog', minimum: 'viewer' },
   material: { section: 'material', label: 'Material', icon: 'inventory', minimum: 'viewer' },
   typen: { section: 'typen', label: 'Typen', icon: 'category', minimum: 'viewer' },
   import: { section: 'import', label: 'Import', icon: 'upload-file', minimum: 'inspector' },

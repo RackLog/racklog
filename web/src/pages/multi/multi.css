@@ -1,0 +1,543 @@
+/* Multimodus: a dense work screen on one rhythm. Every control is 48 px
+   high, every gap is 8 px, every surface uses the shape tokens. The
+   controls take what they need; the log takes the rest of the height and
+   scrolls on its own (MultiMode.tsx sets the page height). From 840 px the
+   controls form a narrow column beside the log. */
+
+.multi {
+  --multi-gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--multi-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Everything above the log sits on one card in the color of the mode, so
+   the mode is obvious from across the room. Controls inside are plain
+   surfaces on top of it. */
+.multi-controls {
+  --multi-tint: var(--md-success-container);
+  --multi-on-tint: var(--md-on-success-container);
+  --multi-accent: var(--md-success);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--multi-gap);
+  min-width: 0;
+  padding: 12px;
+  color: var(--multi-on-tint);
+  background: var(--multi-tint);
+  border-radius: var(--md-shape-lg-inc);
+  transition: background-color var(--md-motion-effects-default);
+}
+
+.multi-mode-discard .multi-controls {
+  --multi-tint: var(--md-error-container);
+  --multi-on-tint: var(--md-on-error-container);
+  --multi-accent: var(--md-error);
+}
+
+.multi-mode-create .multi-controls {
+  --multi-tint: var(--md-primary-container);
+  --multi-on-tint: var(--md-on-primary-container);
+  --multi-accent: var(--md-primary);
+}
+
+.multi-mode-update .multi-controls {
+  --multi-tint: var(--md-tertiary-container);
+  --multi-on-tint: var(--md-on-tertiary-container);
+  --multi-accent: var(--md-tertiary);
+}
+
+@media (min-width: 840px) {
+  .multi {
+    --multi-gap: 12px;
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 24px;
+  }
+
+  .multi-controls {
+    align-content: start;
+  }
+}
+
+/* The page fills the screen exactly; nothing below it to scroll to. */
+.app-main:has(> .multi) {
+  padding-bottom: 0 !important;
+}
+
+/* Modes: the app's connected button group. On the tinted card the
+   unselected segments are quiet surfaces and the selected one takes the
+   strong color of its mode. Labels only, so four fit on a phone. */
+
+.multi-modes .btn-group-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  font: var(--md-label-large-emphasized);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--md-on-surface);
+  background: color-mix(in srgb, var(--md-surface) 70%, transparent);
+}
+
+.multi-modes .btn-group-item.is-selected {
+  color: var(--md-on-success);
+  background: var(--md-success);
+}
+
+.multi-modes[data-mode='discard'] .btn-group-item.is-selected {
+  color: var(--md-on-error);
+  background: var(--md-error);
+}
+
+.multi-modes[data-mode='create'] .btn-group-item.is-selected {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+
+.multi-modes[data-mode='update'] .btn-group-item.is-selected {
+  color: var(--md-on-tertiary);
+  background: var(--md-tertiary);
+}
+
+/* Aussondern: one line of warning; the red card does the rest. */
+
+.multi-alarm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px;
+  font: var(--md-label-large-emphasized);
+}
+
+/* Rows of fields and icon buttons, all 48 px */
+
+.multi-row {
+  display: flex;
+  align-items: center;
+  gap: var(--multi-gap);
+  min-width: 0;
+}
+
+.multi-row > .icon-btn {
+  flex-shrink: 0;
+}
+
+.multi-field {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  color: var(--md-on-surface);
+  background: var(--md-surface);
+  border-radius: var(--md-shape-md);
+  /* The ring is drawn inside, so focus does not move anything. */
+  box-shadow: inset 0 0 0 1px transparent;
+  cursor: text;
+  transition: box-shadow var(--md-motion-effects-fast);
+}
+
+.multi-field.is-grow {
+  flex: 1;
+}
+
+.multi-field.has-icon {
+  padding-inline-start: 44px;
+}
+
+/* The tag field is the main control of the screen. */
+.multi-field.is-large {
+  height: 56px;
+  border-radius: var(--md-shape-lg);
+}
+
+.multi-field.is-large :is(input, select) {
+  height: 32px;
+  font: var(--md-title-large);
+}
+
+.multi-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--multi-accent);
+}
+
+.multi-field.is-invalid {
+  box-shadow: inset 0 0 0 2px var(--md-error);
+}
+
+.multi-field.is-invalid .multi-field-label {
+  color: var(--md-error);
+}
+
+.multi-field-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--md-on-surface-variant);
+}
+
+.multi-field-label {
+  font: var(--md-label-small);
+  color: var(--md-on-surface-variant);
+}
+
+.multi-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  font: var(--md-body-large);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.multi-field select option {
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-high);
+}
+
+.multi-field input[type='month'] {
+  width: 132px;
+}
+
+.multi-field input::placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 1;
+}
+
+.multi-field input:disabled::placeholder {
+  color: var(--md-error);
+}
+
+/* Tag IDs are codes: even digit widths, no letter spacing tricks. */
+.multi-tag {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Toggles on the tinted card: a plain surface when off, the mode's strong
+   color when on. Same height as the tag field. */
+.multi-toggle.icon-btn {
+  width: 56px;
+  height: 56px;
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface);
+  border-radius: var(--md-shape-lg);
+  box-shadow: none;
+}
+
+.multi-toggle.icon-btn[aria-pressed='true'] {
+  color: var(--multi-tint);
+  background: var(--multi-accent);
+}
+
+.multi-failed.icon-btn {
+  box-shadow: inset 0 0 0 2px var(--md-error);
+}
+
+/* Camera strip */
+
+.multi-camera-view {
+  position: relative;
+  overflow: hidden;
+  height: 128px;
+  background: #000;
+  border-radius: var(--md-shape-md);
+}
+
+.multi-camera-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The decoder reads a centered square, 60 % of the shorter side. */
+.multi-camera-frame {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  left: 50%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 2px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--md-shape-sm);
+  pointer-events: none;
+}
+
+.multi-camera-frame.is-live {
+  border-color: rgb(255 255 255 / 0.95);
+}
+
+.multi-camera-frame.is-hit {
+  animation: multi-hit 500ms ease-out;
+}
+
+@keyframes multi-hit {
+  from {
+    border-color: var(--md-success);
+    box-shadow: 0 0 0 4px var(--md-success);
+  }
+}
+
+.multi-camera-starting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.multi-camera-torch {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}
+
+.multi-camera.is-problem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding-inline-start: 12px;
+  font: var(--md-label-large);
+  color: var(--md-on-error-container);
+  background: var(--md-error-container);
+  border-radius: var(--md-shape-md);
+}
+
+.multi-camera.is-problem > span {
+  flex: 1;
+}
+
+/* Last result: the one emphasized line of the controls. */
+
+.multi-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 12px;
+  font: var(--md-body-large);
+  color: var(--md-on-surface-variant);
+  background: color-mix(in srgb, var(--md-surface) 70%, transparent);
+  border-radius: var(--md-shape-md);
+  transition:
+    background-color var(--md-motion-effects-default),
+    color var(--md-motion-effects-default);
+}
+
+.multi-result strong {
+  flex-shrink: 0;
+  font: var(--md-title-medium-emphasized);
+}
+
+.multi-result-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-result:is(.is-success, .is-undone) {
+  color: var(--md-on-success-container);
+  background: var(--md-success-container);
+}
+
+.multi-result.is-warning {
+  color: var(--md-on-warning-container);
+  background: var(--md-warning-container);
+}
+
+.multi-result.is-error {
+  color: var(--md-on-error-container);
+  background: var(--md-error-container);
+}
+
+/* Fresh: the strong color for a moment. */
+.multi-result.is-fresh.is-success {
+  color: var(--md-on-success);
+  background: var(--md-success);
+}
+
+.multi-result.is-fresh.is-warning {
+  color: var(--md-on-warning);
+  background: var(--md-warning);
+}
+
+.multi-result.is-fresh.is-error {
+  color: var(--md-on-error);
+  background: var(--md-error);
+}
+
+/* Log: the rest of the height, a real list that scrolls on its own. */
+
+.multi-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.multi-log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.multi-tally {
+  flex: 1;
+  margin: 0;
+  font: var(--md-title-small-emphasized);
+  color: var(--md-on-surface);
+}
+
+.multi-tally-part.is-error {
+  color: var(--md-error);
+}
+
+.multi-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg);
+}
+
+.multi-entries {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg);
+  overscroll-behavior: contain;
+}
+
+/* Every row has the same shape: status icon, piece over one line of
+   details, and an action column that is always reserved. The row itself is
+   tinted by its status, so no tag takes width away from the text. */
+.multi-entry {
+  --multi-row-tint: var(--md-success-container);
+  --multi-row-accent: var(--md-success);
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 40px;
+  grid-template-areas:
+    'icon name action'
+    'icon sub action';
+  align-items: center;
+  column-gap: 12px;
+  min-height: 56px;
+  padding: 6px 4px 6px 12px;
+  background: color-mix(in srgb, var(--multi-row-tint) 45%, transparent);
+}
+
+.multi-entry.is-warning {
+  --multi-row-tint: var(--md-warning-container);
+  --multi-row-accent: var(--md-warning);
+}
+
+.multi-entry.is-error {
+  --multi-row-tint: var(--md-error-container);
+  --multi-row-accent: var(--md-error);
+}
+
+.multi-entry.is-undone {
+  --multi-row-tint: transparent;
+  --multi-row-accent: var(--md-on-surface-variant);
+}
+
+.multi-entry + .multi-entry {
+  border-top: 1px solid var(--md-surface);
+}
+
+.multi-entry-icon {
+  grid-area: icon;
+  color: var(--multi-row-accent);
+}
+
+.multi-entry-name {
+  grid-area: name;
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+}
+
+.multi-entry-sub {
+  grid-area: sub;
+  font: var(--md-body-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface-variant);
+}
+
+.multi-entry-name,
+.multi-entry-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-entry-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.multi-entry-name a:hover {
+  text-decoration: underline;
+}
+
+.multi-entry-name .md-icon {
+  margin-inline-start: 4px;
+  vertical-align: -3px;
+  color: var(--md-on-surface-variant);
+}
+
+.multi-entry-outcome {
+  font-weight: 700;
+  color: var(--multi-row-accent);
+}
+
+/* Always 40 px wide, with or without a button in it. */
+.multi-entry-action {
+  grid-area: action;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.multi-entry-action .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.multi-entry.is-undone .multi-entry-name {
+  color: var(--md-on-surface-variant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .multi-camera-frame.is-hit {
+    animation: none;
+  }
+
+  .multi-result {
+    transition: none;
+  }
+}

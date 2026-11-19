@@ -1,43 +1,70 @@
 import type { ReactNode } from 'react'
 import { Button, EmptyState, Icon } from '../../ui'
-import { stateLook, type GearState } from './status'
+import { stateLook, type GearState, type GearTone } from './status'
 import './gear.css'
 
-export interface StatePillProps {
-  state: GearState
-  /** Replaces the default label, e.g. "Fällig in 12 Tagen". */
-  children?: ReactNode
+/** The status icon at the start of a row. Each state has its own icon, so it never relies on color alone. */
+export function StateMark({ state }: { state: GearState }) {
+  const look = stateLook[state]
+  return <Icon name={look.icon} size={20} filled className={`gear-mark gear-ink-${look.tone}`} />
 }
 
-/** A status label with icon and text, so it never relies on color alone. */
-export function StatePill({ state, children }: StatePillProps) {
-  const look = stateLook[state]
-  return (
-    <span className={`gear-pill gear-tone-${look.tone}`}>
-      <Icon name={look.icon} size={16} />
-      <span>{children ?? look.label}</span>
-    </span>
+/** A status word in the color of its tone, e.g. "Überfällig". */
+export function StateWord({ tone, children }: { tone: GearTone; children: ReactNode }) {
+  return <span className={`gear-word gear-ink-${tone}`}>{children}</span>
+}
+
+export interface GearLineProps {
+  /** The icon column, usually a StateMark. */
+  mark: ReactNode
+  title: ReactNode
+  /** One line of details under the title. */
+  sub?: ReactNode
+  href?: string
+  onClick?: () => void
+  selected?: boolean
+  /** One trailing control, e.g. an icon button. */
+  action?: ReactNode
+}
+
+/**
+ * One item as a list row, the same shape everywhere: icon, title over one
+ * line of details, and a trailing column for an action. Put it in a
+ * `<ul className="gear-lines">`.
+ */
+export function GearLine({ mark, title, sub, href, onClick, selected = false, action }: GearLineProps) {
+  const body = (
+    <>
+      <span className="gear-line-mark">{mark}</span>
+      <span className="gear-line-title">{title}</span>
+      {sub && <span className="gear-line-sub">{sub}</span>}
+    </>
   )
-}
-
-/** The tonal shape at the start of a gear row. The shape differs per state as well. */
-export function StateTile({ state }: { state: GearState }) {
-  const look = stateLook[state]
   return (
-    <span className={`gear-tile gear-tile-${state} gear-tone-${look.tone}`} aria-hidden="true">
-      <Icon name={look.icon} size={22} />
-    </span>
+    <li className={selected ? 'gear-line is-selected' : 'gear-line'}>
+      {href ? (
+        <a className="gear-line-main is-link" href={href} aria-current={selected ? 'page' : undefined}>
+          {body}
+        </a>
+      ) : onClick ? (
+        <button type="button" className="gear-line-main is-link" onClick={onClick}>
+          {body}
+        </button>
+      ) : (
+        <span className="gear-line-main">{body}</span>
+      )}
+      {action && <span className="gear-line-action">{action}</span>}
+    </li>
   )
 }
 
 export interface LoadFailedProps {
   title?: string
-  children?: ReactNode
   onRetry: () => void
 }
 
 /** A failed load with a way to try again. */
-export function LoadFailed({ title = 'Fehler beim Laden', children, onRetry }: LoadFailedProps) {
+export function LoadFailed({ title = 'Laden fehlgeschlagen', onRetry }: LoadFailedProps) {
   return (
     <EmptyState
       icon="error"
@@ -47,9 +74,7 @@ export function LoadFailed({ title = 'Fehler beim Laden', children, onRetry }: L
           Erneut versuchen
         </Button>
       }
-    >
-      {children && <p>{children}</p>}
-    </EmptyState>
+    />
   )
 }
 

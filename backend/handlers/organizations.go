@@ -67,7 +67,7 @@ func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -81,7 +81,7 @@ func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 			err = tx.Commit()
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusCreated, org)
@@ -97,13 +97,13 @@ func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		err := db.QueryRowContext(r.Context(), `SELECT name, color, created_at FROM organizations WHERE id = $1`, org.ID).
 			Scan(&org.Name, &org.Color, &org.CreatedAt)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		stats, err := organizationStats(r.Context(), db, []int{org.ID})
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		org.Stats = *stats[org.ID]
@@ -117,20 +117,20 @@ func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 			 WHERE c.organization_id = $1
 			 ORDER BY c.date DESC, c.id DESC LIMIT 10`, org.ID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var c models.RecentCheck
 			if err := rows.Scan(&c.ID, &c.Date, &c.Result, &c.MaterialID, &c.MaterialName, &c.TagID, &c.CheckedByName); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			org.RecentChecks = append(org.RecentChecks, c)
 		}
 		if err := rows.Err(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, org)
@@ -157,7 +157,7 @@ func UpdateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 			org.Name, color, org.ID,
 		).Scan(&org.Color)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, org)
@@ -177,7 +177,7 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -186,7 +186,7 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		var name string
 		// The lock keeps a concurrent rename from slipping past the check.
 		if err := tx.QueryRowContext(r.Context(), `SELECT name FROM organizations WHERE id = $1 FOR UPDATE`, organizationID).Scan(&name); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if req.ConfirmName != name {
@@ -200,7 +200,7 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		// link table, which also points at the organization.
 		var hasLinks bool
 		if err := tx.QueryRowContext(r.Context(), `SELECT to_regclass('material_links') IS NOT NULL`).Scan(&hasLinks); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if hasLinks {
@@ -208,16 +208,16 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		for _, table := range tables {
 			if _, err := tx.ExecContext(r.Context(), `DELETE FROM `+table+` WHERE organization_id = $1`, organizationID); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 		}
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM organizations WHERE id = $1`, organizationID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -234,7 +234,7 @@ func ListMembers(getDB func() *sql.DB) http.HandlerFunc {
 			 JOIN users u ON u.id = m.user_id
 			 WHERE m.organization_id = $1 ORDER BY u.name, u.id`, currentOrganizationID(r))
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
@@ -243,7 +243,7 @@ func ListMembers(getDB func() *sql.DB) http.HandlerFunc {
 		for rows.Next() {
 			var m models.Member
 			if err := rows.Scan(&m.UserID, &m.Name, &m.Email, &m.Role, &m.JoinedAt); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			members = append(members, m)
@@ -298,7 +298,7 @@ func UpdateMember(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -310,7 +310,7 @@ func UpdateMember(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if (oldRole == RoleOwner || req.Role == RoleOwner) && currentRole(r) != RoleOwner {
@@ -323,11 +323,11 @@ func UpdateMember(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		if _, err := tx.ExecContext(r.Context(), `UPDATE memberships SET role = $1 WHERE organization_id = $2 AND user_id = $3`, req.Role, organizationID, targetID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -351,7 +351,7 @@ func RemoveMember(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -363,7 +363,7 @@ func RemoveMember(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if role == RoleOwner && !leaving && currentRole(r) != RoleOwner {
@@ -376,11 +376,11 @@ func RemoveMember(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM memberships WHERE organization_id = $1 AND user_id = $2`, organizationID, targetID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -397,7 +397,7 @@ func ListInvitations(getDB func() *sql.DB) http.HandlerFunc {
 			 WHERE organization_id = $1 AND accepted_at IS NULL AND expires_at > NOW()
 			 ORDER BY created_at DESC`, currentOrganizationID(r))
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
@@ -406,7 +406,7 @@ func ListInvitations(getDB func() *sql.DB) http.HandlerFunc {
 		for rows.Next() {
 			var inv models.Invitation
 			if err := rows.Scan(&inv.ID, &inv.Role, &inv.Email, &inv.CreatedAt, &inv.ExpiresAt); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			invitations = append(invitations, inv)
@@ -426,7 +426,7 @@ func CreateInvitation(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		token, hash, err := randomToken()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -437,7 +437,7 @@ func CreateInvitation(getDB func() *sql.DB) http.HandlerFunc {
 			hash, currentOrganizationID(r), inv.Role, inv.Email, currentUserID(r), inv.ExpiresAt,
 		).Scan(&inv.ID, &inv.CreatedAt)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusCreated, inv)
@@ -453,7 +453,7 @@ func DeleteInvitation(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		if _, err := getDB().ExecContext(r.Context(), `DELETE FROM invitations WHERE id = $1 AND organization_id = $2`, id, currentOrganizationID(r)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -514,14 +514,14 @@ func acceptInvitation(ctx context.Context, tx *sql.Tx, token string, userID int)
 	return org, err
 }
 
-func writeInvitationError(w http.ResponseWriter, err error) {
+func writeInvitationError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, errInvitationInvalid):
 		http.Error(w, err.Error(), http.StatusNotFound)
 	case errors.Is(err, errAlreadyMember):
 		http.Error(w, err.Error(), http.StatusConflict)
 	default:
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		serverError(w, r, err)
 	}
 }
 
@@ -537,7 +537,7 @@ func AcceptInvitation(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -547,7 +547,7 @@ func AcceptInvitation(getDB func() *sql.DB) http.HandlerFunc {
 			err = tx.Commit()
 		}
 		if err != nil {
-			writeInvitationError(w, err)
+			writeInvitationError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, org)

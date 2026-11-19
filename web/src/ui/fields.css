@@ -3,13 +3,17 @@
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 4px;
+  /* Keep label and control together at the top. Without this, a field that
+     is stretched to the height of a taller neighbour (one with a hint line)
+     spreads its rows, and the control drops below the neighbour's. */
+  align-content: start;
   min-width: 0;
 }
 
 .field-label {
   padding-inline-start: 4px;
-  font: var(--md-label-large);
+  font: var(--md-label-medium);
   color: var(--md-on-surface-variant);
   transition: color var(--md-motion-effects-fast);
 }
@@ -29,13 +33,13 @@
 .field select {
   width: 100%;
   min-width: 0;
-  min-height: 56px;
-  padding: 0 16px;
+  min-height: 48px;
+  padding: 0 14px;
   font: var(--md-body-large);
   color: var(--md-on-surface);
   background: var(--md-surface-container-highest);
   border: 0;
-  border-radius: var(--md-shape-lg);
+  border-radius: var(--md-shape-md);
   outline: 2px solid transparent;
   outline-offset: -2px;
   transition:
@@ -60,7 +64,7 @@
 .field select:focus {
   outline: 2px solid var(--md-primary);
   outline-offset: -2px;
-  border-radius: var(--md-shape-md);
+  border-radius: var(--md-shape-sm);
 }
 
 .field [aria-invalid='true'] {
@@ -79,12 +83,12 @@
 }
 
 .field-control.has-icon input {
-  padding-inline-start: 48px;
+  padding-inline-start: 44px;
 }
 
 .field-icon {
   position: absolute;
-  inset-inline-start: 14px;
+  inset-inline-start: 12px;
   color: var(--md-on-surface-variant);
   pointer-events: none;
 }
@@ -109,7 +113,7 @@
 }
 
 .field input[type='file'] {
-  padding: 10px 12px;
+  padding: 6px 8px;
   font: var(--md-body-medium);
 }
 
@@ -126,7 +130,7 @@
 }
 
 .field-note {
-  padding-inline-start: 16px;
+  padding-inline-start: 4px;
   font: var(--md-body-small);
   letter-spacing: 0.02em;
   color: var(--md-on-surface-variant);
@@ -227,8 +231,8 @@
 .switch-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 56px;
+  gap: 12px;
+  min-height: 48px;
 }
 
 .switch-row.is-disabled {

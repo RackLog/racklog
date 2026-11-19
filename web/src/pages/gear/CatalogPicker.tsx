@@ -14,6 +14,7 @@ import {
   type SelectOption,
 } from '../../ui'
 import { LoadFailed } from './bits'
+import { CategoryIcon } from './CategoryIcon'
 
 const ALL = 'all'
 /** Rows rendered at first and added each time the end of the list comes into view. */
@@ -200,7 +201,7 @@ export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
         </div>
 
         {failed && (
-          <LoadFailed onRetry={() => setAttempt((a) => a + 1)}>Der Katalog konnte nicht geladen werden.</LoadFailed>
+          <LoadFailed onRetry={() => setAttempt((a) => a + 1)} />
         )}
         {entries === null && !failed && (
           <div className="page-loading">
@@ -231,9 +232,7 @@ export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
                 </Button>
               </div>
             }
-          >
-            <p>Probier einen kürzeren Suchbegriff oder lege einen eigenen Typ an.</p>
-          </EmptyState>
+          />
         )}
 
         {groups.map((group) => (
@@ -243,6 +242,7 @@ export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
               {group.entries.map((entry) => (
                 <li key={entry.key}>
                   <button type="button" className="catalog-entry" onClick={() => onPick(entry)}>
+                    <CategoryIcon category={entry.category} className="catalog-entry-mark" />
                     <span className="catalog-entry-text">
                       <span className="catalog-entry-model">{entry.model}</span>
                       <span className="catalog-entry-meta">{describeEntry(entry)}</span>

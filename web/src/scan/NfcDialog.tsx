@@ -60,9 +60,7 @@ export function NfcDialog({ onResult, onClose }: NfcDialogProps) {
             <Icon name="nfc" size={40} />
           </span>
           <h3 className="scanner-problem-title">Tag nicht gelesen</h3>
-          <p className="scanner-problem-text">
-            Ist NFC am Gerät eingeschaltet und für den Browser erlaubt? Dann versuch es noch einmal.
-          </p>
+          <p className="scanner-problem-text">NFC eingeschaltet und erlaubt?</p>
         </div>
       ) : (
         <div className="scanner-nfc" aria-live="polite">
@@ -75,9 +73,7 @@ export function NfcDialog({ onResult, onClose }: NfcDialogProps) {
             </span>
           </span>
           <h3 className="scanner-problem-title">Bereit zum Lesen</h3>
-          <p className="scanner-problem-text">
-            Halte die Rückseite des Geräts ruhig an den Tag, bis es vibriert.
-          </p>
+
         </div>
       )}
     </ScanSurface>

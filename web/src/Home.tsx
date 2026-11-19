@@ -54,10 +54,7 @@ export function Home({ invitation, onLogout }: HomeProps) {
             </div>
           }
         >
-          <p>
-            Vielleicht ist der Server gerade nicht erreichbar. Ohne Verbindung öffnet sich RackLog nur
-            auf Geräten, auf denen du schon einmal angemeldet warst.
-          </p>
+          <p>Der Server ist vielleicht nicht erreichbar.</p>
         </EmptyState>
       </main>
     )

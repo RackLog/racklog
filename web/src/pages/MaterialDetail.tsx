@@ -1,50 +1,46 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, deleteMaterial, getMaterial, removeMaterialFromGroup, setMaterialActive } from '../api'
+import { signal, unlockAudio } from '../feedback'
 import { checkResultLabel, formatDate, formatMonth, materialName } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { onSynced } from '../offline/sync'
 import { link, navigate } from '../route'
 import { useSession } from '../session'
-import { ScanAction } from '../shell/ScanAction'
-import type { Check, LinkedMaterial, MaterialDetail as Material, MaterialType } from '../types'
+import type { Check, CheckResult, LinkedMaterial, MaterialDetail as Material, MaterialType } from '../types'
 import {
   Button,
-  Card,
   ConfirmDialog,
   EmptyState,
   Icon,
   IconButton,
   Menu,
+  Notice,
   PageHeader,
   Skeleton,
   useSnackbar,
   type MenuEntry,
-  Notice,
 } from '../ui'
-import { LoadFailed, StatePill, StateTile } from './gear/bits'
+import { GearLine, LoadFailed, StateMark, StateWord } from './gear/bits'
+import { joinParts } from './gear/joinParts'
 import { CheckSheet } from './gear/CheckSheet'
-import { CheckTimeline, ProductCard } from './gear/DetailParts'
+import { CheckHistory, Fact, ProductFacts } from './gear/DetailParts'
 import { GearList } from './gear/GearList'
+import { GroupDialog } from './gear/GroupDialog'
+import { loadGroupMates, recordChecks, targetOf, type GroupMate, type RecordOutcome, type RecordTarget } from './gear/groupCheck'
+import { complete, describeOutcome, recorded } from './gear/groupText'
 import { invalidateGearList } from './gear/listStore'
-import {
-  daysFromToday,
-  gearStatus,
-  lifespanEnd,
-  relativeDays,
-  stateLook,
-  type GearStatus,
-} from './gear/status'
-import { hasProductData, SPLIT_QUERY, useMedia } from './gear/util'
+import { daysFromToday, gearStatus, lifespanEnd, relativeDays, stateLook, statusWord, type GearStatus } from './gear/status'
+import { dialogOpen, formatDateTime, SPLIT_QUERY, typingInField, useAudioUnlock, useMedia } from './gear/util'
 import { LinkMaterial } from './LinkMaterial'
 import { MaterialForm } from './MaterialForm'
 
-type Dialog = 'check' | 'edit' | 'link' | 'deactivate' | 'delete' | null
+type Dialog = 'check' | 'edit' | 'link' | 'deactivate' | 'delete' | 'leave' | null
 
 /**
- * One piece of gear, usually opened by scanning its tag. The top answers
- * "may I use this, and when is it due?"; below follow product data, the
- * inspection history and linked gear. From 1200 px the gear list stays
- * beside it.
+ * One piece of gear, usually opened by scanning its tag. The status card at
+ * the top answers "may I use this?" and records a passed inspection with one
+ * tap (or the "+" key); below follow the data, the inspection history and
+ * the group. From 1200 px the gear list stays beside it.
  */
 export function MaterialDetail({ id }: { id: number }) {
   const split = useMedia(SPLIT_QUERY)
@@ -62,8 +58,12 @@ export function MaterialDetail({ id }: { id: number }) {
 const newestFirst = (checks: Check[]): Check[] =>
   [...checks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
 
+/** The linked pieces as the page knows them; null when unknown (offline). */
+const knownLinks = (material: Material): GroupMate[] | null =>
+  material.history_missing ? null : (material.linked_materials ?? [])
+
 function GearDetail({ id, split }: { id: number; split: boolean }) {
-  const { can, path } = useSession()
+  const { can, path, me, organization } = useSession()
   const canEdit = can('inspector')
   const types = useMaterialTypes()
   const snackbar = useSnackbar()
@@ -74,11 +74,17 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   const [dialog, setDialog] = useState<Dialog>(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [passing, setPassing] = useState(false)
+  // The group question of a one-tap pass.
+  const [ask, setAsk] = useState<{ mates: GroupMate[]; groupName?: string } | null>(null)
+  const [unlinking, setUnlinking] = useState<LinkedMaterial | null>(null)
+
+  useAudioUnlock()
 
   useEffect(() => {
     // Opened from further down a list (or by a scan), start at the top.
-    window.scrollTo(0, 0)
-  }, [])
+    if (!split) window.scrollTo(0, 0)
+  }, [id, split])
 
   useEffect(() => {
     let cancelled = false
@@ -101,6 +107,81 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
 
   // Inspections recorded offline have reached the server: show its version.
   useEffect(() => onSynced(() => setVersion((v) => v + 1)), [])
+
+  /** Tells what was recorded, with sound, and shows the new state. */
+  function announce(outcome: RecordOutcome, result: CheckResult, group: boolean, name: string) {
+    const done = complete(outcome)
+    signal(done ? 'success' : recorded(outcome) > 0 ? 'warning' : 'error')
+    snackbar.show(
+      group || !done
+        ? describeOutcome(outcome, result)
+        : outcome.queued.length > 0
+          ? `Prüfung für „${name}“ auf diesem Gerät gespeichert, wird später übertragen.`
+          : result === 'Passed'
+            ? `Prüfung gespeichert: „${name}“ bestanden.`
+            : `„${name}“ ausgesondert und deaktiviert.`,
+    )
+    if (recorded(outcome) > 0) {
+      reload()
+      invalidateGearList()
+    }
+  }
+
+  /** Records "Bestanden" now for the given pieces. */
+  async function recordPass(target: Material, targets: RecordTarget[], group: boolean) {
+    setPassing(true)
+    try {
+      const outcome = await recordChecks(targets, 'Passed', group ? new Date().toISOString() : undefined, {
+        inspector: { id: me.user.id, name: me.user.name },
+      })
+      announce(outcome, 'Passed', group, materialName(target))
+    } finally {
+      setPassing(false)
+      setAsk(null)
+    }
+  }
+
+  /** One tap: a passed inspection now. Linked gear asks about the group first. */
+  async function pass() {
+    const current = material
+    if (!current || current.id !== id || passing) return
+    unlockAudio()
+    if (current.group_id !== undefined || current.has_links) {
+      setPassing(true)
+      try {
+        const found = await loadGroupMates(current, organization.id, knownLinks(current))
+        if (found && found.mates.length > 0) {
+          setAsk({ mates: found.mates, groupName: found.groupName })
+          return
+        }
+      } catch {
+        // The group could not be read: record this piece only, like the sheet does offline.
+      } finally {
+        setPassing(false)
+      }
+    }
+    await recordPass(current, [targetOf(current)], false)
+  }
+
+  // "+" records a pass, once per press. Registered once; it reads the
+  // current page through a ref, and does nothing while the focus is in a
+  // field or any dialog or menu is open.
+  const passKey = useRef<() => void>(() => undefined)
+  useEffect(() => {
+    passKey.current = () => {
+      if (canEdit && material?.active && material.id === id && !passing && dialog === null && ask === null) void pass()
+    }
+  })
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== '+' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (typingInField(event.target) || dialogOpen() || document.querySelector('[role="menu"]')) return
+      event.preventDefault()
+      passKey.current()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   function open(next: Dialog) {
     setActionError(null)
@@ -134,14 +215,12 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
             title="Nicht gefunden"
             action={
               <Button variant="tonal" href={listHref}>
-                Zur Materialliste
+                Zur Liste
               </Button>
             }
-          >
-            <p>Dieses Material gibt es in dieser Organisation nicht, oder es wurde gelöscht.</p>
-          </EmptyState>
+          />
         ) : (
-          <LoadFailed onRetry={reload}>Das Material konnte nicht geladen werden.</LoadFailed>
+          <LoadFailed onRetry={reload} />
         )}
       </div>
     )
@@ -155,14 +234,16 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   const latest = checks[0] as Check | undefined
   const status = gearStatus(material, type, latest?.result)
   const linked = material.linked_materials ?? []
-  const grouped = material.group_id !== undefined
+  const groupId = material.group_id ?? linked[0]?.group_id
+  const grouped = groupId !== undefined
+  const canCheck = canEdit && material.active
 
   const setActive = (active: boolean) =>
     run(async () => {
       setMaterial(await setMaterialActive(id, active))
       invalidateGearList()
       snackbar.show(active ? `„${name}“ ist wieder aktiv.` : `„${name}“ deaktiviert.`)
-    }, 'Der Status konnte nicht geändert werden.')
+    }, 'Status nicht geändert.')
 
   const remove = () =>
     run(async () => {
@@ -170,18 +251,20 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
       invalidateGearList()
       snackbar.show(`„${name}“ gelöscht.`)
       navigate(path('/material'))
-    }, 'Das Material konnte nicht gelöscht werden.')
+    }, 'Nicht gelöscht.')
 
-  /** Takes a piece of gear out of the group. Groups below two members dissolve. */
-  async function unlink(other: LinkedMaterial) {
+  /** Takes a piece out of the group, after the confirmation. Groups below two members dissolve. */
+  async function unlink(piece: { id: number; name: string }, group: number) {
     setBusy(true)
     try {
-      await removeMaterialFromGroup(other.id, other.group_id)
-      snackbar.show(`Verknüpfung mit „${materialName(other)}“ gelöst.`)
+      await removeMaterialFromGroup(piece.id, group)
+      snackbar.show(`„${piece.name}“ aus der Gruppe gelöst.`)
       reload()
       invalidateGearList()
+      setUnlinking(null)
+      setDialog(null)
     } catch {
-      snackbar.show('Die Verknüpfung konnte nicht gelöst werden.')
+      setActionError('Nicht gelöst.')
     } finally {
       setBusy(false)
     }
@@ -191,180 +274,165 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
     ...(material.active
       ? [{ key: 'link', label: 'Mit Material verknüpfen', icon: 'add-link' as const, onSelect: () => open('link') }]
       : []),
+    ...(grouped
+      ? [{ key: 'leave', label: 'Aus Gruppe lösen', icon: 'link-off' as const, onSelect: () => open('leave') }]
+      : []),
     material.active
       ? { key: 'deactivate', label: 'Deaktivieren', icon: 'block', onSelect: () => open('deactivate') }
-      : {
-          key: 'activate',
-          label: 'Wieder aktivieren',
-          icon: 'restart-alt',
-          onSelect: () => void setActive(true),
-        },
+      : { key: 'activate', label: 'Wieder aktivieren', icon: 'restart-alt', onSelect: () => void setActive(true) },
     'divider',
     { key: 'delete', label: 'Löschen', icon: 'delete', danger: true, onSelect: () => open('delete') },
   ]
-
-  const canCheck = canEdit && material.active
 
   return (
     <div className="gear-detail">
       <PageHeader
         title={name}
         back={back}
-        subtitle={
-          <span className="gear-detail-sub">
-            <span>{material.material_type_name}</span>
-            {material.tag_id && (
-              <span className="gear-mono gear-tag">
-                <Icon name="sell" size={16} />
-                {material.tag_id}
-              </span>
-            )}
-          </span>
-        }
+        subtitle={joinParts(
+          material.material_type_name,
+          material.tag_id ? <span className="gear-mono">{material.tag_id}</span> : 'ohne Tag',
+        )}
         actions={
           canEdit && (
             <>
-              <Button variant="tonal" icon="edit" onClick={() => open('edit')}>
-                Bearbeiten
-              </Button>
+              <IconButton icon="edit" label="Bearbeiten" onClick={() => open('edit')} />
               <Menu
                 label="Weitere Aktionen"
                 align="end"
                 items={menuItems}
-                trigger={(props) => (
-                  <IconButton icon="more-vert" label="Weitere Aktionen" variant="tonal" {...props} />
-                )}
+                trigger={(props) => <IconButton icon="more-vert" label="Weitere Aktionen" {...props} />}
               />
             </>
           )
         }
       />
 
-      <StatusHero
+      <StatusCard
         status={status}
         type={type}
         latest={latest}
         productionDate={material.production_date}
         active={material.active}
-        action={
-          canCheck ? (
-            <Button size="lg" icon="fact-check" onClick={() => open('check')}>
+      >
+        {canCheck ? (
+          <>
+            <Button
+              size="lg"
+              icon="check"
+              className="gear-pass"
+              busy={passing}
+              title="Taste +"
+              aria-keyshortcuts="+"
+              onClick={() => void pass()}
+            >
+              Bestanden
+            </Button>
+            <Button size="lg" variant="tonal" icon="fact-check" onClick={() => open('check')} disabled={passing}>
               Prüfung erfassen
             </Button>
-          ) : canEdit && !material.active ? (
-            <Button variant="tonal" icon="restart-alt" busy={busy} onClick={() => void setActive(true)}>
-              Wieder aktivieren
-            </Button>
-          ) : null
-        }
-      />
-
-      <Card title="Stammdaten">
-        <dl className="gear-facts">
-          <div className="gear-fact">
-            <dt>Tag-ID</dt>
-            {material.tag_id ? <dd className="gear-mono">{material.tag_id}</dd> : <dd>Kein Tag</dd>}
-          </div>
-          <div className="gear-fact">
-            <dt>Materialtyp</dt>
-            <dd>{material.material_type_name}</dd>
-          </div>
-          <div className="gear-fact">
-            <dt>Hergestellt</dt>
-            <dd>{material.production_date ? formatMonth(material.production_date) : 'Keine Angabe'}</dd>
-          </div>
-          <div className="gear-fact">
-            <dt>Erfasst am</dt>
-            <dd>{formatDate(material.created_at)}</dd>
-          </div>
-          {material.info && (
-            <div className="gear-fact gear-fact-wide">
-              <dt>Notiz</dt>
-              <dd>{material.info}</dd>
-            </div>
-          )}
-        </dl>
-      </Card>
-
-      {type && hasProductData(type) && <ProductCard type={type} typesHref={link(path('/typen'))} />}
-
-      <Card
-        title="Prüfhistorie"
-        subtitle={checks.length > 0 ? `${checks.length} ${checks.length === 1 ? 'Prüfung' : 'Prüfungen'}` : undefined}
-      >
-        {material.history_missing && (
-          <Notice variant="info">
-            Ohne Verbindung ist von diesem Material nur der Listeneintrag auf dem Gerät. Frühere
-            Prüfungen und verknüpfte Teile erscheinen, sobald der Server wieder erreichbar ist.
-          </Notice>
-        )}
-        {(!material.history_missing || checks.length > 0) && <CheckTimeline checks={checks} />}
-      </Card>
-
-      {((material.active && canEdit) || linked.length > 0) && (
-        <Card
-          title="Gehört zusammen mit"
-          subtitle={linked.length > 0 ? 'Teile, die zusammen verwendet und geprüft werden.' : undefined}
-          actions={
-            material.active &&
-            canEdit && (
-              <Button size="sm" variant="tonal" icon="add-link" onClick={() => open('link')}>
-                Verknüpfen
-              </Button>
-            )
-          }
-        >
-          {linked.length === 0 ? (
-            <p className="muted">
-              Nicht verknüpft. Verknüpfe Teile, die zusammen geprüft werden, zum Beispiel die
-              Karabiner eines Verbindungsmittels.
-            </p>
-          ) : (
-            <ul className="gear-rows gear-linked">
-              {linked.map((other) => (
-                <LinkedRow
-                  key={other.id}
-                  other={other}
-                  type={types?.find((t) => t.name === other.material_type_name)}
-                  href={link(path(`/material/${other.id}`))}
-                  onUnlink={canEdit ? () => void unlink(other) : undefined}
-                  busy={busy}
-                />
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
-
-      {canCheck && (
-        // Phones: the main action floats at the bottom, within thumb reach,
-        // next to the scan button (which the shell's own FAB would cover).
-        <div className="gear-dock">
-          <Button size="lg" icon="fact-check" className="gear-dock-main" onClick={() => open('check')}>
-            Prüfung erfassen
+          </>
+        ) : canEdit && !material.active ? (
+          <Button variant="tonal" icon="restart-alt" busy={busy} onClick={() => void setActive(true)}>
+            Wieder aktivieren
           </Button>
-          <ScanAction variant="compact" />
-        </div>
+        ) : null}
+      </StatusCard>
+
+      <section className="gear-section" aria-labelledby="gear-history-title">
+        <h2 id="gear-history-title" className="gear-section-title">
+          Prüfhistorie
+          {checks.length > 0 && (
+            <span className="gear-section-count">
+              {checks.length} {checks.length === 1 ? 'Prüfung' : 'Prüfungen'}
+            </span>
+          )}
+        </h2>
+        {material.history_missing && (
+          <Notice variant="info">Ohne Verbindung ist von diesem Material nur der Listeneintrag auf dem Gerät.</Notice>
+        )}
+        {(!material.history_missing || checks.length > 0) && <CheckHistory checks={checks} />}
+      </section>
+
+      {linked.length > 0 && (
+        <section className="gear-section" aria-labelledby="gear-group-title">
+          <h2 id="gear-group-title" className="gear-section-title">
+            {linked.find((l) => l.group_name)?.group_name ? 'Gruppe' : 'Gehört zusammen mit'}
+            <span className="gear-section-count">{linked.length + 1} Teile</span>
+            {material.active && canEdit && (
+              <IconButton icon="add-link" label="Verknüpfen" size="sm" className="gear-section-action" onClick={() => open('link')} />
+            )}
+          </h2>
+          <ul className="gear-lines">
+            {linked.map((other) => (
+              <LinkedRow
+                key={other.id}
+                other={other}
+                type={types?.find((t) => t.name === other.material_type_name)}
+                href={link(path(`/material/${other.id}`))}
+                onUnlink={
+                  canEdit
+                    ? () => {
+                        setActionError(null)
+                        setUnlinking(other)
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </ul>
+          {canEdit && (
+            <Button variant="text" size="sm" icon="link-off" onClick={() => open('leave')}>
+              Dieses Teil aus der Gruppe lösen
+            </Button>
+          )}
+        </section>
       )}
+
+      <section className="gear-section" aria-labelledby="gear-data-title">
+        <h2 id="gear-data-title" className="gear-section-title">
+          Daten
+        </h2>
+        <dl className="gear-facts">
+          <Fact label="Tag-ID">{material.tag_id ? <span className="gear-mono">{material.tag_id}</span> : 'Kein Tag'}</Fact>
+          <Fact label="Typ">{material.material_type_name}</Fact>
+          <Fact label="Hergestellt">{material.production_date ? formatMonth(material.production_date) : '–'}</Fact>
+          <Fact label="Erfasst">{formatDate(material.created_at)}</Fact>
+          {material.info && (
+            <Fact label="Notiz" wide>
+              {material.info}
+            </Fact>
+          )}
+          {type && <ProductFacts type={type} />}
+        </dl>
+      </section>
 
       {dialog === 'check' && (
         <CheckSheet
-          materialId={id}
-          materialName={name}
-          grouped={grouped}
+          material={material}
           onClose={() => setDialog(null)}
-          onSaved={(result, queued) => {
-            setDialog(null)
-            snackbar.show(
-              queued
-                ? `Prüfung für „${name}“ auf diesem Gerät gespeichert. Sie wird übertragen, sobald der Server erreichbar ist.`
-                : result === 'Passed'
-                  ? `Prüfung gespeichert: „${name}“ bestanden.`
-                  : `„${name}“ ausgesondert und deaktiviert.`,
-            )
+          onPartlySaved={() => {
             reload()
             invalidateGearList()
           }}
+          onSaved={({ result, outcome, group }) => {
+            setDialog(null)
+            announce(outcome, result, group, name)
+          }}
+        />
+      )}
+
+      {ask && (
+        <GroupDialog
+          result="Passed"
+          scanned={material}
+          mates={ask.mates.map((piece) => ({ piece }))}
+          groupName={ask.groupName}
+          types={types}
+          busy={passing}
+          onOnly={() => void recordPass(material, [targetOf(material)], false)}
+          onAll={() => void recordPass(material, [targetOf(material), ...ask.mates.map(targetOf)], true)}
+          onCancel={() => setAsk(null)}
         />
       )}
 
@@ -389,11 +457,35 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
           onSaved={(saved) => {
             setMaterial(saved)
             setDialog(null)
-            snackbar.show('Änderungen gespeichert.')
+            snackbar.show('Gespeichert.')
             invalidateGearList()
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={unlinking !== null}
+        title={`„${unlinking ? materialName(unlinking) : ''}“ aus der Gruppe lösen?`}
+        confirmLabel="Lösen"
+        busy={busy}
+        error={actionError}
+        onConfirm={() => unlinking && void unlink({ id: unlinking.id, name: materialName(unlinking) }, unlinking.group_id)}
+        onCancel={() => setUnlinking(null)}
+      >
+        Eine Gruppe mit nur einem Teil löst sich auf.
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={dialog === 'leave'}
+        title={`„${name}“ aus der Gruppe lösen?`}
+        confirmLabel="Lösen"
+        busy={busy}
+        error={actionError}
+        onConfirm={() => groupId !== undefined && void unlink({ id: material.id, name }, groupId)}
+        onCancel={() => setDialog(null)}
+      >
+        Eine Gruppe mit nur einem Teil löst sich auf.
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={dialog === 'deactivate'}
@@ -404,9 +496,7 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         onConfirm={() => setActive(false)}
         onCancel={() => setDialog(null)}
       >
-        „{name}“ gilt danach als nicht mehr im Einsatz
-        {grouped ? ' und wird aus seiner Gruppe entfernt' : ''}. Die Prüfhistorie bleibt erhalten, und
-        du kannst es jederzeit wieder aktivieren.
+        Nicht mehr im Einsatz{grouped ? ', wird aus der Gruppe entfernt' : ''}. Die Historie bleibt.
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -419,119 +509,76 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         onConfirm={remove}
         onCancel={() => setDialog(null)}
       >
-        „{name}“ wird mit seiner gesamten Prüfhistorie endgültig gelöscht. Das lässt sich nicht
-        rückgängig machen. Für ausgesondertes Material ist Deaktivieren meist die bessere Wahl, weil
-        die Nachweise erhalten bleiben.
+        „{name}“ und seine Prüfhistorie werden endgültig gelöscht.
       </ConfirmDialog>
     </div>
   )
 }
 
-interface StatusHeroProps {
+interface StatusCardProps {
   status: GearStatus
   type: MaterialType | undefined
   latest: Check | undefined
   productionDate: string
   active: boolean
-  action: ReactNode
+  /** The actions: pass, the inspection sheet, or reactivation. */
+  children: ReactNode
 }
 
-/** The answer to "may I use this, and when is it due?" in one tonal block. */
-function StatusHero({ status, type, latest, productionDate, active, action }: StatusHeroProps) {
+/** The answer to "may I use this, and when is it due?" with the actions, in one tinted card. */
+function StatusCard({ status, type, latest, productionDate, active, children }: StatusCardProps) {
   const look = stateLook[status.state]
   const days = status.days
-  let headline: string
-  let sentence: string
-  switch (status.state) {
-    case 'overdue':
-      headline = 'Prüfung überfällig'
-      sentence =
-        days !== null
-          ? `Fällig war sie ${days === -1 ? 'gestern' : `vor ${-days} Tagen`}. Erst nach einer bestandenen Prüfung wieder verwenden.`
-          : 'Erst nach einer bestandenen Prüfung wieder verwenden.'
-      break
-    case 'due-soon':
-      headline = days === 0 ? 'Heute fällig' : 'Bald fällig'
-      sentence = days !== null && days > 0 ? `Die nächste Prüfung ist ${relativeDays(days)} fällig.` : 'Die Prüfung ist heute fällig.'
-      break
-    case 'ok':
-      headline = 'Einsatzbereit'
-      sentence = days !== null ? `Die nächste Prüfung ist ${relativeDays(days)} fällig.` : ''
-      break
-    case 'no-interval':
-      headline = latest ? 'Im Einsatz' : 'Noch nicht geprüft'
-      sentence = type
-        ? `Für „${type.name}“ ist kein Prüfintervall festgelegt.`
-        : 'Für diesen Typ ist kein Prüfintervall festgelegt.'
-      break
-    case 'discarded':
-      headline = 'Ausgesondert'
-      sentence = 'Nicht mehr verwenden. Das Teil wurde bei einer Prüfung ausgesondert.'
-      break
-    case 'inactive':
-      headline = 'Nicht im Einsatz'
-      sentence = 'Das Teil ist deaktiviert und wird nicht mehr geprüft.'
-      break
+  const headline: Record<GearStatus['state'], string> = {
+    overdue: 'Überfällig',
+    'due-soon': days === 0 ? 'Heute fällig' : 'Bald fällig',
+    ok: 'Einsatzbereit',
+    'no-interval': latest ? 'Im Einsatz' : 'Noch nicht geprüft',
+    discarded: 'Ausgesondert',
+    inactive: 'Nicht im Einsatz',
   }
 
   const end = active ? lifespanEnd(productionDate, type?.lifespan_years) : null
   const endDays = end ? daysFromToday(end) : null
   const monthYear = end?.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+  const next =
+    !active
+      ? '–'
+      : status.next
+        ? `${formatDate(status.next.toISOString())}${days !== null ? ` · ${relativeDays(days)}` : ''}`
+        : type?.check_interval_days
+          ? 'nach der ersten Prüfung'
+          : 'kein Intervall'
 
   return (
-    <section className={`gear-hero gear-tone-${look.tone}`} aria-labelledby="gear-hero-title">
-      <div className="gear-hero-head">
-        <span className={`gear-hero-icon gear-tile-${status.state}`} aria-hidden="true">
-          <Icon name={look.icon} size={32} />
-        </span>
-        <div className="gear-hero-text">
-          <h2 id="gear-hero-title" className="gear-hero-title">
-            {headline}
-          </h2>
-          {sentence && <p className="gear-hero-sentence">{sentence}</p>}
-        </div>
-      </div>
-
-      <dl className="gear-hero-dates">
-        <div className="gear-hero-date">
-          <dt>Letzte Prüfung</dt>
-          <dd className="gear-hero-value">{latest ? formatDate(latest.date) : '–'}</dd>
-          {latest && (
-            <dd className="gear-hero-note">
-              {checkResultLabel[latest.result]}
-              {latest.checked_by_name ? ` · ${latest.checked_by_name}` : ''}
-            </dd>
-          )}
-        </div>
-        <div className="gear-hero-date">
-          <dt>Nächste Prüfung</dt>
-          <dd className="gear-hero-value">
-            {active && status.next ? formatDate(status.next.toISOString()) : '–'}
+    <section className={`gear-status gear-tone-${look.tone}`} aria-labelledby="gear-status-title">
+      <h2 id="gear-status-title" className="gear-status-title">
+        <Icon name={look.icon} size={28} filled />
+        <span>{headline[status.state]}</span>
+      </h2>
+      <dl className="gear-status-dates">
+        <div>
+          <dt>Letzte</dt>
+          <dd>
+            {latest
+              ? joinParts(formatDateTime(latest.date), checkResultLabel[latest.result], latest.checked_by_name)
+              : '–'}
           </dd>
-          <dd className="gear-hero-note">
-            {!active
-              ? 'Nicht mehr nötig'
-              : days !== null
-                ? relativeDays(days)
-                : type?.check_interval_days
-                  ? 'Nach der ersten Prüfung'
-                  : 'Kein Intervall'}
-          </dd>
+        </div>
+        <div>
+          <dt>Nächste</dt>
+          <dd>{next}</dd>
         </div>
       </dl>
-
       {end && endDays !== null && endDays < 365 && (
-        <p className="gear-hero-warning">
-          <Icon name="warning" size={20} />
+        <p className="gear-status-warning">
+          <Icon name="warning" size={18} filled />
           <span>
-            {endDays < 0
-              ? `Die Lebensdauer laut Hersteller ist seit ${monthYear} abgelaufen.`
-              : `Die Lebensdauer laut Hersteller endet im ${monthYear}.`}
+            {endDays < 0 ? `Lebensdauer seit ${monthYear} abgelaufen` : `Lebensdauer endet ${monthYear}`}
           </span>
         </p>
       )}
-
-      {action && <div className="gear-hero-action">{action}</div>}
+      {children && <div className="gear-status-actions">{children}</div>}
     </section>
   )
 }
@@ -541,45 +588,25 @@ interface LinkedRowProps {
   type: MaterialType | undefined
   href: string
   onUnlink?: () => void
-  busy: boolean
 }
 
-function LinkedRow({ other, type, href, onUnlink, busy }: LinkedRowProps) {
+function LinkedRow({ other, type, href, onUnlink }: LinkedRowProps) {
   const status = gearStatus(other, type)
   const name = materialName(other)
-  const attention = status.state === 'overdue' || status.state === 'inactive' || status.state === 'due-soon'
   return (
-    <li className="gear-row">
-      <a className="gear-row-link" href={href}>
-        <StateTile state={status.state} />
-        <span className="gear-row-text">
-          <span className="gear-row-title">{name}</span>
-          <span className="gear-row-meta">
-            {other.material_type_name}
-            {other.alt_name && other.tag_id && (
-              <>
-                {' · '}
-                <span className="gear-mono">{other.tag_id}</span>
-              </>
-            )}
-          </span>
-        </span>
-        {attention && (
-          <span className="gear-row-side">
-            <StatePill state={status.state} />
-          </span>
-        )}
-      </a>
-      {onUnlink && (
-        <IconButton
-          icon="link-off"
-          label={`Verknüpfung mit ${name} lösen`}
-          className="gear-row-action"
-          disabled={busy}
-          onClick={onUnlink}
-        />
+    <GearLine
+      href={href}
+      mark={<StateMark state={status.state} />}
+      title={name}
+      sub={joinParts(
+        <StateWord key="s" tone={stateLook[status.state].tone}>
+          {statusWord(status, Boolean(other.last_check_date))}
+        </StateWord>,
+        other.material_type_name,
+        other.alt_name && other.tag_id && <span className="gear-mono">{other.tag_id}</span>,
       )}
-    </li>
+      action={onUnlink && <IconButton icon="link-off" label={`${name} aus der Gruppe lösen`} onClick={onUnlink} />}
+    />
   )
 }
 
@@ -587,17 +614,7 @@ function DetailSkeleton({ back }: { back?: { href: string; label: string } }) {
   return (
     <div className="gear-detail" aria-busy="true">
       <PageHeader title="Material" back={back} />
-      <div className="gear-hero gear-tone-neutral">
-        <div className="gear-hero-head">
-          <Skeleton shape="circle" width={64} height={64} />
-          <div className="gear-hero-text">
-            <Skeleton width="50%" height={28} />
-            <Skeleton width="80%" />
-          </div>
-        </div>
-        <Skeleton shape="rect" height={64} />
-      </div>
-      <Skeleton shape="rect" height={160} />
+      <Skeleton shape="rect" height={168} />
       <Skeleton shape="rect" height={220} />
     </div>
   )

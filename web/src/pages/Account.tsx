@@ -28,7 +28,7 @@ export function AccountPage() {
 
       <Card>
         <div className="account-identity">
-          <Avatar name={user.name} size="xl" decorative />
+          <Avatar name={user.name} decorative />
           <div className="account-identity-text">
             <h2 className="account-identity-name">{user.name}</h2>
             <p className="account-identity-email">{user.email}</p>
@@ -40,7 +40,7 @@ export function AccountPage() {
               </span>
             )}
           </div>
-          <Button variant="tonal" icon="logout" onClick={signOut}>
+          <Button variant="tonal" size="sm" icon="logout" onClick={signOut}>
             Abmelden
           </Button>
         </div>
@@ -54,15 +54,14 @@ export function AccountPage() {
         actions={
           me.organizations.length > 0 && (
             <Button variant="text" size="sm" href={link('/organisationen')}>
-              Alle mit Kennzahlen
+              Kennzahlen
             </Button>
           )
         }
       >
         {me.organizations.length === 0 ? (
-          <p className="muted">
-            Du gehörst noch zu keiner Organisation.{' '}
-            <a href={link('/organisationen')}>Organisation anlegen oder beitreten</a>
+          <p className="muted md-body-medium">
+            Noch keine. <a href={link('/organisationen')}>Anlegen oder beitreten</a>
           </p>
         ) : (
           <List>
@@ -70,17 +69,12 @@ export function AccountPage() {
               <ListItem
                 key={o.id}
                 href={link(orgPath(o.id, '/uebersicht'))}
-                leading={<Avatar name={o.name} color={o.color} shape="square" decorative />}
+                leading={<Avatar name={o.name} color={o.color} shape="square" size="sm" decorative />}
                 title={o.name}
                 detail={roleLabel[o.role]}
               />
             ))}
           </List>
-        )}
-        {me.organizations.length > 0 && (
-          <p className="muted md-body-medium">
-            Verlassen kannst du eine Organisation auf ihrer Team-Seite.
-          </p>
         )}
       </Card>
     </>
@@ -113,11 +107,11 @@ function ProfileForm() {
   }
 
   return (
-    <Card title="Name" subtitle="So sehen dich die anderen Mitglieder, auch bei deinen Prüfungen.">
+    <Card>
       <form className="stack" onSubmit={submit}>
-        <div className="form-grid cols-2">
+        <div className="inline-form">
           <TextField
-            label="Dein Name"
+            label="Name"
             value={name}
             onChange={setName}
             minLength={2}
@@ -125,21 +119,11 @@ function ProfileForm() {
             required
             autoComplete="name"
           />
-          <TextField
-            label="E-Mail-Adresse"
-            value={me.user.email}
-            onChange={() => undefined}
-            readOnly
-            hint="Mit ihr meldest du dich an. Sie lässt sich nicht ändern."
-            type="email"
-          />
-        </div>
-        {error && <Notice variant="error">Der Name konnte nicht gespeichert werden.</Notice>}
-        <div className="actions">
-          <Button type="submit" busy={busy} disabled={unchanged || name.trim().length < 2} icon="check">
+          <Button type="submit" busy={busy} disabled={unchanged || name.trim().length < 2}>
             Speichern
           </Button>
         </div>
+        {error && <Notice variant="error">Der Name konnte nicht gespeichert werden.</Notice>}
       </form>
     </Card>
   )
@@ -183,10 +167,7 @@ function PasswordForm() {
   }
 
   return (
-    <Card
-      title="Passwort"
-      subtitle="Nach der Änderung werden deine anderen Geräte innerhalb von 15 Minuten abgemeldet. Dieses Gerät bleibt angemeldet."
-    >
+    <Card title="Passwort">
       <form className="stack" onSubmit={submit}>
         {/* Lets password managers attach the new password to the right account. */}
         <input type="text" name="username" autoComplete="username" value={me.user.email} readOnly hidden />
@@ -210,7 +191,7 @@ function PasswordForm() {
             onChange={setNext}
             autoComplete="new-password"
             required
-            hint="Mindestens 8 Zeichen."
+            placeholder="mindestens 8 Zeichen"
             error={
               tooShort && triedSubmit
                 ? 'Mindestens 8 Zeichen.'
@@ -220,7 +201,7 @@ function PasswordForm() {
             }
           />
           <TextField
-            label="Neues Passwort wiederholen"
+            label="Wiederholen"
             type="password"
             value={repeat}
             onChange={setRepeat}
@@ -231,7 +212,7 @@ function PasswordForm() {
         </div>
         {error && <Notice variant="error">Das Passwort konnte nicht geändert werden.</Notice>}
         <div className="actions">
-          <Button type="submit" busy={busy} icon="lock" disabled={!current || !next || !repeat}>
+          <Button type="submit" busy={busy} disabled={!current || !next || !repeat}>
             Passwort ändern
           </Button>
         </div>

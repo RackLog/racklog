@@ -11,6 +11,10 @@
 services:
   racklog:
     networks: [default, proxy]
+    environment:
+      # Count login attempts per visitor, not per proxy. Only safe because
+      # RackLog is reached through the proxy alone.
+      TRUST_PROXY: "true"
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=${TRAEFIK_NETWORK:-proxy}"

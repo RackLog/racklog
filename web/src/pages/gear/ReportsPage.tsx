@@ -5,18 +5,18 @@ import { useDebounced } from '../../hooks'
 import type { Statistics } from '../../types'
 import {
   Button,
-  Card,
   Chip,
   EmptyState,
   Icon,
   Notice,
   PageHeader,
   Skeleton,
-  StatCard,
   TextField,
   useSnackbar,
 } from '../../ui'
-import { LoadFailed } from './bits'
+import { GearLine, LoadFailed, StateWord } from './bits'
+import { joinParts } from './joinParts'
+import { formatDateTime } from './util'
 import './gear.css'
 
 /** Offers a file to the browser as a download. */
@@ -39,12 +39,26 @@ interface Range {
   end: string
 }
 
-type PresetKey = 'year' | 'last-year' | 'twelve-months'
+type PresetKey = 'today' | 'thirty-days' | 'three-months' | 'year' | 'last-year' | 'twelve-months'
 
 function presetRange(key: PresetKey): Range {
   const now = new Date()
   const year = now.getFullYear()
   switch (key) {
+    case 'today':
+      return { start: today(), end: today() }
+    case 'thirty-days': {
+      // 30 days including today.
+      const start = new Date(now)
+      start.setDate(start.getDate() - 29)
+      return { start: isoDay(start), end: today() }
+    }
+    case 'three-months': {
+      const start = new Date(now)
+      start.setMonth(start.getMonth() - 3)
+      start.setDate(start.getDate() + 1)
+      return { start: isoDay(start), end: today() }
+    }
     case 'year':
       return { start: `${year}-01-01`, end: today() }
     case 'last-year':
@@ -58,7 +72,11 @@ function presetRange(key: PresetKey): Range {
   }
 }
 
+// Shortest first: what was inspected recently is what people look for most.
 const presets: { key: PresetKey; label: string }[] = [
+  { key: 'today', label: 'Heute' },
+  { key: 'thirty-days', label: 'Letzte 30 Tage' },
+  { key: 'three-months', label: 'Letzte 3 Monate' },
   { key: 'year', label: 'Dieses Jahr' },
   { key: 'last-year', label: 'Letztes Jahr' },
   { key: 'twelve-months', label: 'Letzte 12 Monate' },
@@ -72,7 +90,7 @@ const SHOWN_CHECKS = 30
  */
 export function Reports() {
   const snackbar = useSnackbar()
-  const [range, setRange] = useState<Range>(() => presetRange('year'))
+  const [range, setRange] = useState<Range>(() => presetRange('thirty-days'))
   const [title, setTitle] = useState('PSA-Prüfbericht')
   const [stats, setStats] = useState<{ key: string; data: Statistics } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -116,8 +134,8 @@ export function Reports() {
     } catch (err) {
       setPdfError(
         err instanceof ApiError && err.status === 404
-          ? 'In diesem Zeitraum gibt es keine Prüfungen, der Bericht wäre leer.'
-          : 'Der PDF-Bericht konnte nicht erstellt werden.',
+          ? 'Keine Prüfungen im Zeitraum.'
+          : 'PDF nicht erstellt.',
       )
     } finally {
       setPdfBusy(false)
@@ -140,86 +158,99 @@ export function Reports() {
 
   return (
     <>
-      <PageHeader title="Auswertung" subtitle="Prüfungen in einem Zeitraum und der PDF-Prüfbericht." />
+      <PageHeader title="Auswertung" />
 
-      <Card title="Zeitraum">
-        <div className="report-range">
-          <div className="gear-chips" role="group" aria-label="Schnellauswahl">
-            {presets.map((p) => (
-              <Chip
-                key={p.key}
-                variant="filter"
-                label={p.label}
-                selected={preset === p.key}
-                onClick={() => setRange(presetRange(p.key))}
-              />
-            ))}
-          </div>
-          <div className="report-dates">
-            <TextField
-              label="Von"
-              type="date"
-              max={range.end || today()}
-              value={range.start}
-              onChange={(start) => setRange((r) => ({ ...r, start }))}
-              required
+      <div className="gear-panel stack gear-tight">
+        <div className="gear-chips" role="group" aria-label="Zeitraum">
+          {presets.map((p) => (
+            <Chip
+              key={p.key}
+              variant="filter"
+              label={p.label}
+              selected={preset === p.key}
+              onClick={() => setRange(presetRange(p.key))}
             />
-            <TextField
-              label="Bis"
-              type="date"
-              min={range.start}
-              max={today()}
-              value={range.end}
-              onChange={(end) => setRange((r) => ({ ...r, end }))}
-              required
-            />
-          </div>
-          {range.start && range.end && range.start > range.end && (
-            <Notice variant="warning">Das Startdatum liegt nach dem Enddatum.</Notice>
-          )}
+          ))}
         </div>
-      </Card>
+        <div className="gear-pair">
+          <TextField
+            label="Von"
+            type="date"
+            max={range.end || today()}
+            value={range.start}
+            onChange={(start) => setRange((r) => ({ ...r, start }))}
+            required
+          />
+          <TextField
+            label="Bis"
+            type="date"
+            min={range.start}
+            max={today()}
+            value={range.end}
+            onChange={(end) => setRange((r) => ({ ...r, end }))}
+            required
+          />
+        </div>
+        {range.start && range.end && range.start > range.end && (
+          <Notice variant="warning">Start liegt nach dem Ende.</Notice>
+        )}
+        <form className="gear-field-with-action" onSubmit={pdf}>
+          <TextField label="Titel des PDF-Berichts" value={title} onChange={setTitle} maxLength={80} />
+          <Button
+            type="submit"
+            icon="download"
+            busy={pdfBusy}
+            disabled={!range.start || !range.end || range.start > range.end}
+          >
+            PDF
+          </Button>
+        </form>
+        {pdfError && <Notice variant="error">{pdfError}</Notice>}
+      </div>
 
-      {failed && (
-        <LoadFailed onRetry={() => setAttempt((a) => a + 1)}>
-          Die Auswertung konnte nicht geladen werden.
-        </LoadFailed>
-      )}
+      {failed && <LoadFailed onRetry={() => setAttempt((a) => a + 1)} />}
 
       {!failed && data === null && valid && (
-        <div className="report-stats" aria-busy="true">
-          <Skeleton shape="rect" height={104} />
-          <Skeleton shape="rect" height={104} />
-          <Skeleton shape="rect" height={104} />
+        <div className="stack gear-tight" aria-busy="true">
+          <Skeleton width="60%" />
+          <Skeleton shape="rect" height={160} />
         </div>
       )}
 
       {data && !failed && (
-        <div className={loading ? 'stack gear-rows is-stale' : 'stack'} aria-busy={loading || undefined}>
+        <div className={loading ? 'stack is-stale' : 'stack'} aria-busy={loading || undefined}>
           {data.summary.length === 0 ? (
-            <EmptyState icon="calendar-month" title="Keine Prüfungen">
-              <p>Zwischen {rangeLabel} wurde nichts geprüft. Wähle einen anderen Zeitraum.</p>
-            </EmptyState>
+            <EmptyState icon="calendar-month" title="Keine Prüfungen im Zeitraum" />
           ) : (
             <>
-              <div className="report-stats">
-                <StatCard label="Teile geprüft" icon="fact-check" value={totals.all} tone="primary" />
-                <StatCard label="Bestanden" icon="check-circle" value={totals.passed} tone="success" />
-                <StatCard
-                  label="Ausgesondert"
-                  icon="cancel"
-                  value={totals.discarded}
-                  tone={totals.discarded > 0 ? 'error' : 'neutral'}
-                />
-              </div>
+              <p className="gear-numbers" aria-label={`Prüfungen ${rangeLabel}`}>
+                <span className="gear-number">
+                  <Icon name="fact-check" size={18} className="gear-ink-neutral" />
+                  <strong>{totals.all}</strong> geprüft
+                </span>
+                <span className="gear-number">
+                  <Icon name="check-circle" size={18} filled className="gear-ink-success" />
+                  <strong>{totals.passed}</strong> bestanden
+                </span>
+                <span className="gear-number">
+                  <Icon name="cancel" size={18} filled className={totals.discarded > 0 ? 'gear-ink-error' : 'gear-ink-neutral'} />
+                  <strong>{totals.discarded}</strong> ausgesondert
+                </span>
+              </p>
 
-              <Card title="Nach Materialtyp" subtitle="Pro Teil zählt die letzte Prüfung im Zeitraum.">
+              <section className="gear-section" aria-labelledby="report-types-title">
+                <h2 id="report-types-title" className="gear-section-title">
+                  Nach Materialtyp
+                  <span className="gear-info" title="Pro Teil zählt die letzte Prüfung im Zeitraum.">
+                    <Icon name="info" size={18} label="Pro Teil zählt die letzte Prüfung im Zeitraum." />
+                  </span>
+                </h2>
                 <div className="report-table-wrap">
                   <table className="report-table">
                     <caption className="visually-hidden">Geprüfte Teile nach Materialtyp, {rangeLabel}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Materialtyp</th>
+                        <th scope="col">Typ</th>
                         <th scope="col" className="num">
                           <span className="report-long">Bestanden</span>
                           <span className="report-short" aria-hidden="true">
@@ -272,71 +303,56 @@ export function Reports() {
                     </tfoot>
                   </table>
                 </div>
-              </Card>
+              </section>
 
-              <Card title="Einzelne Prüfungen" subtitle={`${checks.length} im Zeitraum, neueste zuerst`}>
-                <ul className="gear-rows report-checks">
+              <section className="gear-section" aria-labelledby="report-checks-title">
+                <h2 id="report-checks-title" className="gear-section-title">
+                  Einzelne Prüfungen
+                  <span className="gear-section-count">{checks.length}</span>
+                </h2>
+                <ul className="gear-lines" aria-label="Prüfungen, neueste zuerst">
                   {shownChecks.map((check, index) => {
                     const passed = check.check_result === 'Passed'
                     return (
-                      <li key={`${check.tag_id}-${check.check_date}-${index}`} className="gear-row">
-                        <span className="gear-row-link">
-                          <span
-                            className={`gear-tile ${passed ? 'gear-tone-success' : 'gear-tile-overdue gear-tone-error'}`}
-                            aria-hidden="true"
-                          >
-                            <Icon name={passed ? 'check' : 'close'} size={22} />
-                          </span>
-                          <span className="gear-row-text">
-                            <span className={`gear-row-title${check.tag_id ? ' gear-mono' : ''}`}>
-                              {check.tag_id || 'Ohne Tag'}
-                            </span>
-                            <span className="gear-row-meta">{check.material_type}</span>
-                            <span className="gear-row-check">{formatDate(check.check_date)}</span>
-                          </span>
-                          <span className="gear-row-side">
-                            <span className={`gear-pill ${passed ? 'gear-tone-success' : 'gear-tone-error'}`}>
-                              {checkResultLabel[check.check_result] ?? check.check_result}
-                            </span>
-                          </span>
-                        </span>
-                      </li>
+                      <GearLine
+                        key={`${check.tag_id}-${check.check_date}-${index}`}
+                        mark={
+                          <Icon
+                            name={passed ? 'check-circle' : 'cancel'}
+                            size={20}
+                            filled
+                            className={`gear-mark gear-ink-${passed ? 'success' : 'error'}`}
+                          />
+                        }
+                        title={<span className={check.tag_id ? 'gear-mono' : undefined}>{check.tag_id || 'Ohne Tag'}</span>}
+                        sub={joinParts(
+                          <StateWord key="r" tone={passed ? 'success' : 'error'}>
+                            {checkResultLabel[check.check_result] ?? check.check_result}
+                          </StateWord>,
+                          <time key="t" dateTime={check.check_date}>
+                            {formatDateTime(check.check_date)}
+                          </time>,
+                          check.material_type,
+                        )}
+                      />
                     )
                   })}
                 </ul>
                 {checks.length > SHOWN_CHECKS && (
-                  <div>
-                    <Button
-                      variant="text"
-                      icon={allChecks ? 'expand-less' : 'expand-more'}
-                      onClick={() => setAllChecks(!allChecks)}
-                    >
-                      {allChecks ? 'Weniger anzeigen' : `Alle ${checks.length} anzeigen`}
-                    </Button>
-                  </div>
+                  <Button
+                    variant="text"
+                    size="sm"
+                    icon={allChecks ? 'expand-less' : 'expand-more'}
+                    onClick={() => setAllChecks(!allChecks)}
+                  >
+                    {allChecks ? 'Weniger' : `Alle ${checks.length}`}
+                  </Button>
                 )}
-              </Card>
+              </section>
             </>
           )}
         </div>
       )}
-
-      <Card title="PDF-Prüfbericht" subtitle={`Alle Prüfungen von ${rangeLabel} zum Ausdrucken oder Ablegen.`}>
-        <form className="stack" onSubmit={pdf}>
-          <TextField label="Titel des Berichts" value={title} onChange={setTitle} maxLength={80} />
-          {pdfError && <Notice variant="error">{pdfError}</Notice>}
-          <div className="actions">
-            <Button
-              type="submit"
-              icon="download"
-              busy={pdfBusy}
-              disabled={!range.start || !range.end || range.start > range.end}
-            >
-              PDF herunterladen
-            </Button>
-          </div>
-        </form>
-      </Card>
     </>
   )
 }

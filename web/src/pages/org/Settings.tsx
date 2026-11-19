@@ -11,7 +11,6 @@ import { useSession } from '../../session'
 import type { Member, OrgStats } from '../../types'
 import {
   applyTheme,
-  Avatar,
   Button,
   Card,
   ColorPicker,
@@ -32,11 +31,11 @@ import './org.css'
  * preview, and for owners the deletion of the whole organization.
  */
 export function Settings() {
-  const { organization, can } = useSession()
+  const { can } = useSession()
 
   return (
     <>
-      <PageHeader title="Einstellungen" subtitle={organization.name} />
+      <PageHeader title="Einstellungen" />
       <GeneralSettings />
       {can('owner') ? <DangerZone /> : <OwnersOnly />}
     </>
@@ -96,10 +95,10 @@ function GeneralSettings() {
   }
 
   return (
-    <Card title="Name und Farbe" subtitle="So erscheint die Organisation für alle Mitglieder.">
+    <Card>
       <form className="stack" onSubmit={submit}>
         <TextField
-          label="Name der Organisation"
+          label="Name"
           value={name}
           onChange={setName}
           minLength={2}
@@ -107,27 +106,11 @@ function GeneralSettings() {
           required
           autoComplete="organization"
         />
-        <div className="stack">
-          <div>
-            <h3 className="md-title-small">Farbe</h3>
-            <p className="muted md-body-medium">
-              Die ganze App färbt sich in dieser Organisation danach ein. So sieht jeder sofort, wo
-              er gerade ist.
-            </p>
-          </div>
+        <div className="settings-color">
+          <span className="field-label" aria-hidden="true">
+            Farbe
+          </span>
           <ColorPicker label="Farbe der Organisation" value={color} onChange={setColor} />
-          <div className="settings-preview" aria-live="polite">
-            <Avatar name={name.trim() || organization.name} color={color} shape="square" size="lg" decorative />
-            <span className="settings-preview-chip">
-              <Icon name="palette" size={18} />
-              {color ? color : 'Standard'}
-            </span>
-            <span className="settings-preview-text">
-              {color === organization.color
-                ? 'Das ist die gespeicherte Farbe.'
-                : 'Vorschau: Speichere, damit alle Mitglieder die neue Farbe sehen.'}
-            </span>
-          </div>
         </div>
         {error && <Notice variant="error">{error}</Notice>}
         <div className="actions">
@@ -151,18 +134,16 @@ function OwnersOnly() {
   const owners = (data ?? []).filter((m: Member) => m.role === 'owner')
 
   return (
-    <section className="danger-zone" aria-labelledby="danger-title">
-      <h2 id="danger-title">
-        <Icon name="lock" />
-        Organisation löschen
-      </h2>
-      <p className="muted">
-        Das können nur Inhaber.
-        {data === undefined && !failed && ' '}
-        {owners.length > 0 &&
-          ` ${owners.length === 1 ? 'Inhaber ist' : 'Inhaber sind'} ${owners.map((o) => o.name).join(', ')}.`}
-      </p>
-      {data === undefined && !failed && <Skeleton width={200} />}
+    <section className="danger-row" aria-labelledby="danger-title">
+      <Icon name="lock" size={20} className="danger-row-icon" />
+      <span className="danger-row-text">
+        <span id="danger-title">Löschen nur durch Inhaber</span>
+        {data === undefined && !failed ? (
+          <Skeleton width={160} />
+        ) : (
+          owners.length > 0 && <span className="danger-row-sub">{owners.map((o) => o.name).join(', ')}</span>
+        )}
+      </span>
     </section>
   )
 }
@@ -211,29 +192,14 @@ function DangerZone() {
   const gear = stats ? stats.active + stats.inactive : null
 
   return (
-    <section className="danger-zone" aria-labelledby="danger-title">
-      <h2 id="danger-title">
-        <Icon name="warning" />
+    <section className="danger-row" aria-labelledby="danger-title">
+      <Icon name="warning" size={20} className="danger-row-icon" />
+      <span className="danger-row-text" id="danger-title">
         Organisation löschen
-      </h2>
-      <p>Damit wird „{organization.name}“ mit allem, was dazugehört, endgültig gelöscht:</p>
-      <ul className="danger-list">
-        <li>{gear === null || gear === 0 ? 'alles Material' : `${plural(gear, 'Teil', 'Teile')} Material`} mit allen Prüfungen und Gruppen,</li>
-        <li>alle Materialtypen und offenen Einladungen,</li>
-        <li>
-          die Mitgliedschaft {stats ? `aller ${stats.members} Mitglieder` : 'aller Mitglieder'}. Ihre
-          Konten bleiben bestehen.
-        </li>
-      </ul>
-      <p>
-        <strong>Das lässt sich nicht rückgängig machen.</strong> Lade dir vorher in der Auswertung
-        einen Bericht herunter, wenn du die Prüfungen aufbewahren musst.
-      </p>
-      <div className="actions">
-        <Button variant="error" icon="delete" onClick={() => setOpen(true)}>
-          Organisation löschen
-        </Button>
-      </div>
+      </span>
+      <Button variant="error" size="sm" icon="delete" onClick={() => setOpen(true)}>
+        Löschen
+      </Button>
 
       <Modal
         open={open}
@@ -258,9 +224,21 @@ function DangerZone() {
         }
       >
         <form id={formId} className="stack" onSubmit={submit}>
+          <p>„{organization.name}“ wird endgültig gelöscht, mit</p>
+          <ul className="danger-list">
+            <li>
+              {gear === null || gear === 0 ? 'allem Material' : `${plural(gear, 'Teil', 'Teilen')} Material`}{' '}
+              samt Prüfungen und Gruppen,
+            </li>
+            <li>allen Materialtypen und offenen Einladungen,</li>
+            <li>
+              der Mitgliedschaft {stats ? `aller ${stats.members} Mitglieder` : 'aller Mitglieder'} (ihre
+              Konten bleiben).
+            </li>
+          </ul>
           <p>
-            Alles Material, alle Prüfungen und alle Mitgliedschaften von „{organization.name}“
-            werden gelöscht. Das lässt sich nicht rückgängig machen.
+            <strong>Das lässt sich nicht rückgängig machen.</strong> Brauchst du die Prüfungen, lade
+            vorher in der Auswertung den Bericht herunter.
           </p>
           <TextField
             label={`Gib zur Bestätigung „${organization.name}“ ein`}

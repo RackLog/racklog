@@ -101,7 +101,7 @@ func GetMaterialTypes(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		rows, err := db.Query("SELECT "+materialTypeColumns+" FROM material_type WHERE organization_id = $1 ORDER BY name", organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer rows.Close()
@@ -110,7 +110,7 @@ func GetMaterialTypes(getDB func() *sql.DB) http.HandlerFunc {
 		for rows.Next() {
 			mt, err := scanMaterialType(rows)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 			types = append(types, mt)
@@ -140,7 +140,7 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			RETURNING `+materialTypeColumns,
 			append([]any{organizationID}, materialTypeArgs(req)...)...))
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		json.NewEncoder(w).Encode(mt)
@@ -169,7 +169,7 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			WHERE id = $1 AND organization_id = $2`,
 			append([]any{id, organizationID}, materialTypeArgs(req)...)...)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusOK)
@@ -187,7 +187,7 @@ func DeleteMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 		id, _ := strconv.Atoi(chi.URLParam(r, "id"))
 		_, err := db.Exec("DELETE FROM material_type WHERE id = $1 AND organization_id = $2", id, organizationID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusOK)

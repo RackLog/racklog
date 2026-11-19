@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"github.com/RackLog/racklog/backend/database"
 	"github.com/RackLog/racklog/backend/handlers"
 	"log"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -32,10 +34,19 @@ func main() {
 		dbSource = "./data/0materials.db"
 	}
 
-	// "racklog import-rfidmanager ..." imports instead of serving.
-	if len(os.Args) > 1 && os.Args[1] == importCommand {
-		if err := runLegacyImport(dbDriver, dbSource, os.Args[2:]); err != nil {
-			log.Fatalf("Import failed: %v", err)
+	// With a command as first argument the server does that and exits.
+	if len(os.Args) > 1 {
+		var err error
+		switch os.Args[1] {
+		case importCommand:
+			err = runLegacyImport(dbDriver, dbSource, os.Args[2:])
+		case resetPasswordCommand:
+			err = runResetPassword(dbDriver, dbSource, os.Args[2:])
+		default:
+			err = fmt.Errorf("unknown command %q, there are %s and %s", os.Args[1], importCommand, resetPasswordCommand)
+		}
+		if err != nil {
+			log.Fatal(err)
 		}
 		return
 	}
@@ -104,13 +115,21 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 	r.Use(middleware.Recoverer)
 
 	r.Route("/api", func(r chi.Router) {
-		// Public: no login needed.
+		// Public: no login needed. Each client address gets a limited number
+		// of attempts, see handlers/ratelimit.go.
 		r.Get("/config", handlers.GetConfig())
-		r.Post("/login", handlers.Login(getDB))
-		r.Post("/register", handlers.Register(getDB))
-		r.Post("/refresh", handlers.Refresh(getDB))
-		r.Post("/logout", handlers.Logout(getDB))
-		r.Get("/invitations/lookup", handlers.LookupInvitation(getDB))
+		r.Group(func(r chi.Router) {
+			r.Use(handlers.RateLimit(20, time.Minute))
+			r.Post("/login", handlers.Login(getDB))
+			r.Post("/register", handlers.Register(getDB))
+			r.Get("/invitations/lookup", handlers.LookupInvitation(getDB))
+		})
+		r.Group(func(r chi.Router) {
+			// The web app asks for a new access token every few minutes.
+			r.Use(handlers.RateLimit(120, time.Minute))
+			r.Post("/refresh", handlers.Refresh(getDB))
+			r.Post("/logout", handlers.Logout(getDB))
+		})
 
 		// Signed in, but not tied to one organization.
 		r.Group(func(r chi.Router) {
@@ -121,7 +140,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Post("/me/password", handlers.ChangePassword(getDB))
 			r.Get("/me/overview", handlers.Overview(getDB))
 			r.Post("/organizations", handlers.CreateOrganization(getDB))
-			r.Post("/invitations/accept", handlers.AcceptInvitation(getDB))
+			r.With(handlers.RateLimit(20, time.Minute)).Post("/invitations/accept", handlers.AcceptInvitation(getDB))
 		})
 
 		// Inside the organization named by the X-Organization-ID header. The

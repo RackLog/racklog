@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -27,6 +28,7 @@ import (
 	"github.com/RackLog/racklog/backend/models"
 	"github.com/RackLog/racklog/backend/validation"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/lib/pq"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -40,9 +42,13 @@ const (
 var roleRank = map[string]int{RoleViewer: 1, RoleInspector: 2, RoleAdmin: 3, RoleOwner: 4}
 
 const (
-	accessTokenDuration  = 15 * time.Minute
+	accessTokenDuration = 15 * time.Minute
+	// A session ends after this long without use. Using it, which the web
+	// app does at least every accessTokenDuration, starts the time anew.
 	refreshTokenDuration = 30 * 24 * time.Hour
-	refreshCookie        = "refresh_token"
+	// However much it is used, a session ends this long after the login.
+	maxSessionDuration = 365 * 24 * time.Hour
+	refreshCookie      = "refresh_token"
 
 	// minJWTSecretLength is the shortest JWT_SECRET the server accepts.
 	minJWTSecretLength = 32
@@ -55,6 +61,7 @@ var (
 	adminPassword     string
 	allowRegistration bool
 	secureCookies     bool
+	trustProxy        bool
 )
 
 func init() {
@@ -69,6 +76,7 @@ func LoadConfig() {
 	adminPassword = os.Getenv("ADMIN_PASS")
 	allowRegistration = os.Getenv("ALLOW_REGISTRATION") == "true"
 	secureCookies = os.Getenv("COOKIE_SECURE") == "true"
+	trustProxy = os.Getenv("TRUST_PROXY") == "true"
 }
 
 // ValidateConfig reports whether the settings are usable. There is
@@ -163,6 +171,25 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 
+// serverError answers a request that failed for a reason the client cannot
+// fix. The error goes to the log and not to the client, because it may name
+// tables, columns or values of the database.
+func serverError(w http.ResponseWriter, r *http.Request, err error) {
+	var pqErr *pq.Error
+	if errors.As(err, &pqErr) {
+		switch pqErr.Code {
+		case "23505": // unique_violation
+			http.Error(w, "this exists already", http.StatusConflict)
+			return
+		case "23503": // foreign_key_violation
+			http.Error(w, "this is still in use", http.StatusConflict)
+			return
+		}
+	}
+	log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+	http.Error(w, "internal server error", http.StatusInternalServerError)
+}
+
 func getEnv(key, fallback string) string {
 	if value, ok := os.LookupEnv(key); ok {
 		return value
@@ -186,6 +213,42 @@ func currentRole(r *http.Request) string {
 func currentOrganizationID(r *http.Request) int {
 	id, _ := r.Context().Value("organization_id").(int)
 	return id
+}
+
+// ResetPassword gives a user a new random password and ends all their
+// sessions. It is for the command line: RackLog sends no email, so this is
+// how someone who forgot their password gets back in. The user should change
+// the password after signing in.
+func ResetPassword(db *sql.DB, email string) (password string, err error) {
+	b := make([]byte, 12)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	password = hex.EncodeToString(b)
+	hash, err := hashPassword(password)
+	if err != nil {
+		return "", err
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+
+	var userID int
+	err = tx.QueryRow(`UPDATE users SET password_hash = $1 WHERE email = $2 RETURNING id`, hash, normalizeEmail(email)).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("there is no user with the email address %s", normalizeEmail(email))
+	}
+	if err != nil {
+		return "", err
+	}
+	if _, err := tx.Exec(`DELETE FROM sessions WHERE user_id = $1`, userID); err != nil {
+		return "", err
+	}
+	failedLogins.reset(normalizeEmail(email))
+	return password, tx.Commit()
 }
 
 // --- sessions and tokens ---------------------------------------------------
@@ -256,6 +319,11 @@ func startSession(w http.ResponseWriter, db *sql.DB, userID int, status int) {
 // attempt takes equally long whether or not the account exists.
 var dummyPasswordHash, _ = bcrypt.GenerateFromPassword([]byte("no such user"), bcrypt.DefaultCost)
 
+// Wrong passwords per email address, whichever address they come from. This
+// is what stops someone who guesses from many addresses at once. It counts
+// unknown email addresses too, so that it does not tell which ones exist.
+var failedLogins = newRateLimiter(10, 15*time.Minute)
+
 // Login signs a user in with email and password.
 func Login(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -265,29 +333,39 @@ func Login(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		db := getDB()
+		email := normalizeEmail(req.Email)
+
+		if blocked, wait := failedLogins.blocked(email); blocked {
+			tooManyRequests(w, wait)
+			return
+		}
 
 		var userID int
 		var hash string
-		err := db.QueryRowContext(r.Context(), `SELECT id, password_hash FROM users WHERE email = $1`, normalizeEmail(req.Email)).Scan(&userID, &hash)
+		err := db.QueryRowContext(r.Context(), `SELECT id, password_hash FROM users WHERE email = $1`, email).Scan(&userID, &hash)
 		if errors.Is(err, sql.ErrNoRows) {
 			bcrypt.CompareHashAndPassword(dummyPasswordHash, []byte(req.Password))
+			failedLogins.allow(email)
 			http.Error(w, "invalid credentials", http.StatusUnauthorized)
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)) != nil {
+			failedLogins.allow(email)
 			http.Error(w, "invalid credentials", http.StatusUnauthorized)
 			return
 		}
+		failedLogins.reset(email)
 
 		startSession(w, db, userID, http.StatusOK)
 	}
 }
 
-// Refresh issues a new access token for the session in the refresh cookie.
+// Refresh issues a new access token for the session in the refresh cookie and
+// extends the session, so that someone who keeps using the app stays signed in.
 func Refresh(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie(refreshCookie)
@@ -297,11 +375,19 @@ func Refresh(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		var userID int
+		var expires time.Time
 		err = getDB().QueryRowContext(r.Context(),
-			`SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > NOW()`, hashToken(cookie.Value),
-		).Scan(&userID)
-		if err != nil {
+			`UPDATE sessions SET expires_at = LEAST($2::timestamptz, created_at + make_interval(secs => $3))
+			 WHERE token_hash = $1 AND expires_at > NOW()
+			 RETURNING user_id, expires_at`,
+			hashToken(cookie.Value), time.Now().Add(refreshTokenDuration), maxSessionDuration.Seconds(),
+		).Scan(&userID, &expires)
+		if errors.Is(err, sql.ErrNoRows) {
 			http.Error(w, "invalid or expired session", http.StatusUnauthorized)
+			return
+		}
+		if err != nil {
+			serverError(w, r, err)
 			return
 		}
 
@@ -310,6 +396,7 @@ func Refresh(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "failed to generate token", http.StatusInternalServerError)
 			return
 		}
+		setRefreshCookie(w, cookie.Value, expires)
 		writeJSON(w, http.StatusOK, LoginResponse{AccessToken: accessToken, ExpiresIn: int64(accessTokenDuration.Seconds())})
 	}
 }
@@ -361,7 +448,7 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 		db := getDB()
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -378,22 +465,22 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 				http.Error(w, "an account with this email already exists", http.StatusConflict)
 				return
 			}
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if invited {
 			if _, err := acceptInvitation(r.Context(), tx, req.InvitationToken, userID); err != nil {
-				writeInvitationError(w, err)
+				writeInvitationError(w, r, err)
 				return
 			}
 		} else if _, err := createOrganization(r.Context(), tx, req.OrganizationName, "", userID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		startSession(w, db, userID, http.StatusCreated)
@@ -416,7 +503,7 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 
 		organizations, err := userOrganizations(r.Context(), db, user.ID)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -458,7 +545,7 @@ func Overview(getDB func() *sql.DB) http.HandlerFunc {
 		db := getDB()
 		organizations, err := userOrganizations(r.Context(), db, currentUserID(r))
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		ids := make([]int, len(organizations))
@@ -467,7 +554,7 @@ func Overview(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		stats, err := organizationStats(r.Context(), db, ids)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 
@@ -497,7 +584,7 @@ func UpdateProfile(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, user)
@@ -522,7 +609,7 @@ func ChangePassword(getDB func() *sql.DB) http.HandlerFunc {
 
 		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
@@ -535,7 +622,7 @@ func ChangePassword(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.CurrentPassword)) != nil {
@@ -544,7 +631,7 @@ func ChangePassword(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		if _, err := tx.ExecContext(r.Context(), `UPDATE users SET password_hash = $1 WHERE id = $2`, newHash, userID); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		// Without a cookie there is no session to keep, so all of them end.
@@ -553,11 +640,11 @@ func ChangePassword(getDB func() *sql.DB) http.HandlerFunc {
 			keep = hashToken(cookie.Value)
 		}
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2`, userID, keep); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		if err := tx.Commit(); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			serverError(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -617,7 +704,7 @@ func RequireOrganization(getDB func() *sql.DB) func(http.Handler) http.Handler {
 				return
 			}
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				serverError(w, r, err)
 				return
 			}
 

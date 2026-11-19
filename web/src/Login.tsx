@@ -108,9 +108,6 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
         <form className="login-form" onSubmit={submit}>
           <header className="login-header">
             <h1>{registering ? 'Konto anlegen' : 'Anmelden'}</h1>
-            <p className="muted">
-              {registering ? 'Willkommen bei RackLog.' : 'Schön, dass du wieder da bist.'}
-            </p>
           </header>
 
           {canSwitch && (
@@ -136,18 +133,13 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           )}
           {invited && (
             <Notice>
-              Du bist eingeladen, „{invite.organization_name}“ als {roleLabel[invite.role]}{' '}
-              beizutreten.{' '}
-              {registering
-                ? 'Lege dafür ein Konto an.'
-                : 'Melde dich an, um die Einladung anzunehmen.'}
+              Einladung zu „{invite.organization_name}“ als {roleLabel[invite.role]}
             </Notice>
           )}
 
           {registering && (
             <TextField
               label="Dein Name"
-              hint="Er steht später bei den Prüfungen, die du erfasst."
               name="name"
               autoComplete="name"
               value={name}
@@ -169,7 +161,7 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           />
           <TextField
             label="Passwort"
-            hint={registering ? 'Mindestens 8 Zeichen.' : undefined}
+            placeholder={registering ? 'mindestens 8 Zeichen' : undefined}
             name="password"
             type="password"
             autoComplete={registering ? 'new-password' : 'current-password'}
@@ -182,7 +174,6 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           {registering && !invited && (
             <TextField
               label="Name deiner Organisation"
-              hint="Zum Beispiel dein Verein, deine Halle oder deine Firma."
               value={organization}
               onChange={setOrganization}
               minLength={2}
@@ -193,7 +184,7 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
 
           {error && <Notice variant="error">{error}</Notice>}
 
-          <Button type="submit" size="lg" busy={busy} trailingIcon="arrow-forward">
+          <Button type="submit" busy={busy} trailingIcon="arrow-forward">
             {registering ? 'Konto anlegen' : 'Anmelden'}
           </Button>
           {isNative() && onChangeServer && (

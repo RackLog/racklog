@@ -7,7 +7,6 @@ import { NewOrganizationDialog } from '../shell/NewOrganizationDialog'
 import type { OrganizationOverview, OrgStats, UserOrganization } from '../types'
 import {
   Avatar,
-  Badge,
   Button,
   Card,
   Chip,
@@ -15,7 +14,6 @@ import {
   Icon,
   PageHeader,
   Skeleton,
-  StatCard,
   TextField,
 } from '../ui'
 import { LoadError } from './org/LoadError'
@@ -65,17 +63,10 @@ export function Organizations() {
     <>
       <PageHeader
         title="Organisationen"
-        subtitle={
-          totals && withOverdue > 0
-            ? `In ${plural(withOverdue, 'Organisation', 'Organisationen')} ist etwas überfällig.`
-            : totals && many
-              ? 'Überall ist alles geprüft.'
-              : 'Vereine, Hallen und Firmen, in denen du Mitglied bist.'
-        }
         actions={
           canCreate && (
-            <Button icon="add" onClick={() => setCreating(true)}>
-              Neue Organisation
+            <Button icon="add" size="sm" onClick={() => setCreating(true)} aria-label="Neue Organisation">
+              Neu
             </Button>
           )
         }
@@ -85,57 +76,31 @@ export function Organizations() {
         <LoadError onRetry={retry}>Die Kennzahlen konnten nicht geladen werden.</LoadError>
       )}
 
-      {many &&
-        (totals ? (
-          <div className="orgs-totals" aria-label="Summe über alle Organisationen" role="group">
-            <StatCard
-              label="Überfällig"
-              icon="warning"
-              value={totals.overdue}
-              tone={totals.overdue > 0 ? 'error' : 'success'}
-              trend={totals.overdue > 0 ? 'in allen zusammen' : 'Nichts überfällig'}
-            />
-            <StatCard
-              label="Fällig in 30 Tagen"
-              icon="event-upcoming"
-              value={totals.due_soon}
-              tone={totals.due_soon > 0 ? 'warning' : 'neutral'}
-            />
-            <StatCard label="Aktives Material" icon="inventory" value={totals.active} />
-            <StatCard label="Prüfungen (30 Tage)" icon="fact-check" value={totals.checks_30d} />
-          </div>
-        ) : (
-          !failed && (
-            <div className="orgs-totals" aria-hidden="true">
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} shape="rect" height={108} />
-              ))}
-            </div>
-          )
-        ))}
-
-      {many && withOverdue > 0 && withOverdue < me.organizations.length && (
+      {many && (totals || failed) && (
         <div className="orgs-toolbar">
-          <h2>{onlyOverdue ? 'Mit Überfälligem' : 'Alle, Dringendes zuerst'}</h2>
-          <Chip
-            variant="filter"
-            label="Nur mit Überfälligem"
-            selected={onlyOverdue}
-            onClick={() => setOnlyOverdue((v) => !v)}
-          />
+          {totals && <Totals totals={totals} />}
+          {withOverdue > 0 && withOverdue < me.organizations.length && (
+            <Chip
+              variant="filter"
+              label="Nur Überfälliges"
+              selected={onlyOverdue}
+              onClick={() => setOnlyOverdue((v) => !v)}
+            />
+          )}
         </div>
       )}
 
-      <ul className="orgs-grid">
+      <ul className="orgs-list">
         {shown
-          ? shown.map((o) => (
-              <OrganizationCard key={o.id} organization={o} stats={o.stats} />
-            ))
+          ? shown.map((o) => <OrganizationRow key={o.id} organization={o} stats={o.stats} />)
           : failed
-            ? me.organizations.map((o) => <OrganizationCard key={o.id} organization={o} />)
+            ? me.organizations.map((o) => <OrganizationRow key={o.id} organization={o} />)
             : me.organizations.map((o) => (
-                <li key={o.id} aria-hidden="true">
-                  <Skeleton shape="rect" height={204} />
+                <li key={o.id} className="orgs-row" aria-hidden="true">
+                  <Skeleton shape="rect" height={32} width={32} />
+                  <span className="orgs-row-text">
+                    <Skeleton lines={2} />
+                  </span>
                 </li>
               ))}
       </ul>
@@ -153,89 +118,93 @@ function sum(all: OrgStats[]): OrgStats {
   return total
 }
 
-interface OrganizationCardProps {
+/** The sums over all organizations, as one line. */
+function Totals({ totals }: { totals: OrgStats }) {
+  return (
+    <p className="orgs-totals" aria-label="Summe über alle Organisationen">
+      {totals.overdue > 0 ? (
+        <span className="orgs-num is-error">
+          <Icon name="warning" size={16} filled />
+          {totals.overdue} überfällig
+        </span>
+      ) : (
+        <span className="orgs-num is-success">
+          <Icon name="task-alt" size={16} />
+          nichts überfällig
+        </span>
+      )}
+      {totals.due_soon > 0 && (
+        <span className="orgs-num is-warning">
+          <Icon name="event-upcoming" size={16} />
+          {totals.due_soon} bald fällig
+        </span>
+      )}
+      <span className="orgs-num">{totals.active} aktiv</span>
+    </p>
+  )
+}
+
+interface OrganizationRowProps {
   organization: UserOrganization
   /** Missing when the numbers could not be loaded. */
   stats?: OrgStats
 }
 
-function OrganizationCard({ organization: o, stats }: OrganizationCardProps) {
+/**
+ * One organization: avatar, name, role and its numbers. The name links to
+ * the overview and covers the row; the overdue or due-soon count on the
+ * trailing side links to that filtered list.
+ */
+function OrganizationRow({ organization: o, stats }: OrganizationRowProps) {
   const material = orgPath(o.id, '/material')
-  const overdue = stats?.overdue ?? 0
 
-  let status = null
-  if (stats) {
-    if (stats.overdue > 0) {
-      status = (
-        <a className="orgs-card-status is-error" href={link(`${material}?ueberfaellig=1`)}>
-          <Icon name="warning" filled />
-          <span className="grow">
-            <strong>{stats.overdue}</strong> überfällig
-          </span>
-          <Icon name="arrow-forward" size={20} />
-        </a>
-      )
-    } else if (stats.due_soon > 0) {
-      status = (
-        <a className="orgs-card-status is-warning" href={link(`${material}?faellig=30`)}>
-          <Icon name="event-upcoming" />
-          <span className="grow">
-            <strong>{stats.due_soon}</strong> in 30 Tagen fällig
-          </span>
-          <Icon name="arrow-forward" size={20} />
-        </a>
-      )
-    } else if (stats.active > 0) {
-      status = (
-        <span className="orgs-card-status is-success">
-          <Icon name="task-alt" />
-          <span>Alles geprüft</span>
-        </span>
-      )
-    } else {
-      status = (
-        <span className="orgs-card-status">
-          <Icon name="inventory" />
-          <span>Noch kein Material im Einsatz</span>
-        </span>
-      )
-    }
+  let trailing = null
+  if (stats && stats.overdue > 0) {
+    trailing = (
+      <a
+        className="orgs-row-status is-error"
+        href={link(`${material}?ueberfaellig=1`)}
+        aria-label={`${stats.overdue} überfällig in ${o.name}`}
+      >
+        <Icon name="warning" size={20} filled />
+        <strong>{stats.overdue}</strong>
+      </a>
+    )
+  } else if (stats && stats.due_soon > 0) {
+    trailing = (
+      <a
+        className="orgs-row-status is-warning"
+        href={link(`${material}?faellig=30`)}
+        aria-label={`${stats.due_soon} in 30 Tagen fällig in ${o.name}`}
+      >
+        <Icon name="event-upcoming" size={20} />
+        <strong>{stats.due_soon}</strong>
+      </a>
+    )
+  } else if (stats && stats.active > 0) {
+    trailing = (
+      <span className="orgs-row-status is-success" title="Alles geprüft">
+        <Icon name="task-alt" size={20} label="Alles geprüft" />
+      </span>
+    )
   }
 
   return (
-    <li className={overdue > 0 ? 'orgs-card has-overdue' : 'orgs-card'}>
-      <div className="orgs-card-head">
-        <Avatar name={o.name} color={o.color} shape="square" size="lg" decorative />
-        <div className="orgs-card-title">
-          <h3 className="orgs-card-name">
-            <a className="orgs-card-link" href={link(orgPath(o.id, '/uebersicht'))}>
-              {o.name}
-            </a>
-          </h3>
-          <Badge variant={o.role === 'owner' ? 'primary' : 'neutral'}>{roleLabel[o.role]}</Badge>
-        </div>
-      </div>
-      {status}
-      {stats && (
-        <dl className="orgs-card-numbers">
-          <div>
-            <dt>Aktiv</dt>
-            <dd>{stats.active}</dd>
-          </div>
-          <div>
-            <dt>Bald fällig</dt>
-            <dd>{stats.due_soon}</dd>
-          </div>
-          <div>
-            <dt>Prüfungen 30 T.</dt>
-            <dd>{stats.checks_30d}</dd>
-          </div>
-          <div>
-            <dt>Mitglieder</dt>
-            <dd>{stats.members}</dd>
-          </div>
-        </dl>
-      )}
+    <li className={stats && stats.overdue > 0 ? 'orgs-row has-overdue' : 'orgs-row'}>
+      <Avatar name={o.name} color={o.color} shape="square" size="sm" decorative />
+      <span className="orgs-row-text">
+        <a className="orgs-row-link" href={link(orgPath(o.id, '/uebersicht'))}>
+          {o.name}
+        </a>
+        <span className="orgs-row-sub">
+          {roleLabel[o.role]}
+          {stats &&
+            (stats.active + stats.inactive === 0
+              ? ' · noch kein Material'
+              : ` · ${stats.active} aktiv · ${stats.due_soon} bald fällig · ${stats.checks_30d} geprüft (30 T.) · ${plural(stats.members, 'Mitglied', 'Mitglieder')}`)}
+        </span>
+      </span>
+      {trailing}
     </li>
   )
 }
@@ -269,25 +238,18 @@ function NoOrganization({ canCreate, onCreate }: { canCreate: boolean; onCreate:
         title="Noch keine Organisation"
         action={
           canCreate && (
-            <Button icon="add" size="lg" onClick={onCreate}>
+            <Button icon="add" onClick={onCreate}>
               Organisation anlegen
             </Button>
           )
         }
-      >
-        <p>
-          In RackLog gehört Material immer zu einer Organisation, etwa einem Verein, einer Halle oder
-          einer Firma.{' '}
-          {canCreate
-            ? 'Leg eine eigene an oder tritt mit einem Einladungslink einer bestehenden bei.'
-            : 'Lass dir von einem Admin einen Einladungslink schicken.'}
-        </p>
-      </EmptyState>
-      <Card title="Einladungslink bekommen?" className="orgs-join">
-        <form className="stack" onSubmit={open}>
+      />
+      <Card title="Einladungslink" className="orgs-join">
+        <form className="orgs-join-form" onSubmit={open}>
           <TextField
             label="Einladungslink"
-            hint="Füge den Link ein, den du bekommen hast."
+            hideLabel
+            placeholder="Link einfügen"
             value={pasted}
             onChange={(value) => {
               setPasted(value)
@@ -297,11 +259,9 @@ function NoOrganization({ canCreate, onCreate }: { canCreate: boolean; onCreate:
             icon="link"
             autoComplete="off"
           />
-          <div className="actions">
-            <Button type="submit" variant="tonal" icon="group-add" disabled={!pasted.trim()}>
-              Einladung öffnen
-            </Button>
-          </div>
+          <Button type="submit" variant="tonal" disabled={!pasted.trim()}>
+            Öffnen
+          </Button>
         </form>
       </Card>
     </>

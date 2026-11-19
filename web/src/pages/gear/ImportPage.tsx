@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { importCsv } from '../../api'
+import { importCsvAt } from '../../api'
+import { signal } from '../../feedback'
+import { today } from '../../format'
 import { useMaterialTypes } from '../../hooks'
 import { link } from '../../route'
 import { useSession } from '../../session'
 import type { ImportResult } from '../../types'
 import {
   Button,
-  Card,
   EmptyState,
   Icon,
   IconButton,
   Notice,
   PageHeader,
   SelectField,
-  StatCard,
+  TextField,
   useSnackbar,
 } from '../../ui'
 import { invalidateGearList } from './listStore'
@@ -50,22 +51,28 @@ async function readPreview(file: File): Promise<Preview> {
 const size = (bytes: number): string =>
   bytes < 1024 ? `${bytes} Byte` : `${(bytes / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} KB`
 
+/** The day of the import as RFC 3339: now for today, else the start of that day here. */
+const createdAtOf = (day: string): string =>
+  day === today() ? new Date().toISOString() : new Date(`${day}T00:00:00`).toISOString()
+
 /**
- * Imports gear from a semicolon-separated CSV file, in three steps: type,
- * file, import. Every row becomes a piece of gear with a passed inspection.
+ * Imports gear from a semicolon-separated CSV file: type, day of recording,
+ * file. Every row becomes a piece of gear with a passed inspection at the
+ * date from the file; rows with a known tag ID are skipped.
  */
 export function Import() {
   const { path, can } = useSession()
   const snackbar = useSnackbar()
   const types = useMaterialTypes()
   const [typeId, setTypeId] = useState<number | null>(null)
+  const [recorded, setRecorded] = useState(today())
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [dragging, setDragging] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
-  const resultRef = useRef<HTMLDivElement>(null)
+  const resultRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (result) resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -80,7 +87,7 @@ export function Import() {
     try {
       setPreview(await readPreview(next))
     } catch {
-      setError('Die Datei konnte nicht gelesen werden.')
+      setError('Datei nicht lesbar.')
     }
   }
 
@@ -99,18 +106,18 @@ export function Import() {
     setError(null)
     setResult(null)
     try {
-      const imported = await importCsv({ file, materialTypeId: typeId })
+      const imported = await importCsvAt({ file, materialTypeId: typeId, createdAt: createdAtOf(recorded) })
       setResult(imported)
       invalidateGearList()
+      signal(imported.failure_count === 0 ? 'success' : imported.success_count > 0 ? 'warning' : 'error')
       if (imported.success_count > 0) {
         snackbar.show(`${imported.success_count} ${imported.success_count === 1 ? 'Teil' : 'Teile'} importiert.`)
       }
       setFile(null)
       setPreview(null)
     } catch {
-      setError(
-        'Die Datei konnte nicht importiert werden. Hat sie die Spalten „tag_id“ und „date“ und Semikolons als Trennzeichen?',
-      )
+      signal('error')
+      setError('Import fehlgeschlagen. Spalten „tag_id“ und „date“, Semikolon als Trenner?')
     } finally {
       setBusy(false)
     }
@@ -118,13 +125,7 @@ export function Import() {
 
   const failures = result?.errors ?? []
   const type = types?.find((t) => t.id === typeId)
-  const header = (
-    <PageHeader
-      title="Import"
-      back={{ href: link(path('/material')), label: 'Material' }}
-      subtitle="Material aus einer CSV-Datei übernehmen, zum Beispiel aus einer alten Liste."
-    />
-  )
+  const header = <PageHeader title="CSV-Import" back={{ href: link(path('/material')), label: 'Material' }} />
 
   if (types?.length === 0) {
     return (
@@ -140,9 +141,7 @@ export function Import() {
               </Button>
             )
           }
-        >
-          <p>Alle Teile einer Datei bekommen denselben Materialtyp. Lege zuerst einen an.</p>
-        </EmptyState>
+        />
       </>
     )
   }
@@ -151,158 +150,140 @@ export function Import() {
     <>
       {header}
 
-      <form onSubmit={submit}>
-        <ol className="import-steps">
-          <li className={typeId !== null ? 'import-step is-done' : 'import-step'}>
-            <div className="import-step-body">
-              <h2 className="import-step-title">Materialtyp wählen</h2>
-              <SelectField
-                label="Materialtyp für alle Teile der Datei"
-                placeholder={types ? 'Bitte wählen' : 'Lädt …'}
-                options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
-                value={typeId}
-                onChange={setTypeId}
-                required
-              />
-              {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
-            </div>
-          </li>
+      <form className="gear-panel stack gear-tight" onSubmit={submit}>
+        <div className="gear-pair">
+          <SelectField
+            label="Materialtyp"
+            placeholder={types ? 'Bitte wählen' : 'Lädt …'}
+            options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
+            value={typeId}
+            onChange={setTypeId}
+            required
+          />
+          <TextField
+            label="Erfassungsdatum"
+            type="date"
+            max={today()}
+            value={recorded}
+            onChange={setRecorded}
+            required
+          />
+        </div>
+        {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
 
-          <li className={preview && preview.missing.length === 0 ? 'import-step is-done' : 'import-step'}>
-            <div className="import-step-body">
-              <h2 className="import-step-title">Datei auswählen</h2>
-              <p className="muted">
-                Kopfzeile und Semikolons als Trennzeichen. Pflicht sind <code>tag_id</code> (Tag-ID) und{' '}
-                <code>date</code> (letzte Prüfung als TT.MM.JJJJ), optional <code>alt_name</code>{' '}
-                (Bezeichnung).
-              </p>
-              <pre className="example">
-                {'tag_id;alt_name;date\n04A1B2C3D4E5F6;HMS 1;17.03.2025\n04A1B2C3D4E5F7;HMS 2;17.03.2025'}
-              </pre>
-              {file ? (
-                <div className="import-file">
-                  <Icon name="description" />
-                  <span className="import-file-text">
-                    <span className="import-file-name">{file.name}</span>
-                    <span className="import-file-meta">
-                      {size(file.size)}
-                      {preview && ` · ${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}`}
-                    </span>
-                  </span>
-                  <IconButton icon="close" label="Andere Datei wählen" onClick={() => void choose(null)} />
-                </div>
-              ) : (
-                <label
-                  className={dragging ? 'import-drop is-over' : 'import-drop'}
-                  onDragOver={(event) => {
-                    event.preventDefault()
-                    setDragging(true)
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={drop}
-                >
-                  <Icon name="upload-file" size={36} />
-                  <span className="import-drop-title">CSV-Datei auswählen</span>
-                  <span>oder hierher ziehen</span>
-                  <input
-                    type="file"
-                    accept=".csv,text/csv"
-                    aria-label="CSV-Datei"
-                    onChange={(e) => void choose(e.target.files?.[0] ?? null)}
-                  />
-                </label>
-              )}
-              {preview && preview.missing.length > 0 && (
-                <Notice variant="warning">
-                  In der Kopfzeile fehlt {preview.missing.map((m) => `„${m}“`).join(' und ')}. Gefunden:{' '}
-                  {preview.columns.join(', ') || 'nichts'}. Sind Semikolons die Trennzeichen?
-                </Notice>
-              )}
-              {preview && preview.missing.length === 0 && preview.rows.length > 0 && (
-                <div className="report-table-wrap import-preview">
-                  <table className="report-table">
-                    <caption className="visually-hidden">Die ersten Zeilen der Datei</caption>
-                    <thead>
-                      <tr>
-                        {preview.columns.map((c, i) => (
-                          <th key={i}>{c}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {preview.rows.map((row, r) => (
-                        <tr key={r}>
-                          {preview.columns.map((_, c) => (
-                            <td key={c} className="gear-mono">
-                              {row[c] ?? ''}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </li>
+        {file ? (
+          <div className="import-file">
+            <Icon name="description" />
+            <span className="import-file-text">
+              <span className="import-file-name">{file.name}</span>
+              <span className="import-file-meta">
+                {size(file.size)}
+                {preview && ` · ${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}`}
+              </span>
+            </span>
+            <IconButton icon="close" label="Andere Datei wählen" onClick={() => void choose(null)} />
+          </div>
+        ) : (
+          <label
+            className={dragging ? 'import-drop is-over' : 'import-drop'}
+            onDragOver={(event) => {
+              event.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={drop}
+          >
+            <Icon name="upload-file" size={24} />
+            <span className="import-drop-title">CSV-Datei wählen</span>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="CSV-Datei"
+              onChange={(e) => void choose(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        )}
 
-          <li className="import-step">
-            <div className="import-step-body">
-              <h2 className="import-step-title">Importieren</h2>
-              <p className="muted">
-                Jedes Teil wird mit einer bestandenen Prüfung am Datum aus der Datei angelegt. Zeilen
-                mit einer Tag-ID, die es schon gibt, werden übersprungen.
-              </p>
-              {error && <Notice variant="error">{error}</Notice>}
-              <div className="actions">
-                <Button
-                  type="submit"
-                  size="lg"
-                  busy={busy}
-                  icon="upload"
-                  disabled={!file || typeId === null || (preview !== null && preview.missing.length > 0)}
-                >
-                  {preview ? `${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'} importieren` : 'Importieren'}
-                </Button>
-              </div>
-            </div>
-          </li>
-        </ol>
+        <details className="disclosure import-format">
+          <summary>
+            <span>Format</span>
+            <Icon name="expand-more" className="disclosure-chevron" />
+          </summary>
+          <pre className="example">
+            {'tag_id;alt_name;date\n04A1B2C3D4E5F6;HMS 1;17.03.2025\n04A1B2C3D4E5F7;HMS 2;17.03.2025'}
+          </pre>
+        </details>
+
+        {preview && preview.missing.length > 0 && (
+          <Notice variant="warning">
+            Es fehlt {preview.missing.map((m) => `„${m}“`).join(' und ')}. Gefunden: {preview.columns.join(', ') || 'nichts'}.
+          </Notice>
+        )}
+        {preview && preview.missing.length === 0 && preview.rows.length > 0 && (
+          <div className="report-table-wrap import-preview">
+            <table className="report-table">
+              <caption className="visually-hidden">Die ersten Zeilen der Datei</caption>
+              <thead>
+                <tr>
+                  {preview.columns.map((c, i) => (
+                    <th key={i}>{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {preview.rows.map((row, r) => (
+                  <tr key={r}>
+                    {preview.columns.map((_, c) => (
+                      <td key={c} className="gear-mono">
+                        {row[c] ?? ''}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {error && <Notice variant="error">{error}</Notice>}
+        <Button
+          type="submit"
+          size="lg"
+          busy={busy}
+          icon="upload"
+          disabled={!file || typeId === null || !recorded || (preview !== null && preview.missing.length > 0)}
+        >
+          {preview ? `${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'} importieren` : 'Importieren'}
+        </Button>
       </form>
 
       {result && (
-        <div ref={resultRef} className="gear-scroll-target">
-        <Card
-          title="Ergebnis"
-          actions={
-            result.success_count > 0 && (
-              <Button variant="tonal" icon="inventory" href={link(path('/material'))}>
+        <section ref={resultRef} className="gear-section gear-scroll-target" aria-labelledby="import-result-title">
+          <h2 id="import-result-title" className="gear-section-title">
+            Ergebnis
+            {result.success_count > 0 && (
+              <Button variant="text" size="sm" icon="inventory" href={link(path('/material'))} className="gear-section-action">
                 Zum Material
               </Button>
-            )
-          }
-        >
-          <div className="report-stats">
-            <StatCard label="Importiert" icon="check-circle" value={result.success_count} tone="success" />
-            <StatCard
-              label="Übersprungen"
-              icon="block"
-              value={result.failure_count}
-              tone={result.failure_count > 0 ? 'warning' : 'neutral'}
-            />
-          </div>
+            )}
+          </h2>
+          <p className="gear-numbers">
+            <span className="gear-number">
+              <Icon name="check-circle" size={18} filled className="gear-ink-success" />
+              <strong>{result.success_count}</strong> importiert
+            </span>
+            <span className="gear-number">
+              <Icon name="block" size={18} className={result.failure_count > 0 ? 'gear-ink-warning' : 'gear-ink-neutral'} />
+              <strong>{result.failure_count}</strong> übersprungen
+            </span>
+          </p>
           {failures.length > 0 && (
-            <>
-              <p className="muted">Diese Zeilen wurden nicht übernommen:</p>
-              <ul className="import-errors">
-                {failures.map((message, index) => (
-                  <li key={index}>{message}</li>
-                ))}
-              </ul>
-            </>
+            <ul className="import-errors" aria-label="Nicht übernommene Zeilen">
+              {failures.map((message, index) => (
+                <li key={index}>{message}</li>
+              ))}
+            </ul>
           )}
-        </Card>
-        </div>
+        </section>
       )}
     </>
   )

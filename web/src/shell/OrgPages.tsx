@@ -4,6 +4,7 @@ import { Import } from '../pages/Import'
 import { MaterialDetail } from '../pages/MaterialDetail'
 import { Materials } from '../pages/Materials'
 import { MaterialTypes } from '../pages/MaterialTypes'
+import { MultiMode } from '../pages/multi/MultiMode'
 import { Overview } from '../pages/org/Overview'
 import { Settings } from '../pages/org/Settings'
 import { Reports } from '../pages/Reports'
@@ -34,6 +35,7 @@ const ROUTES: OrgRoute[] = [
       ) : null
     },
   },
+  { pattern: '/multi', minimum: 'inspector', render: () => <MultiMode /> },
   { pattern: '/typen', minimum: 'viewer', render: () => <MaterialTypes /> },
   { pattern: '/import', minimum: 'inspector', render: () => <Import /> },
   { pattern: '/auswertung', minimum: 'viewer', render: () => <Reports /> },

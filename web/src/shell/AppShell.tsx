@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { link } from '../route'
 import { useOptionalSession } from '../session'
 import type { UserOrganization } from '../types'
-import { NavigationBar, NavigationRail, TopAppBar, type NavigationItem } from '../ui'
+import { IconButton, NavigationBar, NavigationRail, TopAppBar, type NavigationItem } from '../ui'
 import { AccountMenu } from './AccountMenu'
 import {
   allowed,
@@ -79,10 +79,22 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
   }
 
   const moreActive = section !== null && MORE_SECTIONS.includes(section)
+  // The Multimodus is a focused work screen: on phones it gets the whole
+  // height, with a way back instead of the navigation bar.
+  const focused = inOrg && sub === '/multi'
+  const withBar = inOrg && !focused
 
   return (
-    <div className={inOrg ? 'app app-phone has-bar' : 'app app-phone'}>
-      <TopAppBar title={switcher} trailing={<AccountMenu />} />
+    <div className={withBar ? 'app app-phone has-bar' : 'app app-phone'}>
+      <TopAppBar
+        title={switcher}
+        leading={
+          focused ? (
+            <IconButton icon="arrow-back" label="Zurück zum Material" href={link(session.path('/material'))} />
+          ) : undefined
+        }
+        trailing={<AccountMenu />}
+      />
       <main className="app-main">
         <SyncStatus />
         {children}
@@ -92,7 +104,7 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
           <ScanAction variant="extended" />
         </div>
       )}
-      {inOrg && (
+      {withBar && (
         <>
           <NavigationBar
             label="Bereiche"

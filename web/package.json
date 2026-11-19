@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "tokens": "node scripts/generate-tokens.ts"
+    "tokens": "node scripts/generate-tokens.ts",
+    "e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.2",
@@ -20,6 +21,7 @@
     "zxing-wasm": "^3.1.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

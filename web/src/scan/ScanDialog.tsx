@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
   CameraError,
   createDecoder,
@@ -11,47 +11,36 @@ import {
   type Decoder,
 } from '../scanner'
 import { Button, buttonClass, Icon, IconButton, LoadingIndicator, Notice } from '../ui'
+import { useCameraSwitch } from './cameraChoice'
 import { ScanSurface } from './ScanSurface'
 
 const cameraProblem: Record<CameraErrorKind, { title: string; text: string; retry: boolean }> = {
-  insecure: {
-    title: 'Kamera nur über HTTPS',
-    text: 'Der Browser gibt die Kamera nur auf sicheren Seiten frei. Nimm stattdessen ein Foto des Codes auf.',
-    retry: false,
-  },
-  denied: {
-    title: 'Kamera nicht erlaubt',
-    text: 'Erlaube den Kamerazugriff in den Einstellungen des Browsers für diese Seite und versuch es noch einmal. Oder nimm ein Foto des Codes auf.',
-    retry: true,
-  },
-  missing: {
-    title: 'Keine Kamera gefunden',
-    text: 'An diesem Gerät gibt es keine Kamera. Du kannst ein Foto des Codes auswählen.',
-    retry: false,
-  },
-  failed: {
-    title: 'Kamera startet nicht',
-    text: 'Vielleicht nutzt eine andere App sie gerade. Versuch es noch einmal oder nimm ein Foto des Codes auf.',
-    retry: true,
-  },
+  insecure: { title: 'Kamera nur über HTTPS', text: 'Foto des Codes geht trotzdem.', retry: false },
+  denied: { title: 'Kamera nicht erlaubt', text: 'In den Browser-Einstellungen freigeben.', retry: true },
+  missing: { title: 'Keine Kamera gefunden', text: 'Foto des Codes auswählen.', retry: false },
+  failed: { title: 'Kamera startet nicht', text: 'Nutzt eine andere App sie?', retry: true },
 }
 
 export interface ScanDialogProps {
   onResult: (tag: string) => void
   onClose: () => void
+  /** Further content at the end of the controls, e.g. a link elsewhere. */
+  extra?: ReactNode
 }
 
 /**
  * Reads a QR or Data Matrix code with the camera, full screen on phones.
  * Where the live camera is not available, a photo of the code works too.
  */
-export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
+export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const decoderRef = useRef<Decoder | null>(null)
   const cameraRef = useRef<Camera | null>(null)
   const onResultRef = useRef(onResult)
 
   const [attempt, setAttempt] = useState(0)
+  // undefined: the remembered camera (or the rear one).
+  const [deviceId, setDeviceId] = useState<string | undefined>(undefined)
   const [camera, setCamera] = useState<Camera | null>(null)
   const [cameraError, setCameraError] = useState<CameraErrorKind | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -80,7 +69,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
     let closed = false
     let stopScanning: (() => void) | null = null
 
-    openCamera(video).then(
+    openCamera(video, { deviceId }).then(
       (opened) => {
         if (closed) {
           opened.stop()
@@ -107,7 +96,13 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
       cameraRef.current?.stop()
       cameraRef.current = null
     }
-  }, [attempt])
+  }, [attempt, deviceId])
+
+  const { canSwitch, switchCamera } = useCameraSwitch(camera, (next) => {
+    setCamera(null)
+    setTorch(false)
+    setDeviceId(next)
+  })
 
   function retry() {
     setCameraError(null)
@@ -185,10 +180,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
       footer={
         <>
           {photoError && (
-            <Notice variant="error">
-              Auf dem Foto wurde kein QR- oder Data-Matrix-Code erkannt. Fotografiere den Code
-              näher und scharf.
-            </Notice>
+            <Notice variant="error">Kein Code auf dem Foto erkannt.</Notice>
           )}
           {camera?.zoom && (
             <div className="scanner-zoom">
@@ -208,6 +200,15 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
             </div>
           )}
           <div className="scanner-actions">
+            {canSwitch && (
+              <IconButton
+                icon="swap"
+                label="Kamera wechseln"
+                variant="tonal"
+                size="lg"
+                onClick={switchCamera}
+              />
+            )}
             {camera?.hasTorch && (
               <IconButton
                 icon={torch ? 'flash-off' : 'flash-on'}
@@ -225,6 +226,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
             )}
             {photoButton}
           </div>
+          {extra}
         </>
       }
     >
@@ -252,9 +254,7 @@ export function ScanDialog({ onResult, onClose }: ScanDialogProps) {
             )}
           </div>
           <p className="scanner-hint" aria-live="polite">
-            {camera
-              ? 'Halte den Code in den Rahmen. Kleine Codes lieber zoomen als näher herangehen.'
-              : 'Kamera wird gestartet …'}
+            {camera ? 'Code in den Rahmen' : 'Kamera startet …'}
           </p>
         </>
       )}

@@ -22,7 +22,18 @@ export function SyncStatus() {
 
   const waiting = mine.filter((check) => !check.error)
   const refused = mine.filter((check) => check.error)
-  if (online && mine.length === 0) return null
+  // The dialog outlives the bar: dropping the last inspection in it must not
+  // close it under the user's finger.
+  const dialog = open && (
+    <PendingDialog
+      waiting={waiting}
+      refused={refused}
+      online={online}
+      syncing={syncing}
+      onClose={() => setOpen(false)}
+    />
+  )
+  if (online && mine.length === 0) return dialog || null
 
   let icon: IconName = 'cloud-off'
   let tone = 'is-offline'
@@ -56,15 +67,7 @@ export function SyncStatus() {
           </Button>
         )}
       </div>
-      {open && (
-        <PendingDialog
-          waiting={waiting}
-          refused={refused}
-          online={online}
-          syncing={syncing}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {dialog}
     </>
   )
 }

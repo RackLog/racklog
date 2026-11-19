@@ -80,6 +80,14 @@ After changing anything in `../web`, run `npm run sync` again.
 this package (the native side). Keep the versions the same, or the web app
 calls a plugin API the native code does not have.
 
+## Tests
+
+`../web/e2e/native.spec.ts` covers the web side of the shell in a desktop
+browser that is told it runs in the Android shell: the server choice, that
+requests go to the chosen server, and that no service worker is registered.
+What the shell itself does (native HTTP, cookies, NFC, camera permission) can
+only be tested on a device or emulator.
+
 ## Not done yet
 
 - A first run on an iPhone and an Android phone: sign-in, cookie-based

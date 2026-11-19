@@ -54,7 +54,6 @@ export function NewOrganizationDialog({ onClose }: { onClose: () => void }) {
       <form id={formId} className="stack" onSubmit={submit}>
         <TextField
           label="Name"
-          hint="Zum Beispiel ein Verein, eine Halle oder eine Firma. Du wirst ihr Inhaber."
           value={name}
           onChange={setName}
           minLength={2}
@@ -62,14 +61,8 @@ export function NewOrganizationDialog({ onClose }: { onClose: () => void }) {
           required
           autoComplete="organization"
         />
-        <div className="stack">
-          <div className="new-org-color">
-            <Avatar name={name.trim() || '?'} color={color} shape="square" size="lg" decorative />
-            <p className="muted md-body-medium">
-              Die Farbe hilft, Organisationen auseinanderzuhalten. Ändern kannst du sie später in den
-              Einstellungen.
-            </p>
-          </div>
+        <div className="new-org-color">
+          <Avatar name={name.trim() || '?'} color={color} shape="square" decorative />
           <ColorPicker label="Farbe" value={color} onChange={setColor} disabled={busy} />
         </div>
         {error && <Notice variant="error">{error}</Notice>}

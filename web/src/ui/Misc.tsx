@@ -24,7 +24,7 @@ export function EmptyState({ icon = 'inbox', title, children, action }: EmptySta
   return (
     <div className="empty-state">
       <span className="empty-state-icon" aria-hidden="true">
-        <Icon name={icon} size={36} />
+        <Icon name={icon} size={24} />
       </span>
       <h2 className="empty-state-title">{title}</h2>
       {children && <div className="empty-state-text">{children}</div>}
@@ -80,7 +80,7 @@ export function StatCard({ label, value, icon, tone = 'neutral', trend, href }: 
     <>
       <span className="stat-card-top">
         <span className="stat-card-label">{label}</span>
-        {icon && <Icon name={icon} size={20} />}
+        {icon && <Icon name={icon} size={16} />}
       </span>
       <span className="stat-card-value">{value}</span>
       {trend && <span className="stat-card-trend">{trend}</span>}
@@ -106,7 +106,7 @@ export interface PageHeaderProps {
   actions?: ReactNode
 }
 
-/** The emphasized title at the top of a page. */
+/** The title row at the top of a page; actions sit beside it when they fit. */
 export function PageHeader({ title, subtitle, back, actions }: PageHeaderProps) {
   return (
     <header className="page-header">

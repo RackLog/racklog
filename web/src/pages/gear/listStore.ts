@@ -9,6 +9,33 @@ import type { MaterialSummary } from '../../types'
 
 export type StatusFilter = 'active' | 'inactive' | 'all'
 
+/**
+ * How the list is ordered. "due" puts what needs attention first; "created"
+ * is the server's order, newest gear first.
+ */
+export type GearSort = 'due' | 'name' | 'checked' | 'type' | 'created'
+
+const SORT_KEY = 'racklog.gear.sort'
+const SORTS: GearSort[] = ['due', 'name', 'checked', 'type', 'created']
+
+/** The order the user last chose on this device. A convenience only. */
+export function rememberedSort(): GearSort {
+  try {
+    const value = localStorage.getItem(SORT_KEY) as GearSort | null
+    return value && SORTS.includes(value) ? value : 'due'
+  } catch {
+    return 'due'
+  }
+}
+
+export function rememberSort(sort: GearSort): void {
+  try {
+    localStorage.setItem(SORT_KEY, sort)
+  } catch {
+    // Not remembered; it still applies until the page is reloaded.
+  }
+}
+
 export interface GearFilters {
   search: string
   status: StatusFilter
@@ -22,7 +49,14 @@ export const defaultFilters: GearFilters = { search: '', status: 'active', typeI
 export interface GearResult {
   /** The search this result belongs to. */
   key: string
+  /**
+   * Overdue and due-soon gear fetched on their own (so paging never hides
+   * them), then the pages of the plain search; each piece once, in the
+   * server's order.
+   */
   items: MaterialSummary[]
+  /** How many rows of the plain search are loaded, the offset of the next page. */
+  loaded: number
   /** Whether the server may have more than what is loaded. */
   more: boolean
 }
@@ -43,6 +77,30 @@ export function restoreList(orgId: number): Saved | null {
 
 export function rememberList(state: Saved): void {
   saved = state
+}
+
+// The piece the search opened on its own because its tag matched exactly.
+// When the user leaves it, the list starts with an empty, focused search,
+// ready for the next scan.
+let scanOpened: { orgId: number; id: number } | null = null
+
+export function markScanOpened(orgId: number, id: number): void {
+  scanOpened = { orgId, id }
+}
+
+/** The piece the search opened by its tag in this organization, or null. */
+export const scanOpenedId = (orgId: number): number | null =>
+  scanOpened?.orgId === orgId ? scanOpened.id : null
+
+export function clearScanOpened(): void {
+  scanOpened = null
+}
+
+// Continuous NFC at the search field stays on across visits to detail pages.
+let nfcWanted = false
+export const nfcSearchWanted = (): boolean => nfcWanted
+export function setNfcSearchWanted(on: boolean): void {
+  nfcWanted = on
 }
 
 const listeners = new Set<() => void>()

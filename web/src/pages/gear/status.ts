@@ -110,3 +110,34 @@ export function intervalLabel(days: number | undefined): string {
   if (days === 7) return 'Wöchentlich prüfen'
   return `Alle ${days} Tage prüfen`
 }
+
+/** The interval in a word or two, for list rows: "jährlich", "alle 90 T.". */
+export function shortInterval(days: number | undefined): string {
+  if (!days) return 'kein Intervall'
+  if (days === 365) return 'jährlich'
+  if (days === 730) return 'alle 2 J.'
+  if (days === 183 || days === 182 || days === 180) return 'halbjährlich'
+  if (days === 91 || days === 90) return 'vierteljährlich'
+  if (days === 30 || days === 31) return 'monatlich'
+  if (days === 7) return 'wöchentlich'
+  return `alle ${days} T.`
+}
+
+/** The status in one word, in its tone: "Überfällig", "in 12 T.", "OK". */
+export function statusWord(status: GearStatus, checked: boolean): string {
+  switch (status.state) {
+    case 'overdue':
+      return 'Überfällig'
+    case 'due-soon':
+      return status.days !== null ? shortDays(status.days) : 'Bald fällig'
+    case 'inactive':
+      return 'Inaktiv'
+    case 'discarded':
+      return 'Ausgesondert'
+    case 'no-interval':
+      return checked ? 'OK' : 'Ungeprüft'
+    case 'ok':
+      return 'OK'
+  }
+}
+

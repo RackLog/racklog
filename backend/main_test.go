@@ -53,6 +53,8 @@ func TestMain(m *testing.M) {
 	os.Setenv("JWT_SECRET", "test-secret-with-at-least-32-characters")
 	os.Setenv("ALLOW_REGISTRATION", "true")
 	handlers.LoadConfig()
+	// All requests of the tests come from one address.
+	handlers.RateLimitsEnabled = false
 
 	db, err := database.InitDB("postgres", dbSource)
 	if err != nil {
