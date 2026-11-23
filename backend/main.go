@@ -173,6 +173,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Patch("/materials/{id}/tag", handlers.SetMaterialTag(getDB))
 				r.Post("/materials/bulk-update", handlers.BulkUpdateMaterials(getDB))
 				r.Post("/materials/{id}/checks", handlers.AddCheck(getDB))
+				r.Post("/scans", handlers.ScanCheck(getDB))
 				r.Post("/import/csv", handlers.ImportCSV(getDB))
 
 				r.Post("/material-groups", handlers.CreateMaterialGroup(getDB))

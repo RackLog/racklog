@@ -512,3 +512,8 @@ body:has(.app-fab-slot) {
   gap: 4px;
   margin: 0;
 }
+
+/* On phones the wrapper only keeps the page in place when the layout changes. */
+.app-phone .app-body {
+  display: contents;
+}

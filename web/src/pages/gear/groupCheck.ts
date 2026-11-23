@@ -72,6 +72,11 @@ export async function loadGroupMates(
 
 export interface RecordContext {
   inspector: { id: number; name: string }
+  /**
+   * The ID of the inspection of the first piece, when an earlier request may
+   * already have stored it under that ID (see scanCheck in api.ts).
+   */
+  firstClientId?: string
   /** Called before each piece with how many are done and how many there are. */
   onProgress?: (done: number, total: number) => void
 }
@@ -94,7 +99,7 @@ export async function recordChecks(
     try {
       const { queued, clientId } = await addCheck(
         target.id,
-        { result, date },
+        { result, date, client_id: index === 0 ? context.firstClientId : undefined },
         { materialName: target.name, inspector: context.inspector },
       )
       ;(queued ? outcome.queued : outcome.saved).push({ ...target, clientId })

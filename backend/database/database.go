@@ -334,6 +334,14 @@ func Migrate(db *sql.DB) error {
 		// instead of adding a second one.
 		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS client_id UUID;`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS checks_client_id_key ON checks (organization_id, client_id) WHERE client_id IS NOT NULL;`,
+
+		// Every scan looks gear up by its tag without regard to case, which
+		// the unique index on (tag_id, organization_id) cannot answer.
+		`CREATE INDEX IF NOT EXISTS material_tag_lookup_idx ON material (organization_id, LOWER(tag_id));`,
+		// The history of a piece of gear and its latest inspection. Without
+		// it both read the inspections of every organization, a table that
+		// grows with each scan.
+		`CREATE INDEX IF NOT EXISTS checks_material_date_idx ON checks (id_material, date DESC);`,
 	}
 
 	// Execute each migration step individually for better error handling

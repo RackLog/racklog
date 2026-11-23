@@ -10,14 +10,17 @@ import {
   createMaterialGroup,
   findMaterialByTag,
   getMaterial,
+  newClientId,
   OfflineError,
+  scanCheck,
+  type ScanCheckAnswer,
   setMaterialActive,
 } from '../../api'
 import { formatMonth, materialName } from '../../format'
 import { isOnline } from '../../offline/network'
 import { dropPending, pendingChecks } from '../../offline/outbox'
 import type { CheckResult, MaterialSummary, MaterialType } from '../../types'
-import { loadGroupMates, recordChecks, targetOf } from '../gear/groupCheck'
+import { loadGroupMates, recordChecks, targetOf, type RecordOutcome } from '../gear/groupCheck'
 import { describeOutcome, recorded, type GroupMate } from '../gear/groupText'
 import { invalidateGearList } from '../gear/listStore'
 import {
@@ -144,13 +147,9 @@ async function inspect(
   base: Base,
   ctx: ScanContext,
 ): Promise<Processed | GroupQuestion> {
-  const found = await lookup(tag)
-  if (found.kind === 'failed') return fail(base, found.title, found.text)
-  if (found.kind === 'missing') return notFound(base, found.fromDevice)
-
-  const material = found.material
-  if (!material.active) {
-    return done({
+  const clientId = newClientId()
+  const inactive = (material: MaterialSummary) =>
+    done({
       ...base,
       status: 'warning',
       title: mode === 'pass' ? 'Inaktiv' : 'Schon inaktiv',
@@ -158,15 +157,50 @@ async function inspect(
       material: pieceOf(material),
       action: 'open',
     })
+
+  // One request finds the gear and records the inspection. Not while
+  // inspections wait on this device: they change what the gear looks like
+  // (discarded, already inspected), and only the way below knows them.
+  let scanned: ScanCheckAnswer | null = null
+  if (pendingChecks().length === 0) {
+    try {
+      scanned = await scanCheck(
+        tag,
+        { result: mode === 'pass' ? 'Passed' : 'Discarded', date: new Date(ctx.now).toISOString() },
+        clientId,
+      )
+    } catch {
+      // No answer, or one that settles nothing: the way below takes over. It
+      // sends the same clientId, so nothing is stored twice.
+      scanned = null
+    }
+  }
+  if (scanned?.status === 'missing') return notFound(base, false)
+  if (scanned?.status === 'inactive') return inactive(scanned.material)
+  if (scanned?.status === 'recorded') {
+    const target = { ...targetOf(scanned.material), clientId }
+    return finish(scanned.material, [], mode, base, { saved: [target], queued: [], failed: [] }, '')
   }
 
-  if (material.group_id === undefined && !material.has_links) {
-    return record(material, [], mode, base, ctx, '')
+  let material: MaterialSummary
+  let linked: GroupMate[] | null | undefined
+  if (scanned) {
+    material = scanned.material
+    linked = scanned.material.linked_materials
+  } else {
+    const found = await lookup(tag)
+    if (found.kind === 'failed') return fail(base, found.title, found.text)
+    if (found.kind === 'missing') return notFound(base, found.fromDevice)
+    material = found.material
+    if (!material.active) return inactive(material)
+    if (material.group_id === undefined && !material.has_links) {
+      return record(material, [], mode, base, ctx, '', undefined, clientId)
+    }
   }
 
   let group: Awaited<ReturnType<typeof loadGroupMates>>
   try {
-    group = await loadGroupMates(material, ctx.organizationId)
+    group = await loadGroupMates(material, ctx.organizationId, linked)
   } catch {
     group = null
   }
@@ -200,12 +234,29 @@ async function record(
   ctx: ScanContext,
   note: string,
   groupName?: string,
+  /** The ID a scan request may already have stored this piece's inspection under. */
+  firstClientId?: string,
 ): Promise<Processed> {
   const result: CheckResult = mode === 'pass' ? 'Passed' : 'Discarded'
   const targets = [targetOf(material), ...mates.map(targetOf)]
   const outcome = await recordChecks(targets, result, new Date(ctx.now).toISOString(), {
     inspector: ctx.inspector,
+    firstClientId,
   })
+  return finish(material, mates, mode, base, outcome, note, groupName)
+}
+
+/** The log entry for what was recorded, and the keys to remember as done. */
+function finish(
+  material: MaterialSummary,
+  mates: GroupMate[],
+  mode: 'pass' | 'discard',
+  base: Base,
+  outcome: RecordOutcome,
+  note: string,
+  groupName?: string,
+): Processed {
+  const result: CheckResult = mode === 'pass' ? 'Passed' : 'Discarded'
   const count = recorded(outcome)
   if (count > 0) invalidateGearList()
 

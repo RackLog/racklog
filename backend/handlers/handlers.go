@@ -595,36 +595,9 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			// Check if material is in a group
-			var groupID int
-			err = tx.QueryRowContext(r.Context(), `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID).Scan(&groupID)
-			if err != nil && err != sql.ErrNoRows {
+			if err := leaveGroupsTx(r.Context(), tx, id, organizationID); err != nil {
 				serverError(w, r, err)
 				return
-			}
-
-			// Remove material from all groups when discarded
-			_, err = tx.ExecContext(r.Context(), `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, id, organizationID)
-			if err != nil {
-				serverError(w, r, err)
-				return
-			}
-
-			// Clean up group if needed
-			if groupID > 0 {
-				var count int
-				err = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count)
-				if err != nil {
-					serverError(w, r, err)
-					return
-				}
-				if count < 2 {
-					_, err = tx.ExecContext(r.Context(), `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID)
-					if err != nil {
-						serverError(w, r, err)
-						return
-					}
-				}
 			}
 		}
 
@@ -636,6 +609,163 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(map[string]int{"id": checkID})
+	}
+}
+
+// leaveGroupsTx takes a discarded material out of its group and removes a
+// group that is left with fewer than two members.
+func leaveGroupsTx(ctx context.Context, tx *sql.Tx, materialID, organizationID int) error {
+	var groupID int
+	err := tx.QueryRowContext(ctx, `SELECT group_id FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, materialID, organizationID).Scan(&groupID)
+	if err != nil && err != sql.ErrNoRows {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM material_group_members WHERE material_id = $1 AND organization_id = $2`, materialID, organizationID); err != nil {
+		return err
+	}
+	if groupID == 0 {
+		return nil
+	}
+	var count int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM material_group_members WHERE group_id = $1 AND organization_id = $2`, groupID, organizationID).Scan(&count); err != nil {
+		return err
+	}
+	if count < 2 {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM material_groups WHERE id = $1 AND organization_id = $2`, groupID, organizationID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// scanCheckResponse answers a scanned tag. Status is one of:
+//   - "recorded": the inspection is stored, CheckID names it.
+//   - "missing": no gear carries this tag. Nothing is stored.
+//   - "inactive": the gear is deactivated. Nothing is stored.
+//   - "group": the gear has active group mates, so the client asks whether
+//     they are inspected too. Nothing is stored.
+//
+// Material is the gear as it was before the inspection.
+type scanCheckResponse struct {
+	Status   string                 `json:"status"`
+	Material *models.MaterialDetail `json:"material,omitempty"`
+	CheckID  int                    `json:"check_id,omitempty"`
+}
+
+// ScanCheck records an inspection for the gear that carries a tag, in one
+// request: scanning many pieces in a row used to cost a search and then the
+// inspection, one after the other, for every piece. It records only what
+// needs no further question; see scanCheckResponse. Like AddCheck it is safe
+// to repeat with the same client_id.
+func ScanCheck(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		db := getDB()
+		organizationID, ok := r.Context().Value("organization_id").(int)
+		if !ok {
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
+			return
+		}
+
+		var req validation.ScanCheckRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		tagID := strings.TrimSpace(req.TagID)
+		clientID := strings.ToLower(strings.TrimSpace(req.ClientID))
+		if tagID == "" || !uuidPattern.MatchString(clientID) {
+			http.Error(w, "tag_id and a valid client_id are required", http.StatusBadRequest)
+			return
+		}
+		checkDate := time.Now().UTC()
+		if trimmed := strings.TrimSpace(req.Date); trimmed != "" {
+			if parsed, err := parseFlexibleTimestamp(trimmed); err == nil {
+				checkDate = parsed
+			}
+		}
+
+		answer := func(res scanCheckResponse) {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(res)
+		}
+
+		// The same scan sent again, e.g. after the first answer was lost.
+		var existingID, existingMaterial int
+		err := db.QueryRowContext(r.Context(), `SELECT id, id_material FROM checks WHERE organization_id = $1 AND client_id = $2`, organizationID, clientID).Scan(&existingID, &existingMaterial)
+		if err == nil {
+			detail, err := fetchMaterialDetail(r.Context(), db, existingMaterial)
+			if err != nil {
+				serverError(w, r, err)
+				return
+			}
+			answer(scanCheckResponse{Status: "recorded", Material: &detail, CheckID: existingID})
+			return
+		}
+		if err != sql.ErrNoRows {
+			serverError(w, r, err)
+			return
+		}
+
+		var id int
+		err = db.QueryRowContext(r.Context(),
+			`SELECT id FROM material WHERE LOWER(tag_id) = LOWER($1) AND organization_id = $2 ORDER BY created_at DESC LIMIT 1`,
+			tagID, organizationID).Scan(&id)
+		if err == sql.ErrNoRows {
+			answer(scanCheckResponse{Status: "missing"})
+			return
+		}
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		detail, err := fetchMaterialDetail(r.Context(), db, id)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if !detail.Active {
+			answer(scanCheckResponse{Status: "inactive", Material: &detail})
+			return
+		}
+		for _, mate := range detail.LinkedMaterials {
+			if mate.Active && mate.ID != id {
+				answer(scanCheckResponse{Status: "group", Material: &detail})
+				return
+			}
+		}
+
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		defer tx.Rollback()
+
+		checkID, err := insertCheck(r.Context(), tx, checkDate, req.Result, id, organizationID, clientID)
+		if err != nil {
+			if isUniqueConstraint(err) {
+				// Two copies of the request raced; the other one won.
+				http.Error(w, "inspection is being saved, try again", http.StatusConflict)
+				return
+			}
+			serverError(w, r, err)
+			return
+		}
+		if req.Result == "Discarded" {
+			if _, err := tx.ExecContext(r.Context(), `UPDATE material SET active = false WHERE id = $1 AND organization_id = $2`, id, organizationID); err != nil {
+				serverError(w, r, err)
+				return
+			}
+			if err := leaveGroupsTx(r.Context(), tx, id, organizationID); err != nil {
+				serverError(w, r, err)
+				return
+			}
+		}
+		if err := tx.Commit(); err != nil {
+			serverError(w, r, err)
+			return
+		}
+		answer(scanCheckResponse{Status: "recorded", Material: &detail, CheckID: checkID})
 	}
 }
 

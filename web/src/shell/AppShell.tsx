@@ -15,7 +15,7 @@ import {
 } from './destinations'
 import { MoreSheet } from './MoreSheet'
 import { OrgSwitcher } from './OrgSwitcher'
-import { ScanAction } from './ScanAction'
+import { ScanAction, ScanHost } from './ScanAction'
 import { SyncStatus } from './SyncStatus'
 import { useMediaQuery, WIDE_QUERY } from './useMediaQuery'
 import './shell.css'
@@ -61,19 +61,21 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
       <div className={inOrg ? 'app app-wide has-rail' : 'app app-wide'}>
         {inOrg && (
           <NavigationRail
+            key="rail"
             label="Bereiche"
             fab={<ScanAction variant="compact" />}
             items={RAIL_SECTIONS.filter((s) => allowed(s, organization.role)).map(item)}
             bottom={<AccountMenu />}
           />
         )}
-        <div className="app-body">
+        <div key="body" className="app-body">
           <TopAppBar title={switcher} trailing={inOrg ? undefined : <AccountMenu />} />
           <main className="app-main">
             <SyncStatus />
             {children}
           </main>
         </div>
+        {inOrg && <ScanHost key="scan" />}
       </div>
     )
   }
@@ -86,21 +88,26 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
 
   return (
     <div className={withBar ? 'app app-phone has-bar' : 'app app-phone'}>
-      <TopAppBar
-        title={switcher}
-        leading={
-          focused ? (
-            <IconButton icon="arrow-back" label="Zurück zum Material" href={link(session.path('/material'))} />
-          ) : undefined
-        }
-        trailing={<AccountMenu />}
-      />
-      <main className="app-main">
-        <SyncStatus />
-        {children}
-      </main>
+      {/* The same wrapper and keys as the wide layout: turning the phone then
+          rearranges the frame and keeps the page, with its open dialogs. */}
+      <div key="body" className="app-body">
+        <TopAppBar
+          title={switcher}
+          leading={
+            focused ? (
+              <IconButton icon="arrow-back" label="Zurück zum Material" href={link(session.path('/material'))} />
+            ) : undefined
+          }
+          trailing={<AccountMenu />}
+        />
+        <main className="app-main">
+          <SyncStatus />
+          {children}
+        </main>
+      </div>
+      {inOrg && <ScanHost key="scan" />}
       {inOrg && section && FAB_SECTIONS.includes(section) && sub !== '/material/aendern' && (
-        <div className="app-fab-slot">
+        <div key="fab" className="app-fab-slot">
           <ScanAction variant="extended" />
         </div>
       )}

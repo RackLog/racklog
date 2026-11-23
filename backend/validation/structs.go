@@ -110,6 +110,14 @@ type AddCheckRequest struct {
 	ClientID string `json:"client_id" validate:"omitempty,uuid"`
 }
 
+// ScanCheckRequest records an inspection for the gear that carries a tag.
+type ScanCheckRequest struct {
+	TagID    string `json:"tag_id" validate:"required,max=100"`
+	Date     string `json:"date"` // Flexible format
+	Result   string `json:"result" validate:"required,oneof=Passed Discarded"`
+	ClientID string `json:"client_id" validate:"required,uuid"`
+}
+
 type BulkUpdateMaterialsRequest struct {
 	UUIDs          []string `json:"uuids" validate:"required,min=1,dive,uuid"`
 	MaterialTypeID int      `json:"material_type_id,omitempty"`

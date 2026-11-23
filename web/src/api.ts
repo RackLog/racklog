@@ -15,6 +15,7 @@ import { detailWithPending, queueCheck, withPending, type PendingCheck } from '.
 import { apiUrl } from './server'
 import type {
   CheckInput,
+  CheckResult,
   ImportResult,
   Invitation,
   InvitationInfo,
@@ -481,7 +482,7 @@ export const setMaterialActive = (id: number, active: boolean): Promise<Material
   api<MaterialDetail>(`/materials/${id}/active`, json('PATCH', { active }))
 
 /** A random UUID. crypto.randomUUID() is missing on pages served without HTTPS. */
-function newClientId(): string {
+export function newClientId(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   bytes[6] = (bytes[6] & 0x0f) | 0x40
@@ -520,7 +521,7 @@ export async function addCheck(
   if (organization === null) throw new Error('addCheck needs an organization')
 
   const check: PendingCheck = {
-    client_id: newClientId(),
+    client_id: input.client_id ?? newClientId(),
     user_id: context.inspector.id,
     organization_id: organization,
     material_id: materialId,
@@ -554,6 +555,60 @@ export async function addCheck(
   }
   await queueCheck(check)
   return { queued: true, clientId: check.client_id }
+}
+
+/** What the server did with a scanned tag, see scanCheck. */
+export type ScanCheckAnswer =
+  /** The inspection is stored. `material` is the gear as it was before. */
+  | { status: 'recorded'; material: MaterialDetail }
+  /** No gear carries the tag. */
+  | { status: 'missing' }
+  /** The gear is deactivated; nothing was stored. */
+  | { status: 'inactive'; material: MaterialDetail }
+  /** The gear has active group mates; nothing was stored, the caller asks. */
+  | { status: 'group'; material: MaterialDetail }
+
+/**
+ * Finds the gear that carries a tag and records an inspection for it, in one
+ * request. Scanning many pieces in a row used to cost a search and then the
+ * inspection for every piece, one after the other.
+ *
+ * Only for a device with nothing waiting to be sent: the server does not
+ * know inspections that are still on the device. Rejects with an
+ * OfflineError when the server is not reached or does not answer within a
+ * few seconds; the caller then takes the way that works without it, with
+ * the same `clientId`, so an inspection that did get through is not stored
+ * twice.
+ */
+export async function scanCheck(
+  tagId: string,
+  input: { result: CheckResult; date: string },
+  clientId: string,
+): Promise<ScanCheckAnswer> {
+  const abort = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => {
+      abort.abort()
+      resolve('timeout')
+    }, CHECK_TIMEOUT_MS)
+  })
+  try {
+    const sent = request('/scans', {
+      ...json('POST', { tag_id: tagId, result: input.result, date: input.date, client_id: clientId }),
+      signal: abort.signal,
+    }).then((res) => res.json() as Promise<ScanCheckAnswer>)
+    // Whatever happens to the request after the wait ended is of no interest.
+    sent.catch(() => undefined)
+    const answer = await Promise.race([sent, timeout])
+    if (answer === 'timeout') throw new OfflineError()
+    return answer
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw new OfflineError()
+    throw err
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /** Sends an inspection to the server. Safe to repeat for the same inspection. */

@@ -543,6 +543,73 @@ func TestSetMaterialTag(t *testing.T) {
 	}
 }
 
+func TestScanCheck(t *testing.T) {
+	mt := createType(t, "Scan type", 365)
+	single := createMaterial(t, "SCAN-SINGLE-0001", mt.ID, "2025-01-10")
+	first := createMaterial(t, "SCAN-GROUP-0001", mt.ID, "2025-01-10")
+	second := createMaterial(t, "SCAN-GROUP-0002", mt.ID, "2025-01-10")
+
+	type answer struct {
+		Status   string                 `json:"status"`
+		Material *models.MaterialDetail `json:"material"`
+		CheckID  int                    `json:"check_id"`
+	}
+	scan := func(tag, result, clientID string) answer {
+		t.Helper()
+		var res answer
+		body := map[string]any{"tag_id": tag, "result": result, "date": "2025-06-01T09:30:00Z", "client_id": clientID}
+		wantStatus(t, "scan "+tag, http.StatusOK, call(t, http.MethodPost, "/scans", body, &res))
+		return res
+	}
+	checks := func(id int) int { return len(getMaterial(t, id).Checks) }
+
+	// One request finds the gear and records the inspection; the tag is
+	// matched without regard to case, like the search.
+	passed := scan("scan-single-0001", "Passed", "11111111-1111-4111-8111-111111111111")
+	if passed.Status != "recorded" || passed.Material == nil || passed.Material.ID != single.ID || passed.CheckID == 0 {
+		t.Fatalf("want the inspection recorded for the scanned gear, got %+v", passed)
+	}
+	if n := checks(single.ID); n != 2 {
+		t.Errorf("want the initial check plus one, got %d", n)
+	}
+
+	// The same scan again names the same inspection and stores nothing.
+	again := scan("SCAN-SINGLE-0001", "Passed", "11111111-1111-4111-8111-111111111111")
+	if again.CheckID != passed.CheckID || checks(single.ID) != 2 {
+		t.Errorf("a repeated scan should name check %d and store nothing, got %d and %d checks", passed.CheckID, again.CheckID, checks(single.ID))
+	}
+
+	if res := scan("SCAN-NOBODY-0001", "Passed", "22222222-2222-4222-8222-222222222222"); res.Status != "missing" {
+		t.Errorf("want missing for an unknown tag, got %q", res.Status)
+	}
+
+	// Gear with active group mates is left to the client's question.
+	var group struct {
+		ID int `json:"id"`
+	}
+	wantStatus(t, "create group", http.StatusCreated, call(t, http.MethodPost, "/material-groups", map[string]any{"name": "Scan group"}, &group))
+	for _, m := range []models.MaterialDetail{first, second} {
+		wantStatus(t, "add to group", http.StatusCreated,
+			call(t, http.MethodPost, fmt.Sprintf("/materials/%d/groups", m.ID), map[string]any{"group_id": group.ID}, nil))
+	}
+	grouped := scan("SCAN-GROUP-0001", "Passed", "33333333-3333-4333-8333-333333333333")
+	if grouped.Status != "group" || grouped.Material == nil || len(grouped.Material.LinkedMaterials) != 1 || checks(first.ID) != 1 {
+		t.Errorf("want the group handed back and nothing recorded, got %+v with %d checks", grouped, checks(first.ID))
+	}
+
+	// Discarding deactivates the gear; scanned again it is reported inactive.
+	discarded := scan("SCAN-SINGLE-0001", "Discarded", "44444444-4444-4444-8444-444444444444")
+	if discarded.Status != "recorded" || getMaterial(t, single.ID).Active {
+		t.Errorf("want the gear discarded and inactive, got %q", discarded.Status)
+	}
+	if res := scan("SCAN-SINGLE-0001", "Passed", "55555555-5555-4555-8555-555555555555"); res.Status != "inactive" || checks(single.ID) != 3 {
+		t.Errorf("want inactive and nothing recorded, got %q with %d checks", res.Status, checks(single.ID))
+	}
+
+	bad := map[string]any{"tag_id": "SCAN-SINGLE-0001", "result": "Passed"}
+	wantStatus(t, "no client_id", http.StatusBadRequest, call(t, http.MethodPost, "/scans", bad, nil))
+}
+
 func TestMaterialsWithoutTag(t *testing.T) {
 	mt := createType(t, "Tagless type", 365)
 	var first, second models.MaterialDetail

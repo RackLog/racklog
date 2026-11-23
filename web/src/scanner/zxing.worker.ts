@@ -100,21 +100,50 @@ function versions(image: ImageData) {
   }
 }
 
-// Every reading takes a few milliseconds, so a frame gets all that matter,
-// the ones that read most often first. Dark marking on light gear is rarer
-// and gets every other frame.
-function decodeFrame(image: ImageData, attempt: number): Promise<Decoded> {
+/**
+ * How long one camera frame may be looked at before the next one is fetched.
+ * A frame without a readable code used to get every reading, which takes a
+ * second on a phone: the scanner then saw one frame a second, and whether
+ * that one was sharp was luck. Within the budget a fast device still gets
+ * through all readings; a slow one does a few and moves on.
+ */
+const FRAME_BUDGET_MS = 90
+
+// Where the last frame stopped among the further readings, so that every
+// reading gets its turn however few fit into one frame.
+let nextReading = 0
+
+/**
+ * Every frame gets the plain reading, which is what reads a clean code and
+ * takes a few milliseconds. The readings of the cleaned-up versions follow
+ * in turn, as many as the budget allows, continuing where the frame before
+ * stopped.
+ */
+async function decodeFrame(image: ImageData): Promise<Decoded> {
+  const started = performance.now()
   const v = versions(image)
-  const looks = [
-    () => read(image, histogram),
+  const plain = await read(image, histogram)
+  if (plain.result) return plain
+
+  const further = [
     () => read(v.sharp(), histogram),
     () => read(v.light(), local),
     () => read(v.sharpLight(), local),
     () => read(v.light(), histogram),
     () => read(image, local),
+    () => read(v.dark(), local),
+    () => read(v.sharpDark(), local),
   ]
-  if (attempt % 2 === 1) looks.push(() => read(v.dark(), local), () => read(v.sharpDark(), local))
-  return readFirst(looks)
+  let unreadable = plain.unreadable
+  for (let done = 0; done < further.length; done++) {
+    // At least one further reading per frame, whatever the first one cost.
+    if (done > 0 && performance.now() - started >= FRAME_BUDGET_MS) break
+    const decoded = await further[nextReading % further.length]()
+    nextReading++
+    if (decoded.result) return decoded
+    unreadable ??= decoded.unreadable
+  }
+  return { result: null, unreadable }
 }
 
 function decodePhoto(image: ImageData): Promise<Decoded> {
@@ -139,7 +168,7 @@ self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {
   const { id, image, effort } = event.data
   const reply = (response: DecodeResponse) => self.postMessage(response)
 
-  const work = effort.kind === 'frame' ? decodeFrame(image, effort.attempt) : decodePhoto(image)
+  const work = effort.kind === 'frame' ? decodeFrame(image) : decodePhoto(image)
   work.then(
     (decoded) => reply({ id, decoded }),
     (error: unknown) => reply({ id, decoded: nothing, error: String(error) }),
