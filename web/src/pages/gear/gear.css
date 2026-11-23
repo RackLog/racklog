@@ -464,7 +464,8 @@
   margin-inline: -4px;
   padding: 0 4px 16px;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* No overscroll containment: a list too short to scroll would swallow the
+     wheel, and the page beside it could not be scrolled from here. */
   scrollbar-gutter: stable;
 }
 
