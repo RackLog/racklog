@@ -516,6 +516,33 @@ func TestDuplicateTagIsRejected(t *testing.T) {
 	}
 }
 
+func TestSetMaterialTag(t *testing.T) {
+	mt := createType(t, "Retag type", 365)
+	created := createMaterial(t, "RETAG-OLD-0001", mt.ID, "2025-01-10")
+	other := createMaterial(t, "RETAG-TAKEN-0001", mt.ID, "2025-01-10")
+	path := fmt.Sprintf("/materials/%d/tag", created.ID)
+
+	var swapped models.MaterialDetail
+	wantStatus(t, "new tag", http.StatusOK, call(t, http.MethodPatch, path, map[string]any{"tag_id": " RETAG-NEW-0001 "}, &swapped))
+	if swapped.TagID != "RETAG-NEW-0001" || len(swapped.Checks) != 2 {
+		t.Errorf("want the new tag and one more inspection, got tag %q and %d checks", swapped.TagID, len(swapped.Checks))
+	}
+
+	// The same tag again changes nothing and records nothing.
+	wantStatus(t, "same tag", http.StatusOK, call(t, http.MethodPatch, path, map[string]any{"tag_id": "RETAG-NEW-0001"}, nil))
+	if detail := getMaterial(t, created.ID); len(detail.Checks) != 2 {
+		t.Errorf("the same tag again should record no inspection, got %d checks", len(detail.Checks))
+	}
+
+	wantStatus(t, "tag of other gear", http.StatusConflict, call(t, http.MethodPatch, path, map[string]any{"tag_id": other.TagID}, nil))
+	wantStatus(t, "too short", http.StatusBadRequest, call(t, http.MethodPatch, path, map[string]any{"tag_id": "ABC"}, nil))
+	wantStatus(t, "empty", http.StatusBadRequest, call(t, http.MethodPatch, path, map[string]any{"tag_id": ""}, nil))
+	wantStatus(t, "unknown material", http.StatusNotFound, call(t, http.MethodPatch, "/materials/99999999/tag", map[string]any{"tag_id": "RETAG-NONE-0001"}, nil))
+	if detail := getMaterial(t, created.ID); detail.TagID != "RETAG-NEW-0001" {
+		t.Errorf("a refused swap should leave the tag alone, got %q", detail.TagID)
+	}
+}
+
 func TestMaterialsWithoutTag(t *testing.T) {
 	mt := createType(t, "Tagless type", 365)
 	var first, second models.MaterialDetail

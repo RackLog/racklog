@@ -93,6 +93,11 @@ type UpdateMaterialRequest struct {
 	ProductionDate string  `json:"production_date" validate:"omitempty,len=7"`
 }
 
+// SetMaterialTagRequest puts another tag on a material.
+type SetMaterialTagRequest struct {
+	TagID string `json:"tag_id" validate:"required,max=100"`
+}
+
 type ToggleMaterialActiveRequest struct {
 	Active bool `json:"active"`
 }

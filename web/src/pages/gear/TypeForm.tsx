@@ -1,7 +1,7 @@
-import { useId, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useId, useState, type FormEvent } from 'react'
 import { createMaterialType, updateMaterialType } from '../../api'
 import { categoryLabel, gearMaterialLabel } from '../../format'
-import type { GearCategory, GearMaterial, MaterialType, MaterialTypeInput } from '../../types'
+import type { CatalogEntry, GearCategory, GearMaterial, MaterialType, MaterialTypeInput } from '../../types'
 import {
   Button,
   Chip,
@@ -12,7 +12,10 @@ import {
   TextField,
   type SelectOption,
 } from '../../ui'
+import { fromCatalog } from './catalogPreset'
 import { useDiscardGuard } from './discardGuard'
+
+const CatalogPicker = lazy(() => import('./CatalogPicker').then((m) => ({ default: m.CatalogPicker })))
 
 const categoryOptions: SelectOption<GearCategory | ''>[] = [
   { value: '', label: 'Keine Angabe' },
@@ -72,10 +75,12 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
   const [maxLoad, setMaxLoad] = useState(start?.max_load_kg?.toString() ?? '')
   const [manualUrl, setManualUrl] = useState(start?.manual_url ?? '')
   const [productUrl, setProductUrl] = useState(start?.product_url ?? '')
+  const [catalogKey, setCatalogKey] = useState(start?.catalog_key ?? '')
+  const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl]
+  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl, catalogKey]
   const [initial] = useState(() => JSON.stringify(values))
   const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(!busy && JSON.stringify(values) !== initial, onClose)
 
@@ -96,7 +101,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
       max_load_kg: optionalNumber(maxLoad),
       manual_url: manualUrl.trim(),
       product_url: productUrl.trim(),
-      catalog_key: start?.catalog_key ?? '',
+      catalog_key: catalogKey,
     }
 
     setBusy(true)
@@ -114,6 +119,29 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
     }
   }
 
+  /**
+   * Puts a catalog product behind an existing type: its product data replaces
+   * what is in the form. Name and interval are the organization's own and
+   * stay; the interval is only taken over when none is set.
+   */
+  function linkCatalog(entry: CatalogEntry) {
+    const data = fromCatalog(entry)
+    setManufacturer(data.manufacturer ?? '')
+    setModel(data.model ?? '')
+    setPartNumber(data.part_number ?? '')
+    setCategory(data.category ?? '')
+    setStandards(data.standards ?? '')
+    setMaterial(data.material ?? '')
+    setLifespan(data.lifespan_years?.toString() ?? '')
+    setWeight(data.weight_g?.toString() ?? '')
+    setStrength(data.strength_kn?.toString() ?? '')
+    setMaxLoad(data.max_load_kg?.toString() ?? '')
+    setManualUrl(data.manual_url ?? '')
+    setProductUrl(data.product_url ?? '')
+    if (days.trim() === '') setDays(data.check_interval_days?.toString() ?? '')
+    setCatalogKey(entry.key)
+    setPicking(false)
+  }
 
   return (
     <Modal
@@ -176,7 +204,28 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
           </div>
         </div>
 
-        <details className="disclosure" open={Boolean(start?.manufacturer || start?.category)}>
+        {type && (
+          <div className="gear-catalog-link">
+            <span className="gear-catalog-link-text">
+              <Icon name={catalogKey ? 'verified' : 'category'} size={20} />
+              {catalogKey
+                ? `Katalogprodukt: ${[manufacturer, model].filter(Boolean).join(' ') || catalogKey}`
+                : 'Kein Katalogprodukt zugeordnet'}
+            </span>
+            <span className="gear-catalog-link-actions">
+              {catalogKey && (
+                <Button variant="text" onClick={() => setCatalogKey('')} disabled={busy}>
+                  Lösen
+                </Button>
+              )}
+              <Button variant="tonal" icon="library-add" onClick={() => setPicking(true)} disabled={busy}>
+                {catalogKey ? 'Wechseln' : 'Zuordnen'}
+              </Button>
+            </span>
+          </div>
+        )}
+
+        <details className="disclosure" open={Boolean(manufacturer || category)}>
           <summary>
             <span>Produktdaten</span>
             <Icon name="expand-more" className="disclosure-chevron" />
@@ -252,6 +301,11 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
         {error && <Notice variant="error">{error}</Notice>}
       </form>
       {discardPrompt}
+      {picking && (
+        <Suspense fallback={null}>
+          <CatalogPicker initialQuery={model || name} onClose={() => setPicking(false)} onPick={linkCatalog} />
+        </Suspense>
+      )}
     </Modal>
   )
 }

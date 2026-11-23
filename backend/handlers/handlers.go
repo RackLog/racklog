@@ -806,6 +806,86 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 	}
 }
 
+// SetMaterialTag puts another tag on a material and changes nothing else:
+// the worn QR sticker becomes an NFC chip, a serial number becomes a tag.
+// Like a tag swapped in the edit form, the new tag counts as an inspection.
+// The same tag again changes nothing and records nothing.
+func SetMaterialTag(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		db := getDB()
+		organizationID, ok := r.Context().Value("organization_id").(int)
+		if !ok {
+			http.Error(w, "organization_id not found in context", http.StatusInternalServerError)
+			return
+		}
+		id, err := strconv.Atoi(chi.URLParam(r, "id"))
+		if err != nil {
+			http.Error(w, "invalid id", http.StatusBadRequest)
+			return
+		}
+
+		var req validation.SetMaterialTagRequest
+		if err := validation.DecodeAndValidate(r, &req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		tagID := strings.TrimSpace(req.TagID)
+		if len(tagID) < 5 {
+			http.Error(w, "tag_id must be at least 5 characters", http.StatusBadRequest)
+			return
+		}
+
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		defer tx.Rollback()
+
+		var current sql.NullString
+		err = tx.QueryRowContext(r.Context(),
+			`SELECT tag_id FROM material WHERE id = $1 AND organization_id = $2 FOR UPDATE`, id, organizationID).Scan(&current)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "material not found", http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		if !current.Valid || current.String != tagID {
+			_, err = tx.ExecContext(r.Context(),
+				`UPDATE material SET tag_id = $1 WHERE id = $2 AND organization_id = $3`, tagID, id, organizationID)
+			if err != nil {
+				if isUniqueConstraint(err) {
+					http.Error(w, "material with this tag_id already exists", http.StatusConflict)
+					return
+				}
+				serverError(w, r, err)
+				return
+			}
+			if _, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, ""); err != nil {
+				serverError(w, r, err)
+				return
+			}
+			if err := tx.Commit(); err != nil {
+				serverError(w, r, err)
+				return
+			}
+		}
+
+		detail, err := fetchMaterialDetail(r.Context(), db, id)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(detail)
+	}
+}
+
 func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()

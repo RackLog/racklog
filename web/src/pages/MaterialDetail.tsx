@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ApiError, deleteMaterial, getMaterial, removeMaterialFromGroup, setMaterialActive } from '../api'
+import {
+  ApiError,
+  deleteMaterial,
+  getMaterial,
+  getStoredMaterial,
+  removeMaterialFromGroup,
+  setMaterialActive,
+} from '../api'
 import { signal, unlockAudio } from '../feedback'
 import { checkResultLabel, formatDate, formatMonth, materialName } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { onSynced } from '../offline/sync'
 import { link, navigate } from '../route'
+import { TagSwapDialog } from './gear/TagSwapDialog'
 import { useSession } from '../session'
 import type { Check, CheckResult, LinkedMaterial, MaterialDetail as Material, MaterialType } from '../types'
 import {
@@ -34,7 +42,7 @@ import { dialogOpen, formatDateTime, SPLIT_QUERY, typingInField, useAudioUnlock,
 import { LinkMaterial } from './LinkMaterial'
 import { MaterialForm } from './MaterialForm'
 
-type Dialog = 'check' | 'edit' | 'link' | 'deactivate' | 'delete' | 'leave' | null
+type Dialog = 'check' | 'edit' | 'tag' | 'link' | 'deactivate' | 'delete' | 'leave' | null
 
 /**
  * One piece of gear, usually opened by scanning its tag. The status card at
@@ -68,6 +76,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   const types = useMaterialTypes()
   const snackbar = useSnackbar()
   const [material, setMaterial] = useState<Material | null>(null)
+  // The page shows what the device stored until the server has answered.
+  const [answeredFor, setAnsweredFor] = useState<number | null>(null)
   const [loadError, setLoadError] = useState<'missing' | 'failed' | null>(null)
   const [version, setVersion] = useState(0)
 
@@ -88,14 +98,23 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
 
   useEffect(() => {
     let cancelled = false
+    let answered = false
+    void getStoredMaterial(id).then((stored) => {
+      if (cancelled || answered || !stored) return
+      // Only fill an empty page or replace other gear; never a newer answer.
+      setMaterial((current) => (current && current.id === id ? current : stored))
+    })
     getMaterial(id)
       .then((m) => {
         if (cancelled) return
+        answered = true
         setMaterial(m)
+        setAnsweredFor(m.id)
         setLoadError(null)
       })
       .catch((err) => {
         if (cancelled) return
+        answered = true
         setLoadError(err instanceof ApiError && err.status === 404 ? 'missing' : 'failed')
       })
     return () => {
@@ -227,6 +246,7 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   }
 
   if (!material) return <DetailSkeleton back={back} />
+  const provisional = material.id !== answeredFor
 
   const name = materialName(material)
   const type = types?.find((t) => t.id === material.material_type_id)
@@ -271,6 +291,7 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   }
 
   const menuItems: MenuEntry[] = [
+    { key: 'tag', label: 'Tag wechseln', icon: 'swap', onSelect: () => open('tag') },
     ...(material.active
       ? [{ key: 'link', label: 'Mit Material verknüpfen', icon: 'add-link' as const, onSelect: () => open('link') }]
       : []),
@@ -348,7 +369,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
             </span>
           )}
         </h2>
-        {material.history_missing && (
+        {material.history_missing && provisional && <Skeleton width="60%" />}
+        {material.history_missing && !provisional && (
           <Notice variant="info">Ohne Verbindung ist von diesem Material nur der Listeneintrag auf dem Gerät.</Notice>
         )}
         {(!material.history_missing || checks.length > 0) && <CheckHistory checks={checks} />}
@@ -444,6 +466,19 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
             setDialog(null)
             snackbar.show(`Mit „${other}“ verknüpft.`)
             reload()
+            invalidateGearList()
+          }}
+        />
+      )}
+
+      {dialog === 'tag' && (
+        <TagSwapDialog
+          material={material}
+          onClose={() => setDialog(null)}
+          onSaved={(saved) => {
+            setMaterial(saved)
+            setDialog(null)
+            snackbar.show(`Tag gewechselt: ${saved.tag_id}`)
             invalidateGearList()
           }}
         />

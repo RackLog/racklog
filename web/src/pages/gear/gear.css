@@ -821,6 +821,42 @@
   min-width: 0;
 }
 
+/* Tag swap: which gear, and the tag it carries so far. */
+.gear-tag-swap {
+  margin: 0;
+}
+
+.gear-tag-swap dt {
+  font-weight: 600;
+}
+
+.gear-tag-swap dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The catalog product behind a type, with the buttons to set or change it. */
+.gear-catalog-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gear-catalog-link-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gear-catalog-link-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
 /* A field with one button beside it, both 48 px or more. */
 .gear-field-with-action {
   display: flex;

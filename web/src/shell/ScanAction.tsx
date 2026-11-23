@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { findMaterialByTag, OfflineError } from '../api'
+import { findMaterialByTag, findStoredMaterialByTag, OfflineError } from '../api'
 import { isOnline } from '../offline/network'
 import { link, navigate } from '../route'
 import { NfcDialog } from '../scan/NfcDialog'
@@ -27,6 +27,21 @@ export function ScanAction({ variant }: ScanActionProps) {
 
   async function open(tag: string) {
     setMode(null)
+    // The gear list on the device answers at once: open the page from it and
+    // let the server confirm meanwhile. On a weak connection the server's
+    // answer is what a scan used to wait for.
+    const stored = await findStoredMaterialByTag(tag)
+    if (stored) {
+      navigate(path(`/material/${stored.id}`))
+      void findMaterialByTag(tag).then(
+        (match) => {
+          // The tag moved to other gear since the list was stored.
+          if (match && match.id !== stored.id) navigate(path(`/material/${match.id}`), { replace: true })
+        },
+        () => undefined,
+      )
+      return
+    }
     try {
       const match = await findMaterialByTag(tag)
       if (match) navigate(path(`/material/${match.id}`))

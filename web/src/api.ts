@@ -472,6 +472,10 @@ export const updateMaterial = (id: number, input: MaterialUpdateInput): Promise<
 export const deleteMaterial = (id: number): Promise<void> =>
   api<void>(`/materials/${id}`, { method: 'DELETE' })
 
+/** Puts another tag on the material and leaves everything else as it is. */
+export const setMaterialTag = (id: number, tagId: string): Promise<MaterialDetail> =>
+  api<MaterialDetail>(`/materials/${id}/tag`, json('PATCH', { tag_id: tagId }))
+
 /** Deactivating also removes the material from its group. */
 export const setMaterialActive = (id: number, active: boolean): Promise<MaterialDetail> =>
   api<MaterialDetail>(`/materials/${id}/active`, json('PATCH', { active }))
@@ -560,6 +564,41 @@ export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Prom
     { ...json('POST', body), signal },
     check.organization_id,
   )
+}
+
+/**
+ * The gear with this tag as the device last stored it, or null. It answers
+ * at once, without the server, so a scan can open the page right away; the
+ * stored list may be out of date, which is why callers ask the server too.
+ */
+export async function findStoredMaterialByTag(tagId: string): Promise<MaterialSummary | null> {
+  const organization = organizationId
+  if (organization === null) return null
+  try {
+    const snapshot = await loadGear(organization)
+    const [match] = searchLocally(snapshot?.items ?? [], { tagId, limit: 1 }, undefined)
+    return match ? withPending(match, organization) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A piece of gear as the device has it: the page as it was last opened,
+ * else its row of the stored gear list (then `history_missing` is set), else
+ * null. Shown while the server is still answering.
+ */
+export async function getStoredMaterial(id: number): Promise<MaterialDetail | null> {
+  const organization = organizationId
+  if (organization === null) return null
+  try {
+    const page = await read<string>(RESPONSES, responseKey(`/materials/${id}`))
+    if (page !== undefined) return detailWithPending(parse<MaterialDetail>(page), organization)
+    const row = (await loadGear(organization))?.items.find((m) => m.id === id)
+    return row ? detailWithPending(detailFromSummary(row), organization) : null
+  } catch {
+    return null
+  }
 }
 
 /** Finds a piece of gear by its exact tag ID, or null. */

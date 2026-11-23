@@ -29,14 +29,22 @@ async function call<T>(
   account: Pick<Account, 'token' | 'organization'> | null,
   body?: unknown,
 ): Promise<T> {
-  const response = await request.fetch(`/api${path}`, {
-    method,
-    headers: {
-      ...(account ? { Authorization: `Bearer ${account.token}` } : {}),
-      ...(account?.organization ? { 'X-Organization-ID': String(account.organization) } : {}),
-    },
-    data: body,
-  })
+  const send = () =>
+    request.fetch(`/api${path}`, {
+      method,
+      headers: {
+        ...(account ? { Authorization: `Bearer ${account.token}` } : {}),
+        ...(account?.organization ? { 'X-Organization-ID': String(account.organization) } : {}),
+      },
+      data: body,
+    })
+  let response = await send()
+  // The server limits how often an address may register or sign in per
+  // minute, and every test registers an account: wait the limit out.
+  for (let attempt = 0; response.status() === 429 && attempt < 8; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 10_000))
+    response = await send()
+  }
   const text = await response.text()
   if (!response.ok()) throw new Error(`${method} ${path}: ${response.status()} ${text}`)
   return (text ? JSON.parse(text) : undefined) as T

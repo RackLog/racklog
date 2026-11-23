@@ -25,8 +25,10 @@ const count = new Intl.NumberFormat('de-DE')
 export interface CatalogPickerProps {
   onClose: () => void
   onPick: (entry: CatalogEntry) => void
-  /** Starts with an own type instead. */
-  onOwn: () => void
+  /** Starts with an own type instead. Left out when picking for an existing type. */
+  onOwn?: () => void
+  /** What the search starts with. */
+  initialQuery?: string
 }
 
 interface Group {
@@ -39,11 +41,11 @@ interface Group {
  * search across manufacturer, model, part number and standards, narrow by
  * category and manufacturer, grouped by manufacturer and rendered in steps.
  */
-export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
+export function CatalogPicker({ onClose, onPick, onOwn, initialQuery = '' }: CatalogPickerProps) {
   const [entries, setEntries] = useState<CatalogEntry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [manufacturer, setManufacturer] = useState(ALL)
   const [category, setCategory] = useState<GearCategory | typeof ALL>(ALL)
   const filterKey = `${query}|${manufacturer}|${category}`
@@ -227,9 +229,11 @@ export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
                     Filter zurücksetzen
                   </Button>
                 )}
-                <Button variant="text" icon="add" onClick={onOwn}>
-                  Eigenen Typ anlegen
-                </Button>
+                {onOwn && (
+                  <Button variant="text" icon="add" onClick={onOwn}>
+                    Eigenen Typ anlegen
+                  </Button>
+                )}
               </div>
             }
           />
@@ -266,7 +270,7 @@ export function CatalogPicker({ onClose, onPick, onOwn }: CatalogPickerProps) {
           </div>
         )}
 
-        {entries && matches.length > 0 && matches.length <= shownLimit && (
+        {onOwn && entries && matches.length > 0 && matches.length <= shownLimit && (
           <div className="catalog-sentinel">
             <Button variant="text" icon="add" onClick={onOwn}>
               Nicht dabei? Eigenen Typ anlegen
