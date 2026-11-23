@@ -461,6 +461,9 @@
   position: sticky;
   top: 72px;
   max-height: calc(100dvh - 88px);
+  /* Rows keep their full height: the list clips its own corners, so an auto
+     row would shrink it to fit the pane instead of letting the pane scroll. */
+  grid-auto-rows: max-content;
   margin-inline: -4px;
   padding: 0 4px 16px;
   overflow-y: auto;
