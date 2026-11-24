@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useBackdropClose } from './backdrop'
 import { IconButton } from './IconButton'
 
 export interface ModalProps {
@@ -21,6 +22,7 @@ export interface ModalProps {
 export function Modal({ open, title, onClose, children, footer, wide = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const backdrop = useBackdropClose(onClose)
 
   useEffect(() => {
     const dialog = ref.current
@@ -43,10 +45,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
         // Ignore the closing of a dialog that is nested inside this one.
         if (open && e.target === e.currentTarget) onClose()
       }}
-      onClick={(e) => {
-        // The dialog element itself is only hit by clicks on the backdrop.
-        if (e.target === e.currentTarget) onClose()
-      }}
+      {...backdrop}
     >
       {open && (
         <div className="modal-panel">

@@ -42,6 +42,11 @@ test('open gear by type, a choice of types and parts, and the PDF for it', async
     expect(overflow).toBeLessThanOrEqual(0)
     const table = await page.locator('.report-table-wrap').evaluate((el) => el.scrollWidth - el.clientWidth)
     expect(table).toBeLessThanOrEqual(0)
+    // The PDF button sits level with the title field beside it.
+    const field = (await page.getByLabel('Titel des PDF-Berichts').boundingBox())!
+    const button = (await page.getByRole('button', { name: 'PDF' }).boundingBox())!
+    expect(Math.abs(field.y - button.y)).toBeLessThanOrEqual(1)
+    expect(Math.abs(field.height - button.height)).toBeLessThanOrEqual(1)
     await page.screenshot({ path: testInfo.outputPath('auswertung-all.png'), fullPage: true })
   })
 

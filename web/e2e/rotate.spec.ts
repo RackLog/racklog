@@ -36,3 +36,35 @@ test('a dialog keeps what was typed when the phone is turned', async ({ page }) 
   await page.setViewportSize(landscape)
   await expect(dialog.getByLabel('Neuer Tag')).toHaveValue('HALB-GETIPPT')
 })
+
+test('marking text past the edge of a dialog does not close it, a click beside it does', async ({ page }) => {
+  await page.goto(gearPage(account, gear))
+  await page.getByRole('button', { name: 'Weitere Aktionen' }).click()
+  await page.getByRole('menuitem', { name: 'Tag wechseln' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Tag wechseln' })
+  const heading = (await dialog.getByRole('heading', { name: 'Tag wechseln' }).boundingBox())!
+
+  // Pressed on the title, let go on the backdrop above the sheet.
+  await page.mouse.move(heading.x + 10, heading.y + heading.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(20, 20, { steps: 5 })
+  await page.mouse.up()
+  await expect(dialog).toBeVisible()
+
+  await page.mouse.click(20, 20)
+  await expect(dialog).toBeHidden()
+})
+
+test('buttons beside a field are as tall as the field and level with it', async ({ page }) => {
+  await page.goto(`${gearList(account)}?neu=NEUES-TEIL-0001`)
+  const form = page.getByRole('dialog')
+  const level = async (field: string, button: string) => {
+    const a = (await form.locator(field).boundingBox())!
+    const b = (await form.getByRole('button', { name: button }).boundingBox())!
+    expect(Math.abs(a.y - b.y), `${button}: top`).toBeLessThanOrEqual(1)
+    expect(Math.abs(a.height - b.height), `${button}: height`).toBeLessThanOrEqual(1)
+  }
+  await expect(form.locator('.tag-field input')).toBeVisible()
+  await level('.tag-field input', 'Code scannen')
+  await level('.gear-field-with-action select', 'Typ anlegen')
+})

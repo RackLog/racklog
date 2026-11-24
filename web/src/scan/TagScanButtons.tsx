@@ -32,7 +32,6 @@ export function TagScanButtons({ onTag, size = 'md', compact = false }: TagScanB
           icon="qr-code-scanner"
           label="Code scannen"
           variant="tonal"
-          size="lg"
           onClick={() => setMode('camera')}
         />
       ) : (
@@ -46,7 +45,6 @@ export function TagScanButtons({ onTag, size = 'md', compact = false }: TagScanB
             icon="nfc"
             label="NFC-Tag lesen"
             variant="tonal"
-            size="lg"
             onClick={() => setMode('nfc')}
           />
         ) : (

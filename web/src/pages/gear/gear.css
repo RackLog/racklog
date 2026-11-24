@@ -878,10 +878,10 @@
   min-width: 0;
 }
 
+/* Buttons are as tall as the field's control and end on the same line. */
 .gear-field-with-action > .btn,
 .gear-field-with-action > .icon-btn {
   flex-shrink: 0;
-  margin-bottom: 4px;
 }
 
 /* A tag field without a visible label: the scan button sits beside the input. */

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { IconButton } from '../ui'
+import { useBackdropClose } from '../ui/backdrop'
 import './scan.css'
 
 export interface ScanSurfaceProps {
@@ -21,6 +22,7 @@ export function ScanSurface({ title, onClose, dark = false, children, footer }: 
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const onCloseRef = useRef(onClose)
+  const backdrop = useBackdropClose(() => onCloseRef.current())
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -45,9 +47,7 @@ export function ScanSurface({ title, onClose, dark = false, children, footer }: 
         event.preventDefault()
         onCloseRef.current()
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onCloseRef.current()
-      }}
+      {...backdrop}
     >
       <div className="scanner-panel">
         <header className="scanner-bar">
