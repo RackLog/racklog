@@ -108,6 +108,9 @@ type AddCheckRequest struct {
 	// ClientID makes the request safe to repeat: a second request with the
 	// same ID answers with the inspection the first one created.
 	ClientID string `json:"client_id" validate:"omitempty,uuid"`
+	// SentAt is the client's clock when it sent the request, see
+	// handlers.checkTime.
+	SentAt string `json:"sent_at"`
 }
 
 // ScanCheckRequest records an inspection for the gear that carries a tag.
@@ -116,6 +119,9 @@ type ScanCheckRequest struct {
 	Date     string `json:"date"` // Flexible format
 	Result   string `json:"result" validate:"required,oneof=Passed Discarded"`
 	ClientID string `json:"client_id" validate:"required,uuid"`
+	// SentAt is the client's clock when it sent the request, see
+	// handlers.checkTime.
+	SentAt string `json:"sent_at"`
 }
 
 type BulkUpdateMaterialsRequest struct {

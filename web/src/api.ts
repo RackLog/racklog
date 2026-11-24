@@ -595,7 +595,13 @@ export async function scanCheck(
   })
   try {
     const sent = request('/scans', {
-      ...json('POST', { tag_id: tagId, result: input.result, date: input.date, client_id: clientId }),
+      ...json('POST', {
+        tag_id: tagId,
+        result: input.result,
+        date: input.date,
+        client_id: clientId,
+        sent_at: new Date().toISOString(),
+      }),
       signal: abort.signal,
     }).then((res) => res.json() as Promise<ScanCheckAnswer>)
     // Whatever happens to the request after the wait ended is of no interest.
@@ -613,7 +619,9 @@ export async function scanCheck(
 
 /** Sends an inspection to the server. Safe to repeat for the same inspection. */
 export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Promise<void> {
-  const body: CheckInput = { result: check.result, date: check.date, client_id: check.client_id }
+  // sent_at is this device's clock right now: the server uses it to take a
+  // wrong clock out of the date, so it must not be stored with the check.
+  const body = { result: check.result, date: check.date, client_id: check.client_id, sent_at: new Date().toISOString() }
   await request(
     `/materials/${check.material_id}/checks`,
     { ...json('POST', body), signal },
@@ -684,15 +692,26 @@ export const mergeMaterialGroups = (sourceGroupId: number, targetGroupId: number
 /** Dates are "YYYY-MM-DD", both days included. */
 export async function getStatistics(startDate: string, endDate: string): Promise<Statistics> {
   const params = new URLSearchParams({ start_date: startDate, end_date: endDate })
-  const data = await api<{ summary: Statistics['summary'] | null; detailed: Statistics['detailed'] | null }>(
-    `/statistics?${params}`,
-  )
-  return { summary: data.summary ?? [], detailed: data.detailed ?? [] }
+  const data = await api<{ [K in keyof Statistics]: Statistics[K] | null }>(`/statistics?${params}`)
+  return { summary: data.summary ?? [], detailed: data.detailed ?? [], open: data.open ?? [] }
+}
+
+/** What the PDF report contains. */
+export interface PdfOptions {
+  /** Only these material types; empty for all. */
+  typeIds: number[]
+  /** The gear inspected in the range. */
+  checked: boolean
+  /** The gear in use that was not inspected in the range. */
+  open: boolean
 }
 
 /** Downloads the inspection report for the date range as a PDF. */
-export async function exportPdf(startDate: string, endDate: string, title: string): Promise<Blob> {
+export async function exportPdf(startDate: string, endDate: string, title: string, options: PdfOptions): Promise<Blob> {
   const params = new URLSearchParams({ start_date: startDate, end_date: endDate, title })
+  if (options.typeIds.length > 0) params.set('types', options.typeIds.join(','))
+  const sections = [options.checked && 'checked', options.open && 'open'].filter(Boolean)
+  params.set('sections', sections.join(',') || 'checked')
   return (await request(`/export/pdf?${params}`)).blob()
 }
 

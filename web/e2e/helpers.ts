@@ -64,21 +64,29 @@ export async function createAccount(request: APIRequestContext): Promise<Account
   return { email, name, token, organization: me.organizations[0].id }
 }
 
-export async function createType(request: APIRequestContext, account: Account): Promise<number> {
+export async function createType(request: APIRequestContext, account: Account, name = unique('Typ')): Promise<number> {
   const type = await call<{ id: number }>(request, 'POST', '/material-types', account, {
-    name: unique('Typ'),
+    name,
     check_interval_days: 365,
   })
   return type.id
 }
 
-/** A piece of gear whose only inspection is long ago, so it is overdue. */
-export async function createGear(request: APIRequestContext, account: Account, typeId: number): Promise<Gear> {
+/**
+ * A piece of gear whose only inspection is long ago, so it is overdue; with
+ * `inspectedNow` its only inspection is from this moment.
+ */
+export async function createGear(
+  request: APIRequestContext,
+  account: Account,
+  typeId: number,
+  inspectedNow = false,
+): Promise<Gear> {
   const tag = unique('TAG').toUpperCase()
   const gear = await call<{ id: number }>(request, 'POST', '/materials', account, {
     tag_id: tag,
     material_type_id: typeId,
-    initial_check_date: '2025-01-10',
+    initial_check_date: inspectedNow ? undefined : '2025-01-10',
     initial_check_result: 'Passed',
   })
   return { id: gear.id, tag }
@@ -106,8 +114,15 @@ export async function signIn(page: Page, account: Account): Promise<void> {
   await page.goto('/')
   await page.getByLabel('E-Mail-Adresse').fill(account.email)
   await page.getByLabel('Passwort').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.locator('.app-main')).toBeVisible()
+  // Signing in counts towards the same limit per minute as registering (see
+  // call): when the server turns the form down, wait and send it again.
+  const app = page.locator('.app-main')
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.getByRole('button', { name: 'Anmelden' }).click()
+    if (await app.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false)) return
+    await page.waitForTimeout(10_000)
+  }
+  await expect(app).toBeVisible()
 }
 
 export const gearList = (account: Account): string => `/#/o/${account.organization}/material`

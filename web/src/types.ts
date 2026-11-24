@@ -280,16 +280,31 @@ export interface MaterialGroup {
 /** Inspections in a date range. Per gear only its latest inspection counts. */
 export interface Statistics {
   summary: {
+    material_type_id: number
     material_type: string
     passed_count: number
     discarded_count: number
   }[]
   detailed: {
+    material_id: number
+    material_type_id: number
     material_type: string
     /** Empty for gear without a tag. */
     tag_id: string
+    /** Empty for gear without a name. */
+    alt_name: string
     check_date: string
     check_result: CheckResult
+  }[]
+  /** Gear in use without an inspection in the range: what is still to do. */
+  open: {
+    id: number
+    material_type_id: number
+    material_type: string
+    tag_id: string
+    alt_name: string
+    /** The latest inspection at any time; null if there is none. */
+    last_check_date: string | null
   }[]
 }
 

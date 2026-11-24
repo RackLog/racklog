@@ -3,11 +3,15 @@ import { ApiError, exportPdf, getStatistics } from '../../api'
 import { checkResultLabel, formatDate, today } from '../../format'
 import { useDebounced } from '../../hooks'
 import type { Statistics } from '../../types'
+import { link } from '../../route'
+import { useSession } from '../../session'
 import {
   Button,
+  Checkbox,
   Chip,
   EmptyState,
   Icon,
+  Modal,
   Notice,
   PageHeader,
   Skeleton,
@@ -82,14 +86,58 @@ const presets: { key: PresetKey; label: string }[] = [
   { key: 'twelve-months', label: 'Letzte 12 Monate' },
 ]
 
-const SHOWN_CHECKS = 30
+const SHOWN_ROWS = 30
+
+/** The parts of the page, and of the PDF, that can be switched off. */
+interface Shown {
+  /** The table by material type. */
+  types: boolean
+  /** The gear that was not inspected in the range. */
+  open: boolean
+  /** The single inspections. */
+  checks: boolean
+}
+
+const SHOWN_KEY = 'racklog.report.shown'
+const everything: Shown = { types: true, open: true, checks: true }
+
+// Remembered on this device; the page works without it.
+function storedShown(): Shown {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SHOWN_KEY) ?? 'null') as Partial<Shown> | null
+    if (!stored) return everything
+    const shown = { types: stored.types !== false, open: stored.open !== false, checks: stored.checks !== false }
+    return shown.types || shown.open || shown.checks ? shown : everything
+  } catch {
+    return everything
+  }
+}
+
+const shownLabels: { key: keyof Shown; label: string }[] = [
+  { key: 'types', label: 'Nach Typ' },
+  { key: 'open', label: 'Offene Teile' },
+  { key: 'checks', label: 'Prüfungen' },
+]
+
+interface TypeRow {
+  id: number
+  name: string
+  passed: number
+  discarded: number
+  open: number
+}
+
+const sum = (rows: TypeRow[], key: 'passed' | 'discarded' | 'open'): number =>
+  rows.reduce((total, row) => total + row[key], 0)
 
 /**
- * Inspections in a date range: summary by type, the single inspections and
- * the PDF inspection report.
+ * An inspection round in a date range: what was inspected and what is still
+ * open, by material type and piece by piece, and the PDF inspection report.
+ * The chosen types and parts apply to the page and to the PDF.
  */
 export function Reports() {
   const snackbar = useSnackbar()
+  const { path } = useSession()
   const [range, setRange] = useState<Range>(() => presetRange('thirty-days'))
   const [title, setTitle] = useState('PSA-Prüfbericht')
   const [stats, setStats] = useState<{ key: string; data: Statistics } | null>(null)
@@ -98,6 +146,10 @@ export function Reports() {
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfError, setPdfError] = useState<string | null>(null)
   const [allChecks, setAllChecks] = useState(false)
+  const [allOpen, setAllOpen] = useState(false)
+  const [chosenTypes, setChosenTypes] = useState<number[]>([])
+  const [typeDialog, setTypeDialog] = useState(false)
+  const [shown, setShown] = useState<Shown>(storedShown)
 
   // Typing a date fires a change per digit; wait until it settles.
   const settled = useDebounced(range, 400)
@@ -123,38 +175,96 @@ export function Reports() {
     }
   }, [settled.start, settled.end, key, valid, attempt])
 
+  function toggleShown(part: keyof Shown) {
+    const next = { ...shown, [part]: !shown[part] }
+    // An empty page helps nobody: the last part stays on.
+    if (!next.types && !next.open && !next.checks) return
+    setShown(next)
+    try {
+      localStorage.setItem(SHOWN_KEY, JSON.stringify(next))
+    } catch {
+      // Storage is unavailable; the choice lasts until the page is left.
+    }
+  }
+
+  const data = stats?.data ?? null
+  const loading = valid && stats?.key !== key && !failed
+
+  // Every type with inspected or open gear in the range, by name.
+  const allRows = useMemo(() => {
+    const rows = new Map<number, TypeRow>()
+    const row = (id: number, name: string): TypeRow => {
+      let found = rows.get(id)
+      if (!found) rows.set(id, (found = { id, name, passed: 0, discarded: 0, open: 0 }))
+      return found
+    }
+    for (const s of data?.summary ?? []) {
+      const r = row(s.material_type_id, s.material_type)
+      r.passed += s.passed_count
+      r.discarded += s.discarded_count
+    }
+    for (const m of data?.open ?? []) row(m.material_type_id, m.material_type).open++
+    return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+  }, [data])
+
+  // A chosen type that has nothing in this range does not narrow anything.
+  const typeIds = useMemo(
+    () => chosenTypes.filter((id) => allRows.some((row) => row.id === id)),
+    [chosenTypes, allRows],
+  )
+  const wanted = useMemo(() => (typeIds.length > 0 ? new Set(typeIds) : null), [typeIds])
+  const rows = useMemo(() => (wanted ? allRows.filter((row) => wanted.has(row.id)) : allRows), [allRows, wanted])
+  const totals = useMemo(() => {
+    const passed = sum(rows, 'passed')
+    const discarded = sum(rows, 'discarded')
+    return { passed, discarded, checked: passed + discarded, open: sum(rows, 'open') }
+  }, [rows])
+  const checks = useMemo(
+    () =>
+      (data?.detailed ?? [])
+        .filter((check) => !wanted || wanted.has(check.material_type_id))
+        .sort((a, b) => b.check_date.localeCompare(a.check_date)),
+    [data, wanted],
+  )
+  const open = useMemo(
+    () => (data?.open ?? []).filter((m) => !wanted || wanted.has(m.material_type_id)),
+    [data, wanted],
+  )
+  const shownChecks = allChecks ? checks : checks.slice(0, SHOWN_ROWS)
+  const shownOpen = allOpen ? open : open.slice(0, SHOWN_ROWS)
+  const rangeLabel = `${formatDate(range.start)} bis ${formatDate(range.end)}`
+  const typeLabel =
+    typeIds.length === 0
+      ? 'Alle Typen'
+      : typeIds.length === 1
+        ? (allRows.find((row) => row.id === typeIds[0])?.name ?? '1 Typ')
+        : `${typeIds.length} Typen`
+
+  // The PDF holds the lists that are shown; the table by type is not in it.
+  const pdfChecked = shown.checks || !shown.open
+  const pdfOpen = shown.open
+  const pdfContent = [pdfChecked && 'Prüfungen', pdfOpen && 'offene Teile'].filter(Boolean).join(' und ')
+
   async function pdf(event: FormEvent) {
     event.preventDefault()
     setPdfBusy(true)
     setPdfError(null)
     try {
       const name = title.trim() || 'PSA-Prüfbericht'
-      download(await exportPdf(range.start, range.end, name), `${name.replaceAll(/\s+/g, '-')}.pdf`)
+      const blob = await exportPdf(range.start, range.end, name, { typeIds, checked: pdfChecked, open: pdfOpen })
+      download(blob, `${name.replaceAll(/\s+/g, '-')}.pdf`)
       snackbar.show('PDF-Bericht heruntergeladen.')
     } catch (err) {
       setPdfError(
-        err instanceof ApiError && err.status === 404
-          ? 'Keine Prüfungen im Zeitraum.'
-          : 'PDF nicht erstellt.',
+        err instanceof ApiError && err.status === 404 ? 'Nichts im Zeitraum für diese Auswahl.' : 'PDF nicht erstellt.',
       )
     } finally {
       setPdfBusy(false)
     }
   }
 
-  const data = stats?.data ?? null
-  const loading = valid && stats?.key !== key && !failed
-  const totals = useMemo(() => {
-    const passed = data?.summary.reduce((sum, row) => sum + row.passed_count, 0) ?? 0
-    const discarded = data?.summary.reduce((sum, row) => sum + row.discarded_count, 0) ?? 0
-    return { passed, discarded, all: passed + discarded }
-  }, [data])
-  const checks = useMemo(
-    () => [...(data?.detailed ?? [])].sort((a, b) => b.check_date.localeCompare(a.check_date)),
-    [data],
-  )
-  const shownChecks = allChecks ? checks : checks.slice(0, SHOWN_CHECKS)
-  const rangeLabel = `${formatDate(range.start)} bis ${formatDate(range.end)}`
+  /** Narrows to one type from its table row; the same row again shows all. */
+  const pickType = (id: number) => setChosenTypes(typeIds.length === 1 && typeIds[0] === id ? [] : [id])
 
   return (
     <>
@@ -194,6 +304,31 @@ export function Reports() {
         {range.start && range.end && range.start > range.end && (
           <Notice variant="warning">Start liegt nach dem Ende.</Notice>
         )}
+        <div className="gear-chips report-choice" role="group" aria-label="Auswahl für Seite und PDF">
+          <button
+            type="button"
+            className={typeIds.length > 0 ? 'chip chip-filter is-selected gear-menu-chip' : 'chip chip-filter gear-menu-chip'}
+            aria-haspopup="dialog"
+            disabled={allRows.length === 0}
+            onClick={() => setTypeDialog(true)}
+          >
+            <Icon name="category" size={18} />
+            <span>
+              <span className="visually-hidden">Materialtyp: </span>
+              {typeLabel}
+            </span>
+            <Icon name="expand-more" size={18} />
+          </button>
+          {shownLabels.map((part) => (
+            <Chip
+              key={part.key}
+              variant="filter"
+              label={part.label}
+              selected={shown[part.key]}
+              onClick={() => toggleShown(part.key)}
+            />
+          ))}
+        </div>
         <form className="gear-field-with-action" onSubmit={pdf}>
           <TextField label="Titel des PDF-Berichts" value={title} onChange={setTitle} maxLength={80} />
           <Button
@@ -205,8 +340,42 @@ export function Reports() {
             PDF
           </Button>
         </form>
+        <p className="report-pdf-note">
+          Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}.
+        </p>
         {pdfError && <Notice variant="error">{pdfError}</Notice>}
       </div>
+
+      <Modal
+        open={typeDialog}
+        title="Materialtypen"
+        onClose={() => setTypeDialog(false)}
+        footer={
+          <>
+            <Button variant="text" disabled={typeIds.length === 0} onClick={() => setChosenTypes([])}>
+              Alle Typen
+            </Button>
+            <Button onClick={() => setTypeDialog(false)}>Fertig</Button>
+          </>
+        }
+      >
+        <ul className="report-type-choice">
+          {allRows.map((row) => (
+            <li key={row.id}>
+              <Checkbox
+                label={row.name}
+                checked={typeIds.includes(row.id)}
+                onChange={(checked) =>
+                  setChosenTypes(checked ? [...typeIds, row.id] : typeIds.filter((id) => id !== row.id))
+                }
+              />
+              <span className={row.open > 0 ? 'report-type-open gear-ink-warning' : 'report-type-open'}>
+                {row.open > 0 ? `${row.open} offen` : 'fertig'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Modal>
 
       {failed && <LoadFailed onRetry={() => setAttempt((a) => a + 1)} />}
 
@@ -219,14 +388,14 @@ export function Reports() {
 
       {data && !failed && (
         <div className={loading ? 'stack is-stale' : 'stack'} aria-busy={loading || undefined}>
-          {data.summary.length === 0 ? (
+          {rows.length === 0 ? (
             <EmptyState icon="calendar-month" title="Keine Prüfungen im Zeitraum" />
           ) : (
             <>
               <p className="gear-numbers" aria-label={`Prüfungen ${rangeLabel}`}>
                 <span className="gear-number">
                   <Icon name="fact-check" size={18} className="gear-ink-neutral" />
-                  <strong>{totals.all}</strong> geprüft
+                  <strong>{totals.checked}</strong> geprüft
                 </span>
                 <span className="gear-number">
                   <Icon name="check-circle" size={18} filled className="gear-ink-success" />
@@ -236,119 +405,199 @@ export function Reports() {
                   <Icon name="cancel" size={18} filled className={totals.discarded > 0 ? 'gear-ink-error' : 'gear-ink-neutral'} />
                   <strong>{totals.discarded}</strong> ausgesondert
                 </span>
+                <span className="gear-number">
+                  <Icon name="pending-actions" size={18} className={totals.open > 0 ? 'gear-ink-warning' : 'gear-ink-neutral'} />
+                  <strong>{totals.open}</strong> offen
+                </span>
               </p>
 
-              <section className="gear-section" aria-labelledby="report-types-title">
-                <h2 id="report-types-title" className="gear-section-title">
-                  Nach Materialtyp
-                  <span className="gear-info" title="Pro Teil zählt die letzte Prüfung im Zeitraum.">
-                    <Icon name="info" size={18} label="Pro Teil zählt die letzte Prüfung im Zeitraum." />
-                  </span>
-                </h2>
-                <div className="report-table-wrap">
-                  <table className="report-table">
-                    <caption className="visually-hidden">Geprüfte Teile nach Materialtyp, {rangeLabel}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Typ</th>
-                        <th scope="col" className="num">
-                          <span className="report-long">Bestanden</span>
-                          <span className="report-short" aria-hidden="true">
-                            Best.
-                          </span>
-                        </th>
-                        <th scope="col" className="num">
-                          <span className="report-long">Ausgesondert</span>
-                          <span className="report-short" aria-hidden="true">
-                            Ausges.
-                          </span>
-                        </th>
-                        <th scope="col" className="num is-optional">
-                          Gesamt
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.summary.map((row) => {
-                        const all = row.passed_count + row.discarded_count
-                        return (
-                          <tr key={row.material_type}>
-                            <th scope="row" className="report-type">
-                              {row.material_type}
-                              <span className="report-bar" aria-hidden="true">
-                                <span
-                                  className="report-bar-pass"
-                                  style={{ width: `${(row.passed_count / Math.max(all, 1)) * 100}%` }}
-                                />
-                                <span
-                                  className="report-bar-discard"
-                                  style={{ width: `${(row.discarded_count / Math.max(all, 1)) * 100}%` }}
-                                />
-                              </span>
-                            </th>
-                            <td className="num">{row.passed_count}</td>
-                            <td className="num">{row.discarded_count}</td>
-                            <td className="num is-optional">{all}</td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <th scope="row">Summe</th>
-                        <td className="num">{totals.passed}</td>
-                        <td className="num">{totals.discarded}</td>
-                        <td className="num is-optional">{totals.all}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </section>
-
-              <section className="gear-section" aria-labelledby="report-checks-title">
-                <h2 id="report-checks-title" className="gear-section-title">
-                  Einzelne Prüfungen
-                  <span className="gear-section-count">{checks.length}</span>
-                </h2>
-                <ul className="gear-lines" aria-label="Prüfungen, neueste zuerst">
-                  {shownChecks.map((check, index) => {
-                    const passed = check.check_result === 'Passed'
-                    return (
-                      <GearLine
-                        key={`${check.tag_id}-${check.check_date}-${index}`}
-                        mark={
-                          <Icon
-                            name={passed ? 'check-circle' : 'cancel'}
-                            size={20}
-                            filled
-                            className={`gear-mark gear-ink-${passed ? 'success' : 'error'}`}
-                          />
-                        }
-                        title={<span className={check.tag_id ? 'gear-mono' : undefined}>{check.tag_id || 'Ohne Tag'}</span>}
-                        sub={joinParts(
-                          <StateWord key="r" tone={passed ? 'success' : 'error'}>
-                            {checkResultLabel[check.check_result] ?? check.check_result}
-                          </StateWord>,
-                          <time key="t" dateTime={check.check_date}>
-                            {formatDateTime(check.check_date)}
-                          </time>,
-                          check.material_type,
-                        )}
+              {shown.types && (
+                <section className="gear-section" aria-labelledby="report-types-title">
+                  <h2 id="report-types-title" className="gear-section-title">
+                    Nach Materialtyp
+                    <span
+                      className="gear-info"
+                      title="Pro Teil zählt die letzte Prüfung im Zeitraum. Offen sind aktive Teile ohne Prüfung im Zeitraum."
+                    >
+                      <Icon
+                        name="info"
+                        size={18}
+                        label="Pro Teil zählt die letzte Prüfung im Zeitraum. Offen sind aktive Teile ohne Prüfung im Zeitraum."
                       />
-                    )
-                  })}
-                </ul>
-                {checks.length > SHOWN_CHECKS && (
-                  <Button
-                    variant="text"
-                    size="sm"
-                    icon={allChecks ? 'expand-less' : 'expand-more'}
-                    onClick={() => setAllChecks(!allChecks)}
-                  >
-                    {allChecks ? 'Weniger' : `Alle ${checks.length}`}
-                  </Button>
-                )}
-              </section>
+                    </span>
+                  </h2>
+                  <div className="report-table-wrap">
+                    <table className="report-table">
+                      <caption className="visually-hidden">Geprüfte und offene Teile nach Materialtyp, {rangeLabel}</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Typ</th>
+                          <th scope="col" className="num">
+                            <span className="report-long">Bestanden</span>
+                            <span className="report-short" aria-hidden="true">
+                              Best.
+                            </span>
+                          </th>
+                          <th scope="col" className="num">
+                            <span className="report-long">Ausgesondert</span>
+                            <span className="report-short" aria-hidden="true">
+                              Ausges.
+                            </span>
+                          </th>
+                          <th scope="col" className="num">
+                            Offen
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => {
+                          const all = Math.max(row.passed + row.discarded + row.open, 1)
+                          return (
+                            <tr key={row.id}>
+                              <th scope="row" className="report-type">
+                                <button
+                                  type="button"
+                                  className="report-type-pick"
+                                  aria-pressed={typeIds.length === 1 && typeIds[0] === row.id}
+                                  title="Nur diesen Typ zeigen"
+                                  onClick={() => pickType(row.id)}
+                                >
+                                  {row.name}
+                                </button>
+                                {/* What is left of the bar is still open. */}
+                                <span className="report-bar" aria-hidden="true">
+                                  <span className="report-bar-pass" style={{ width: `${(row.passed / all) * 100}%` }} />
+                                  <span className="report-bar-discard" style={{ width: `${(row.discarded / all) * 100}%` }} />
+                                </span>
+                              </th>
+                              <td className="num">{row.passed}</td>
+                              <td className="num">{row.discarded}</td>
+                              <td className={row.open > 0 ? 'num report-open' : 'num'}>{row.open}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th scope="row">Summe</th>
+                          <td className="num">{totals.passed}</td>
+                          <td className="num">{totals.discarded}</td>
+                          <td className="num">{totals.open}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {shown.open && (
+                <section className="gear-section" aria-labelledby="report-open-title">
+                  <h2 id="report-open-title" className="gear-section-title">
+                    Noch offen
+                    <span className="gear-section-count">{open.length}</span>
+                  </h2>
+                  {open.length === 0 ? (
+                    <p className="report-done">
+                      <Icon name="task-alt" size={20} className="gear-ink-success" />
+                      Alle aktiven Teile sind im Zeitraum geprüft.
+                    </p>
+                  ) : (
+                    <ul className="gear-lines" aria-label="Aktive Teile ohne Prüfung im Zeitraum">
+                      {shownOpen.map((m) => (
+                        <GearLine
+                          key={m.id}
+                          href={link(path(`/material/${m.id}`))}
+                          mark={<Icon name="pending-actions" size={20} className="gear-mark gear-ink-warning" />}
+                          title={m.alt_name || <span className={m.tag_id ? 'gear-mono' : undefined}>{m.tag_id || 'Ohne Tag'}</span>}
+                          sub={joinParts(
+                            m.material_type,
+                            m.alt_name && m.tag_id ? (
+                              <span key="tag" className="gear-mono">
+                                {m.tag_id}
+                              </span>
+                            ) : null,
+                            m.last_check_date ? (
+                              <span key="last">
+                                zuletzt <time dateTime={m.last_check_date}>{formatDate(m.last_check_date)}</time>
+                              </span>
+                            ) : (
+                              'nie geprüft'
+                            ),
+                          )}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                  {open.length > SHOWN_ROWS && (
+                    <Button
+                      variant="text"
+                      size="sm"
+                      icon={allOpen ? 'expand-less' : 'expand-more'}
+                      onClick={() => setAllOpen(!allOpen)}
+                    >
+                      {allOpen ? 'Weniger' : `Alle ${open.length}`}
+                    </Button>
+                  )}
+                </section>
+              )}
+
+              {shown.checks && (
+                <section className="gear-section" aria-labelledby="report-checks-title">
+                  <h2 id="report-checks-title" className="gear-section-title">
+                    Einzelne Prüfungen
+                    <span className="gear-section-count">{checks.length}</span>
+                  </h2>
+                  {checks.length === 0 && <p className="report-done">Keine Prüfungen im Zeitraum.</p>}
+                  <ul className="gear-lines" aria-label="Prüfungen, neueste zuerst">
+                    {shownChecks.map((check) => {
+                      const passed = check.check_result === 'Passed'
+                      return (
+                        <GearLine
+                          key={check.material_id}
+                          href={link(path(`/material/${check.material_id}`))}
+                          mark={
+                            <Icon
+                              name={passed ? 'check-circle' : 'cancel'}
+                              size={20}
+                              filled
+                              className={`gear-mark gear-ink-${passed ? 'success' : 'error'}`}
+                            />
+                          }
+                          title={
+                            check.alt_name || (
+                              <span className={check.tag_id ? 'gear-mono' : undefined}>{check.tag_id || 'Ohne Tag'}</span>
+                            )
+                          }
+                          sub={joinParts(
+                            <StateWord key="r" tone={passed ? 'success' : 'error'}>
+                              {checkResultLabel[check.check_result] ?? check.check_result}
+                            </StateWord>,
+                            <time key="t" dateTime={check.check_date}>
+                              {formatDateTime(check.check_date)}
+                            </time>,
+                            check.material_type,
+                            check.alt_name && check.tag_id ? (
+                              <span key="tag" className="gear-mono">
+                                {check.tag_id}
+                              </span>
+                            ) : null,
+                          )}
+                        />
+                      )
+                    })}
+                  </ul>
+                  {checks.length > SHOWN_ROWS && (
+                    <Button
+                      variant="text"
+                      size="sm"
+                      icon={allChecks ? 'expand-less' : 'expand-more'}
+                      onClick={() => setAllChecks(!allChecks)}
+                    >
+                      {allChecks ? 'Weniger' : `Alle ${checks.length}`}
+                    </Button>
+                  )}
+                </section>
+              )}
             </>
           )}
         </div>

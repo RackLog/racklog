@@ -379,11 +379,15 @@
   height: 40px;
 }
 
-/* The chip is 40 px; this grows its touch target to 48 px. */
+/* The chip is 40 px; this grows its touch target to 48 px. The general rule
+   centers a 48 px target with a transform, which would shift this one onto
+   the row above. */
 .gear-chips .chip::before {
   content: '';
   position: absolute;
   inset: -4px 0;
+  height: auto;
+  transform: none;
 }
 
 /* Phones: the header buttons show their icon only; the name stays for
@@ -1230,34 +1234,97 @@
   background: var(--md-error);
 }
 
+/* The choice of types and parts must be seen at a glance: on phones it wraps
+   instead of scrolling sideways like the other chip rows. */
+@media (max-width: 599px) {
+  .gear-chips.report-choice {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding: 0;
+    overflow-x: visible;
+    mask-image: none;
+  }
+
+  .gear-chips.report-choice > * {
+    flex-shrink: 1;
+  }
+}
+
+/* The type name narrows the page to that type. */
+.report-type-pick {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.report-type-pick[aria-pressed='true'] {
+  color: var(--md-primary);
+}
+
+.report-table .report-open {
+  font-weight: 700;
+  color: var(--md-warning);
+}
+
+.report-pdf-note,
+.report-done {
+  margin: 0;
+  padding-inline: 4px;
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+.report-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--md-body-medium);
+}
+
+.report-type-choice {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-type-choice li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.report-type-choice .checkbox {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-type-open {
+  flex-shrink: 0;
+  font: var(--md-label-medium);
+  color: var(--md-on-surface-variant);
+}
+
 .report-short {
   display: none;
 }
 
 @media (max-width: 479px) {
-  .report-table .is-optional {
-    display: none;
-  }
-
   .report-table :is(thead, tbody, tfoot) :is(th, td) {
-    padding-inline: 10px;
+    padding-inline: 8px;
   }
 
   .report-table tbody th {
     min-width: 0;
-  }
-
-  /* "Gesamt" is hidden, so the column before it closes the row. */
-  .report-table tbody tr > :nth-last-child(2) {
-    border-radius: 0 var(--md-shape-sm) var(--md-shape-sm) 0;
-  }
-
-  .report-table tbody tr:first-child > :nth-last-child(2) {
-    border-top-right-radius: var(--md-shape-lg);
-  }
-
-  .report-table tfoot tr > :nth-last-child(2) {
-    border-radius: 0 var(--md-shape-sm) var(--md-shape-lg) 0;
   }
 
   /* Short column labels; the full ones stay for screen readers. */

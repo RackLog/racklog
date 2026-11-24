@@ -530,12 +530,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			checkResult = "Passed"
 		}
 
-		checkDate := time.Now().UTC()
-		if trimmed := strings.TrimSpace(req.Date); trimmed != "" {
-			if parsed, err := parseFlexibleTimestamp(trimmed); err == nil {
-				checkDate = parsed
-			}
-		}
+		checkDate := checkTime(r.Context(), time.Now().UTC(), req.Date, req.SentAt, false)
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
@@ -677,12 +672,8 @@ func ScanCheck(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "tag_id and a valid client_id are required", http.StatusBadRequest)
 			return
 		}
-		checkDate := time.Now().UTC()
-		if trimmed := strings.TrimSpace(req.Date); trimmed != "" {
-			if parsed, err := parseFlexibleTimestamp(trimmed); err == nil {
-				checkDate = parsed
-			}
-		}
+		// A scan is recorded while it happens, see checkTime.
+		checkDate := checkTime(r.Context(), time.Now().UTC(), req.Date, req.SentAt, true)
 
 		answer := func(res scanCheckResponse) {
 			w.Header().Set("Content-Type", "application/json")
@@ -864,7 +855,7 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 		// The end date is a whole day: include inspections made during it.
 		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
-		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, organizationID)
+		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, organizationID, parseReportOptions(r))
 		if err != nil {
 			serverError(w, r, err)
 			return
@@ -928,12 +919,61 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		open, err := getOpenMaterials(db, startDate, endDate, organizationID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"summary":  stats,
 			"detailed": detailed,
+			"open":     open,
 		})
 	}
+}
+
+// reportOptions narrow the PDF report. The zero value is the report as it
+// always was: every type, the inspected gear only.
+type reportOptions struct {
+	// types limits the report to these material types; empty means all.
+	types map[int]bool
+	// open adds the gear that was not inspected in the range.
+	open bool
+	// noChecked leaves out the gear that was inspected.
+	noChecked bool
+}
+
+func (o reportOptions) wants(materialTypeID int) bool {
+	return len(o.types) == 0 || o.types[materialTypeID]
+}
+
+// parseReportOptions reads "types" (comma-separated material type IDs) and
+// "sections" (comma-separated: "checked", "open") from the query. Without
+// "sections" the report shows the inspected gear.
+func parseReportOptions(r *http.Request) reportOptions {
+	var opts reportOptions
+	for _, part := range strings.Split(r.URL.Query().Get("types"), ",") {
+		if id, err := strconv.Atoi(strings.TrimSpace(part)); err == nil {
+			if opts.types == nil {
+				opts.types = map[int]bool{}
+			}
+			opts.types[id] = true
+		}
+	}
+	if sections := strings.TrimSpace(r.URL.Query().Get("sections")); sections != "" {
+		opts.noChecked = true
+		for _, part := range strings.Split(sections, ",") {
+			switch strings.TrimSpace(part) {
+			case "checked":
+				opts.noChecked = false
+			case "open":
+				opts.open = true
+			}
+		}
+	}
+	return opts
 }
 
 // SetMaterialTag puts another tag on a material and changes nothing else:
@@ -1439,6 +1479,52 @@ func parseFlexibleTimestamp(value string) (time.Time, error) {
 	return time.Time{}, fmt.Errorf("unsupported time format")
 }
 
+// clockTolerance is how far a device's clock may be off before the server
+// stops believing it.
+const clockTolerance = 2 * time.Minute
+
+// checkTime decides when an inspection happened. The device names the moment
+// (date), because an inspection made without a connection arrives later. Its
+// clock may be wrong, though: a laptop that sat unused for months once filed
+// a morning of inspections under a day in January. So the device also sends
+// what its clock shows while sending (sentAt), and the difference to the
+// server's clock is taken out of the date.
+//
+// A date without a time of day was chosen by a person and stays as it is.
+// live marks requests that are only ever made at the moment of the
+// inspection: from a device that sends no sentAt, their date must be close
+// to now. No inspection lies in the future.
+func checkTime(ctx context.Context, now time.Time, date, sentAt string, live bool) time.Time {
+	date = strings.TrimSpace(date)
+	if date == "" {
+		return now
+	}
+	parsed, err := parseFlexibleTimestamp(date)
+	if err != nil {
+		return now
+	}
+	if len(date) == len("2006-01-02") {
+		return parsed
+	}
+
+	result := parsed
+	if sent, err := time.Parse(time.RFC3339, strings.TrimSpace(sentAt)); err == nil {
+		if skew := now.Sub(sent); skew.Abs() > clockTolerance {
+			result = parsed.Add(skew)
+		}
+	} else if live && now.Sub(parsed).Abs() > clockTolerance {
+		result = now
+	}
+	if result.After(now.Add(clockTolerance)) {
+		result = now
+	}
+	if !result.Equal(parsed) {
+		log.Printf("checkTime: user %v sent the inspection date %s, stored %s (device clock off)",
+			ctx.Value("user_id"), parsed.Format(time.RFC3339), result.Format(time.RFC3339))
+	}
+	return result
+}
+
 // insertCheck records an inspection. The inspector is the signed-in user of
 // the request the context belongs to. clientID is the ID the client chose for
 // the inspection, or "".
@@ -1597,21 +1683,37 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 }
 
 type statistic struct {
+	MaterialTypeID int    `json:"material_type_id"`
 	MaterialType   string `json:"material_type"`
 	PassedCount    int    `json:"passed_count"`
 	DiscardedCount int    `json:"discarded_count"`
 }
 
 type detailedCheck struct {
-	MaterialType string    `json:"material_type"`
-	TagID        string    `json:"tag_id"`
-	CheckDate    time.Time `json:"check_date"`
-	CheckResult  string    `json:"check_result"`
+	MaterialID     int       `json:"material_id"`
+	MaterialTypeID int       `json:"material_type_id"`
+	MaterialType   string    `json:"material_type"`
+	TagID          string    `json:"tag_id"`
+	AltName        string    `json:"alt_name"`
+	CheckDate      time.Time `json:"check_date"`
+	CheckResult    string    `json:"check_result"`
+}
+
+// openMaterial is a piece of gear in use that was not inspected in a range.
+type openMaterial struct {
+	ID             int    `json:"id"`
+	MaterialTypeID int    `json:"material_type_id"`
+	MaterialType   string `json:"material_type"`
+	TagID          string `json:"tag_id"`
+	AltName        string `json:"alt_name"`
+	// LastCheckDate is the latest inspection at any time, nil if there is none.
+	LastCheckDate *time.Time `json:"last_check_date"`
 }
 
 func getStatistics(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]statistic, error) {
 	query := `
         SELECT 
+            mt.id AS material_type_id,
             mt.name AS material_type,
             SUM(CASE WHEN latest_checks.result = 'Passed' THEN 1 ELSE 0 END) AS passed_count,
             SUM(CASE WHEN latest_checks.result = 'Discarded' THEN 1 ELSE 0 END) AS discarded_count
@@ -1627,7 +1729,7 @@ func getStatistics(db *sql.DB, startDate, endDate time.Time, organizationID int)
         JOIN material m ON latest_checks.id_material = m.id
         JOIN material_type mt ON m.material_type_id = mt.id
         WHERE m.organization_id = $4 AND mt.organization_id = $5
-        GROUP BY mt.name
+        GROUP BY mt.id, mt.name
         ORDER BY mt.name
     `
 	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID)
@@ -1639,19 +1741,22 @@ func getStatistics(db *sql.DB, startDate, endDate time.Time, organizationID int)
 	var stats []statistic
 	for rows.Next() {
 		var s statistic
-		if err := rows.Scan(&s.MaterialType, &s.PassedCount, &s.DiscardedCount); err != nil {
+		if err := rows.Scan(&s.MaterialTypeID, &s.MaterialType, &s.PassedCount, &s.DiscardedCount); err != nil {
 			return nil, err
 		}
 		stats = append(stats, s)
 	}
-	return stats, nil
+	return stats, rows.Err()
 }
 
 func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]detailedCheck, error) {
 	query := `
         SELECT 
+            m.id,
+            mt.id AS material_type_id,
             mt.name AS material_type,
             COALESCE(m.tag_id, '') AS tag_id,
+            COALESCE(m.alt_name, '') AS alt_name,
             latest_checks.date AS check_date,
             latest_checks.result AS check_result
         FROM (
@@ -1678,7 +1783,7 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	for rows.Next() {
 		var check detailedCheck
 		var checkDate sql.NullTime
-		if err := rows.Scan(&check.MaterialType, &check.TagID, &checkDate, &check.CheckResult); err != nil {
+		if err := rows.Scan(&check.MaterialID, &check.MaterialTypeID, &check.MaterialType, &check.TagID, &check.AltName, &checkDate, &check.CheckResult); err != nil {
 			return nil, fmt.Errorf("scanning detailed check row failed: %w", err)
 		}
 		if checkDate.Valid {
@@ -1693,9 +1798,65 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	return checks, nil
 }
 
-func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int) ([]byte, error) {
+// getOpenMaterials lists the gear in use that has no inspection in the range:
+// what is still to do in an inspection round. Gear that was added after the
+// range ended is left out, it could not have been inspected then.
+func getOpenMaterials(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]openMaterial, error) {
 	query := `
-    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
+        SELECT
+            m.id,
+            mt.id,
+            mt.name,
+            COALESCE(m.tag_id, ''),
+            COALESCE(m.alt_name, ''),
+            (SELECT MAX(c.date) FROM checks c WHERE c.id_material = m.id AND c.organization_id = $1)
+        FROM material m
+        JOIN material_type mt ON m.material_type_id = mt.id
+        WHERE m.organization_id = $1 AND mt.organization_id = $1
+          AND m.active
+          AND (m.created_at IS NULL OR m.created_at <= $3)
+          AND NOT EXISTS (
+              SELECT 1 FROM checks c
+              WHERE c.id_material = m.id AND c.organization_id = $1 AND c.date BETWEEN $2 AND $3
+          )
+        ORDER BY mt.name, m.alt_name, m.tag_id, m.id
+    `
+	rows, err := db.Query(query, organizationID, startDate, endDate)
+	if err != nil {
+		return nil, fmt.Errorf("querying open gear failed: %w", err)
+	}
+	defer rows.Close()
+
+	var open []openMaterial
+	for rows.Next() {
+		var m openMaterial
+		var last sql.NullTime
+		if err := rows.Scan(&m.ID, &m.MaterialTypeID, &m.MaterialType, &m.TagID, &m.AltName, &last); err != nil {
+			return nil, fmt.Errorf("scanning open gear failed: %w", err)
+		}
+		if last.Valid {
+			m.LastCheckDate = &last.Time
+		}
+		open = append(open, m)
+	}
+	return open, rows.Err()
+}
+
+// clip shortens text to at most n characters.
+func clip(text string, n int) string {
+	if runes := []rune(text); len(runes) > n {
+		return string(runes[:n])
+	}
+	return text
+}
+
+// generatePDFBytes renders the inspection report. It returns nil when the
+// chosen sections have no rows.
+func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int, opts reportOptions) ([]byte, error) {
+	var data [][]string
+	if !opts.noChecked {
+		query := `
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
@@ -1708,45 +1869,65 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
       )
     ORDER BY c.result DESC, mt.name, m.tag_id, m.alt_name
     `
-	rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
-	if err != nil {
-		return nil, fmt.Errorf("querying checks for PDF export failed: %w", err)
+		rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
+		if err != nil {
+			return nil, fmt.Errorf("querying checks for PDF export failed: %w", err)
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var tagID, altName, materialType, result string
+			var materialTypeID int
+			var checkDate sql.NullTime
+			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result); err != nil {
+				return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
+			}
+			if !opts.wants(materialTypeID) {
+				continue
+			}
+
+			formattedDate := ""
+			if checkDate.Valid {
+				formattedDate = checkDate.Time.Format("02.01.2006 15:04")
+			}
+
+			if result == "Passed" {
+				result = "Bestanden"
+			} else if result == "Discarded" {
+				result = "Durchgefallen"
+			}
+
+			tagID = clip(tagID, 30)
+			if len(altName) > 14 {
+				altName = ""
+			}
+
+			data = append(data, []string{tagID, altName, materialType, formattedDate, result})
+		}
+		if err := rows.Err(); err != nil {
+			return nil, fmt.Errorf("error iterating over rows for PDF export: %w", err)
+		}
 	}
-	defer rows.Close()
 
-	var data [][]string
-	for rows.Next() {
-		var tagID, altName, materialType, result string
-		var checkDate sql.NullTime
-		if err := rows.Scan(&tagID, &altName, &materialType, &checkDate, &result); err != nil {
-			return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
+	var openData [][]string
+	if opts.open {
+		open, err := getOpenMaterials(db, startDate, endDate, organizationID)
+		if err != nil {
+			return nil, err
 		}
-
-		formattedDate := ""
-		if checkDate.Valid {
-			formattedDate = checkDate.Time.Format("02.01.2006 15:04")
+		for _, m := range open {
+			if !opts.wants(m.MaterialTypeID) {
+				continue
+			}
+			last := "nie"
+			if m.LastCheckDate != nil {
+				last = m.LastCheckDate.Format("02.01.2006")
+			}
+			openData = append(openData, []string{clip(m.TagID, 30), clip(m.AltName, 30), m.MaterialType, last})
 		}
-
-		if result == "Passed" {
-			result = "Bestanden"
-		} else if result == "Discarded" {
-			result = "Durchgefallen"
-		}
-
-		if len(tagID) > 30 {
-			tagID = tagID[:30]
-		}
-		if len(altName) > 14 {
-			altName = ""
-		}
-
-		data = append(data, []string{tagID, altName, materialType, formattedDate, result})
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating over rows for PDF export: %w", err)
 	}
 
-	if len(data) == 0 {
+	if len(data) == 0 && len(openData) == 0 {
 		return nil, nil
 	}
 
@@ -1788,65 +1969,84 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		pdf.CellFormat(0, 10, tr(fmt.Sprintf("Seite %d/{nb}", pdf.PageNo())), "", 0, "C", false, 0, "")
 	})
 	pdf.AliasNbPages("")
-	pdf.AddPage()
-	pdf.SetY(40)
 	pdf.SetAutoPageBreak(true, 15)
 
-	// Table setup
 	tableFontSize := 8.0
-	pdf.SetFont("Arial", "", tableFontSize)
 	rowHeight := 6.0
 
-	headers := []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}
+	// drawTable starts a page and fills it with one table, repeating the
+	// column headers, and the heading if there is one, on every further page.
+	drawTable := func(heading string, headers []string, rows [][]string) {
+		pdf.SetFont("Arial", "", tableFontSize)
+		colWidths := []float64{}
+		extraMargin := 2.0
+		for i, header := range headers {
+			// The header is printed in bold, which is wider.
+			pdf.SetFont("Arial", "B", tableFontSize)
+			maxWidth := pdf.GetStringWidth(tr(header)) + extraMargin
+			pdf.SetFont("Arial", "", tableFontSize)
+			for _, row := range rows {
+				cellWidth := pdf.GetStringWidth(tr(row[i])) + extraMargin
+				if cellWidth > maxWidth {
+					maxWidth = cellWidth
+				}
+			}
+			if header == "Material Variante" && maxWidth > 50 {
+				maxWidth = 50
+			}
+			colWidths = append(colWidths, maxWidth)
+		}
 
-	// Calculate column widths
-	colWidths := []float64{}
-	extraMargin := 2.0
-	for i, header := range headers {
-		maxWidth := pdf.GetStringWidth(header) + extraMargin
-		for _, row := range data {
-			cellWidth := pdf.GetStringWidth(row[i]) + extraMargin
-			if cellWidth > maxWidth {
-				maxWidth = cellWidth
+		tableWidth := 0.0
+		for _, w := range colWidths {
+			tableWidth += w
+		}
+		tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
+
+		printTableHeader := func() {
+			if heading != "" {
+				pdf.SetY(30)
+				pdf.SetFont("Arial", "B", 10)
+				pdf.CellFormat(0, 8, tr(heading), "", 0, "C", false, 0, "")
+			}
+			pdf.SetY(40)
+			pdf.SetFont("Arial", "B", tableFontSize)
+			pdf.SetX(tableX)
+			for i, header := range headers {
+				pdf.CellFormat(colWidths[i], rowHeight, tr(header), "1", 0, "C", false, 0, "")
+			}
+			pdf.Ln(rowHeight)
+			pdf.SetFont("Arial", "", tableFontSize)
+		}
+
+		pdf.AddPage()
+		printTableHeader()
+		for n, row := range rows {
+			pdf.SetX(tableX)
+			for i, datum := range row {
+				pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
+			}
+			pdf.Ln(rowHeight)
+			if pdf.GetY() > (297-40) && n < len(rows)-1 { // A4 height is 297mm
+				pdf.AddPage()
+				printTableHeader()
 			}
 		}
-		if headers[i] == "Material Variante" && maxWidth > 50 {
-			maxWidth = 50
-		}
-		colWidths = append(colWidths, maxWidth)
 	}
 
-	tableWidth := 0.0
-	for _, w := range colWidths {
-		tableWidth += w
+	// The headings tell the two tables apart; the report with the inspected
+	// gear alone needs none.
+	period := fmt.Sprintf("%s bis %s", startDate.Format("02.01.2006"), endDate.Format("02.01.2006"))
+	if len(data) > 0 {
+		heading := ""
+		if opts.open {
+			heading = fmt.Sprintf("Geprüft, %s: %d", period, len(data))
+		}
+		drawTable(heading, []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}, data)
 	}
-	tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
-
-	// Header function for table
-	printTableHeader := func() {
-		pdf.SetY(40)
-		pdf.SetFont("Arial", "B", tableFontSize)
-		pdf.SetX(tableX)
-		for i, header := range headers {
-			pdf.CellFormat(colWidths[i], rowHeight, tr(header), "1", 0, "C", false, 0, "")
-		}
-		pdf.Ln(rowHeight)
-		pdf.SetFont("Arial", "", tableFontSize)
-	}
-
-	printTableHeader()
-
-	// Print data rows
-	for _, row := range data {
-		pdf.SetX(tableX)
-		for i, datum := range row {
-			pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
-		}
-		pdf.Ln(rowHeight)
-		if pdf.GetY() > (297 - 40) { // A4 height is 297mm
-			pdf.AddPage()
-			printTableHeader()
-		}
+	if len(openData) > 0 {
+		drawTable(fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData)),
+			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData)
 	}
 
 	// Add signature section

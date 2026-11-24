@@ -47,3 +47,16 @@ test('when the scan request fails, the slower way stores the inspection once', a
   await expect(entries(page).first()).toContainText('Bestanden')
   expect((await getGear(request, account, gear.id)).checks).toHaveLength(2)
 })
+
+test('an inspection that only waits on the device is not shown as confirmed', async ({ page, request }) => {
+  await page.route('**/api/scans', (route) => route.abort())
+  await page.route('**/api/materials/*/checks', (route) => route.abort())
+  await scan(page, gear.tag)
+
+  const entry = entries(page).first()
+  await expect(entry).toContainText('Nicht übertragen')
+  await expect(entry).toContainText('nur auf diesem Gerät gespeichert')
+  await expect(entry).toHaveClass(/is-warning/)
+  await expect(entry).not.toContainText('Bestanden')
+  expect((await getGear(request, account, gear.id)).checks).toHaveLength(1)
+})

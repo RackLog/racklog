@@ -265,13 +265,31 @@ function finish(
   const parts: string[] = []
   if (others.length > 0) parts.push(`+${others.length} verknüpfte: ${joinNames(others.map((m) => materialName(m)))}`)
   if (outcome.failed.length > 0 || count === 0) parts.push(describeOutcome(outcome, result))
+  // An inspection that only waits on this device is not confirmed: the server
+  // may still turn it down. It must not look or sound like one that is stored.
+  const waiting = outcome.queued.length
+  const onlyWaiting = waiting > 0 && outcome.saved.length === 0
+  if (waiting > 0 && outcome.failed.length === 0) {
+    parts.push(
+      onlyWaiting
+        ? `${mode === 'pass' ? 'bestanden' : 'ausgesondert'}, nur auf diesem Gerät gespeichert`
+        : `${waiting} davon nur auf diesem Gerät gespeichert`,
+    )
+  }
   if (note) parts.push(note)
 
   return done(
     {
       ...base,
-      status: count === 0 ? 'error' : outcome.failed.length > 0 ? 'warning' : 'success',
-      title: count === 0 ? 'Nicht gespeichert' : mode === 'pass' ? 'Bestanden' : 'Ausgesondert',
+      status: count === 0 ? 'error' : outcome.failed.length > 0 || waiting > 0 ? 'warning' : 'success',
+      title:
+        count === 0
+          ? 'Nicht gespeichert'
+          : onlyWaiting
+            ? 'Nicht übertragen'
+            : mode === 'pass'
+              ? 'Bestanden'
+              : 'Ausgesondert',
       text: parts.join(' · '),
       material: pieceOf(material),
       group: mates.map(pieceOf),

@@ -1051,3 +1051,153 @@ func TestDeleteOrganization(t *testing.T) {
 		t.Errorf("other organizations lost gear: %d before, %d after", len(before), len(after))
 	}
 }
+
+// A device with a wrong clock must not file its inspections under another
+// day: the server takes the clock's error out of the date.
+func TestCheckDateSurvivesAWrongDeviceClock(t *testing.T) {
+	mt := createType(t, "Clock type", 365)
+	stamp := func(at time.Time) string { return at.UTC().Format(time.RFC3339) }
+	// The check the server stored under this ID.
+	dateOf := func(materialID, checkID int) time.Time {
+		t.Helper()
+		for _, c := range getMaterial(t, materialID).Checks {
+			if c.ID == checkID {
+				return c.Date
+			}
+		}
+		t.Fatalf("check %d not found", checkID)
+		return time.Time{}
+	}
+	near := func(what string, got, want time.Time) {
+		t.Helper()
+		if d := got.Sub(want).Abs(); d > time.Minute {
+			t.Errorf("%s: want about %s, got %s", what, stamp(want), stamp(got))
+		}
+	}
+	// The device believes it is a day in January.
+	wrong := time.Date(2026, 1, 10, 17, 48, 0, 0, time.UTC)
+
+	var scanned struct {
+		CheckID int `json:"check_id"`
+	}
+	live := createMaterial(t, "CLOCK-LIVE-0001", mt.ID, "2025-01-10")
+	body := map[string]any{"tag_id": "CLOCK-LIVE-0001", "result": "Passed", "client_id": "61111111-1111-4111-8111-111111111111",
+		"date": stamp(wrong), "sent_at": stamp(wrong)}
+	wantStatus(t, "scan with a wrong clock", http.StatusOK, call(t, http.MethodPost, "/scans", body, &scanned))
+	near("live scan", dateOf(live.ID, scanned.CheckID), time.Now())
+
+	// An older app sends no sent_at; a scan is still made now.
+	old := createMaterial(t, "CLOCK-OLD-0001", mt.ID, "2025-01-10")
+	body = map[string]any{"tag_id": "CLOCK-OLD-0001", "result": "Passed", "client_id": "62222222-2222-4222-8222-222222222222", "date": stamp(wrong)}
+	wantStatus(t, "scan without sent_at", http.StatusOK, call(t, http.MethodPost, "/scans", body, &scanned))
+	near("scan without sent_at", dateOf(old.ID, scanned.CheckID), time.Now())
+
+	var added struct {
+		ID int `json:"id"`
+	}
+	// An inspection that waited an hour on the device keeps that hour.
+	queued := createMaterial(t, "CLOCK-QUEUED-0001", mt.ID, "2025-01-10")
+	path := fmt.Sprintf("/materials/%d/checks", queued.ID)
+	body = map[string]any{"result": "Passed", "client_id": "63333333-3333-4333-8333-333333333333",
+		"date": stamp(wrong.Add(-time.Hour)), "sent_at": stamp(wrong)}
+	wantStatus(t, "queued check", http.StatusCreated, call(t, http.MethodPost, path, body, &added))
+	near("queued check", dateOf(queued.ID, added.ID), time.Now().Add(-time.Hour))
+
+	// The same with a right clock is left alone.
+	body = map[string]any{"result": "Passed", "client_id": "64444444-4444-4444-8444-444444444444",
+		"date": stamp(time.Now().Add(-3 * time.Hour)), "sent_at": stamp(time.Now())}
+	wantStatus(t, "queued check, right clock", http.StatusCreated, call(t, http.MethodPost, path, body, &added))
+	near("queued check, right clock", dateOf(queued.ID, added.ID), time.Now().Add(-3*time.Hour))
+
+	// A day a person chose, and a date from a client that says nothing about
+	// its clock, stay as they are.
+	body = map[string]any{"result": "Passed", "date": "2025-03-04", "sent_at": stamp(wrong)}
+	wantStatus(t, "chosen day", http.StatusCreated, call(t, http.MethodPost, path, body, &added))
+	near("chosen day", dateOf(queued.ID, added.ID), time.Date(2025, 3, 4, 0, 0, 0, 0, time.UTC))
+	body = map[string]any{"result": "Passed", "date": "2025-06-01T09:30:00Z"}
+	wantStatus(t, "no sent_at", http.StatusCreated, call(t, http.MethodPost, path, body, &added))
+	near("no sent_at", dateOf(queued.ID, added.ID), time.Date(2025, 6, 1, 9, 30, 0, 0, time.UTC))
+
+	// No inspection lies in the future.
+	body = map[string]any{"result": "Passed", "date": stamp(time.Now().Add(48 * time.Hour))}
+	wantStatus(t, "future date", http.StatusCreated, call(t, http.MethodPost, path, body, &added))
+	near("future date", dateOf(queued.ID, added.ID), time.Now())
+}
+
+// The statistics name the gear in use that has no inspection in the range,
+// and the PDF report shows it on request, for the chosen types only.
+func TestStatisticsListOpenGear(t *testing.T) {
+	mt := createType(t, "Open type", 365)
+	other := createType(t, "Open other type", 365)
+	done := createMaterial(t, "OPEN-DONE-0001", mt.ID, "")                // inspected now
+	open := createMaterial(t, "OPEN-TODO-0001", mt.ID, "2025-01-10")      // inspected long ago
+	gone := createMaterial(t, "OPEN-GONE-0001", mt.ID, "2025-01-10")      // discarded now
+	alien := createMaterial(t, "OPEN-OTHER-0001", other.ID, "2025-01-10") // another type, open
+	wantStatus(t, "discard", http.StatusCreated,
+		call(t, http.MethodPost, fmt.Sprintf("/materials/%d/checks", gone.ID), map[string]any{"result": "Discarded"}, nil))
+
+	today := time.Now().UTC().Format("2006-01-02")
+	var stats struct {
+		Summary []struct {
+			MaterialTypeID int `json:"material_type_id"`
+			PassedCount    int `json:"passed_count"`
+			DiscardedCount int `json:"discarded_count"`
+		} `json:"summary"`
+		Open []struct {
+			ID             int        `json:"id"`
+			MaterialTypeID int        `json:"material_type_id"`
+			LastCheckDate  *time.Time `json:"last_check_date"`
+		} `json:"open"`
+	}
+	wantStatus(t, "statistics", http.StatusOK,
+		call(t, http.MethodGet, "/statistics?start_date="+today+"&end_date="+today, nil, &stats))
+
+	isOpen := map[int]bool{}
+	for _, m := range stats.Open {
+		isOpen[m.ID] = true
+		if m.ID == open.ID && (m.MaterialTypeID != mt.ID || m.LastCheckDate == nil || m.LastCheckDate.Year() != 2025) {
+			t.Errorf("open gear carries the wrong type or last inspection: %+v", m)
+		}
+	}
+	if !isOpen[open.ID] || !isOpen[alien.ID] {
+		t.Errorf("gear without an inspection in the range is missing from open: %+v", stats.Open)
+	}
+	if isOpen[done.ID] || isOpen[gone.ID] {
+		t.Errorf("inspected or discarded gear is listed as open: %+v", stats.Open)
+	}
+	for _, row := range stats.Summary {
+		if row.MaterialTypeID == mt.ID && (row.PassedCount != 1 || row.DiscardedCount != 1) {
+			t.Errorf("summary of the type: want 1 passed and 1 discarded, got %+v", row)
+		}
+	}
+
+	// A range that ended before the gear existed has nothing open in it.
+	wantStatus(t, "statistics of an old range", http.StatusOK,
+		call(t, http.MethodGet, "/statistics?start_date=2020-01-01&end_date=2020-12-31", nil, &stats))
+	for _, m := range stats.Open {
+		if m.ID == open.ID {
+			t.Error("gear is open in a range that ended before it was added")
+		}
+	}
+
+	pdf := func(query string) *httptest.ResponseRecorder {
+		return send(http.MethodGet, "/export/pdf?start_date="+today+"&end_date="+today+"&title=Test"+query, testToken, testOrganization, nil)
+	}
+	plain := pdf("")
+	if plain.Code != http.StatusOK || !bytes.HasPrefix(plain.Body.Bytes(), []byte("%PDF")) {
+		t.Fatalf("report: want a PDF, got status %d", plain.Code)
+	}
+	// The other type has open gear only: no report of its inspections, but
+	// one of what is still to do.
+	wantStatus(t, "report of a type without inspections", http.StatusNotFound,
+		pdf(fmt.Sprintf("&types=%d", other.ID)).Code)
+	onlyOpen := pdf(fmt.Sprintf("&types=%d&sections=open", other.ID))
+	if onlyOpen.Code != http.StatusOK || !bytes.HasPrefix(onlyOpen.Body.Bytes(), []byte("%PDF")) {
+		t.Errorf("report of open gear: want a PDF, got status %d", onlyOpen.Code)
+	}
+	both := pdf("&sections=checked,open")
+	if both.Code != http.StatusOK || both.Body.Len() <= plain.Body.Len() {
+		t.Errorf("report with both sections: status %d, %d bytes against %d without the open gear",
+			both.Code, both.Body.Len(), plain.Body.Len())
+	}
+}

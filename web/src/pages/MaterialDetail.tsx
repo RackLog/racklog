@@ -130,7 +130,9 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   /** Tells what was recorded, with sound, and shows the new state. */
   function announce(outcome: RecordOutcome, result: CheckResult, group: boolean, name: string) {
     const done = complete(outcome)
-    signal(done ? 'success' : recorded(outcome) > 0 ? 'warning' : 'error')
+    // An inspection that only waits on this device is not confirmed yet.
+    const confirmed = done && outcome.queued.length === 0
+    signal(confirmed ? 'success' : recorded(outcome) > 0 ? 'warning' : 'error')
     snackbar.show(
       group || !done
         ? describeOutcome(outcome, result)
