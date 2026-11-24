@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { signal } from '../../feedback'
-import { checkResultLabel, materialName as nameOf, today } from '../../format'
+import { CHECK_NOTE_MAX, checkResultLabel, materialName as nameOf, REPAIR_LABEL, today } from '../../format'
 import { useMaterialTypes } from '../../hooks'
 import { useSession } from '../../session'
 import type { CheckResult, MaterialDetail } from '../../types'
@@ -11,19 +11,27 @@ import { complete, describeOutcome, recorded, type GroupMate, type RecordOutcome
 import { GroupDialog } from './GroupDialog'
 import { pieces } from './util'
 
+/** What the inspector can record: one of the two results, or a repair, which is stored as a pass. */
+type Outcome = CheckResult | 'Repair'
+
 interface Choice {
-  value: CheckResult
+  value: Outcome
+  label: string
   icon: IconName
+  look: 'pass' | 'discard' | 'repair'
 }
 
 const choices: Choice[] = [
-  { value: 'Passed', icon: 'check-circle' },
-  { value: 'Discarded', icon: 'cancel' },
+  { value: 'Passed', label: checkResultLabel.Passed, icon: 'check-circle', look: 'pass' },
+  { value: 'Discarded', label: checkResultLabel.Discarded, icon: 'cancel', look: 'discard' },
+  { value: 'Repair', label: REPAIR_LABEL, icon: 'build', look: 'repair' },
 ]
 
 /** What was recorded, for the page that opened the sheet. */
 export interface CheckSaved {
   result: CheckResult
+  /** The inspection documents a repair. */
+  repair: boolean
   outcome: RecordOutcome
   /** Whether the whole group was inspected. */
   group: boolean
@@ -32,6 +40,11 @@ export interface CheckSaved {
 export interface CheckSheetProps {
   /** The gear being inspected, with its linked gear if known. */
   material: MaterialDetail
+  /**
+   * Only a repair can be recorded, without the choice of a result: for gear
+   * that is discarded or deactivated, which the repair puts back into use.
+   */
+  repairOnly?: boolean
   onClose: () => void
   /** Everything was recorded, on the server or on this device. */
   onSaved: (saved: CheckSaved) => void
@@ -61,14 +74,23 @@ const merge = (a: RecordOutcome, b: RecordOutcome): RecordOutcome => ({
  * For gear in a group of linked gear with other active pieces, saving opens
  * a dialog that lists them and asks whether the result is for this piece
  * only or for the whole group. That question has no default either.
+ *
+ * Every inspection can carry a note. A repair needs one and is always for
+ * this piece alone.
  */
-export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckSheetProps) {
+export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onPartlySaved }: CheckSheetProps) {
   const { me, organization } = useSession()
   const types = useMaterialTypes()
   const formId = useId()
   const resultLabel = useId()
   const name = nameOf(material)
-  const [result, setResult] = useState<CheckResult | null>(null)
+  const noteId = useId()
+  const [choice, setChoice] = useState<Outcome | null>(repairOnly ? 'Repair' : null)
+  const repair = choice === 'Repair'
+  const result: CheckResult | null = choice === null ? null : choice === 'Discarded' ? 'Discarded' : 'Passed'
+  const [note, setNote] = useState('')
+  const [missingNote, setMissingNote] = useState(false)
+  const noteRef = useRef<HTMLTextAreaElement>(null)
   const [date, setDate] = useState(today())
   const [editDate, setEditDate] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -110,12 +132,17 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
       choiceRefs.current[0]?.focus()
       return
     }
+    if (repair && !note.trim()) {
+      setMissingNote(true)
+      noteRef.current?.focus()
+      return
+    }
     if (group === undefined) return
     if (partial) {
       void save(true)
       return
     }
-    if (asksScope) {
+    if (asksScope && !repair) {
       setAsking(true)
       return
     }
@@ -136,13 +163,15 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
     try {
       const outcome = await recordChecks(targets, result, when, {
         inspector: { id: me.user.id, name: me.user.name },
+        note: note.trim() || undefined,
+        repair,
         onProgress: wholeGroup
           ? (done, all) => setProgress(`Speichere ${Math.min(done + 1, all)} von ${all} …`)
           : undefined,
       })
       const total = partial ? merge(partial.outcome, outcome) : outcome
       if (complete(outcome)) {
-        onSaved({ result, outcome: total, group: wholeGroup })
+        onSaved({ result, repair, outcome: total, group: wholeGroup })
         return
       }
       signal(recorded(total) > 0 ? 'warning' : 'error')
@@ -150,7 +179,7 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
         setError('Nicht gespeichert. Noch einmal versuchen.')
       } else {
         setPartial({ outcome: total, retry: outcome.failed.map(({ id, name: n, tag }) => ({ id, name: n, tag })) })
-        setError(describeOutcome(total, result))
+        setError(describeOutcome(total, result, repair))
         if (total.saved.length + total.queued.length > 0) onPartlySaved?.()
       }
     } finally {
@@ -185,12 +214,14 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
     ? `${pieces(partial.retry.length)} erneut speichern`
     : !result
       ? 'Speichern'
-      : `${checkResultLabel[result]} speichern`
+      : repair
+        ? 'Instandsetzung speichern'
+        : `${checkResultLabel[result]} speichern`
 
   return (
     <Modal
       open
-      title="Prüfung erfassen"
+      title={repairOnly ? 'Instandsetzung erfassen' : 'Prüfung erfassen'}
       onClose={onClose}
       footer={
         <>
@@ -202,7 +233,7 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
             form={formId}
             size="lg"
             variant={discard ? 'error' : 'filled'}
-            icon={partial ? 'refresh' : discard ? 'cancel' : 'check'}
+            icon={partial ? 'refresh' : discard ? 'cancel' : repair ? 'build' : 'check'}
             busy={busy}
             disabled={group === undefined}
           >
@@ -216,40 +247,41 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
           <span id={resultLabel} className="gear-sheet-subject">
             {name}
           </span>
-          <div className="gear-choices" role="radiogroup" aria-labelledby={resultLabel} aria-required="true">
-            {choices.map((choice, index) => {
-              const selected = result === choice.value
-              return (
-                <button
-                  key={choice.value}
-                  ref={(element) => {
-                    choiceRefs.current[index] = element
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={locked}
-                  tabIndex={selected || (result === null && index === 0) ? 0 : -1}
-                  className={`gear-choice gear-choice-${choice.value === 'Passed' ? 'pass' : 'discard'}${selected ? ' is-selected' : ''}`}
-                  onClick={() => {
-                    setResult(choice.value)
-                    setMissingChoice(false)
-                  }}
-                  onKeyDown={(event) =>
-                    onRadioKey(event, index, choices.map((c) => c.value), choiceRefs.current, (value) => {
-                      setResult(value)
-                      setMissingChoice(false)
-                    })
-                  }
-                >
-                  <span className="gear-choice-icon" aria-hidden="true">
-                    <Icon name={selected ? 'check' : choice.icon} size={28} />
-                  </span>
-                  <span className="gear-choice-label">{checkResultLabel[choice.value]}</span>
-                </button>
-              )
-            })}
-          </div>
+          {!repairOnly && (
+            <div className="gear-choices" role="radiogroup" aria-labelledby={resultLabel} aria-required="true">
+              {choices.map((option, index) => {
+                const selected = choice === option.value
+                const pick = (value: Outcome) => {
+                  setChoice(value)
+                  setMissingChoice(false)
+                  setMissingNote(false)
+                }
+                return (
+                  <button
+                    key={option.value}
+                    ref={(element) => {
+                      choiceRefs.current[index] = element
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={locked}
+                    tabIndex={selected || (choice === null && index === 0) ? 0 : -1}
+                    className={`gear-choice gear-choice-${option.look}${selected ? ' is-selected' : ''}`}
+                    onClick={() => pick(option.value)}
+                    onKeyDown={(event) =>
+                      onRadioKey(event, index, choices.map((c) => c.value), choiceRefs.current, pick)
+                    }
+                  >
+                    <span className="gear-choice-icon" aria-hidden="true">
+                      <Icon name={selected ? 'check' : option.icon} size={option.look === 'repair' ? 24 : 28} />
+                    </span>
+                    <span className="gear-choice-label">{option.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
           {missingChoice && (
             <p className="field-note field-error" role="alert">
               Ergebnis wählen
@@ -292,8 +324,41 @@ export function CheckSheet({ material, onClose, onSaved, onPartlySaved }: CheckS
             </Button>
           </div>
         )}
+        {/* Only once a result is chosen: a field that is there when the sheet
+            opens would take the focus and bring up the keyboard. */}
+        {choice !== null && (
+          <div className="field gear-sheet-note">
+            <label htmlFor={noteId} className="field-label">
+              {repair ? 'Was wurde gemacht?' : discard ? 'Grund (optional)' : 'Notiz (optional)'}
+            </label>
+            <textarea
+              ref={noteRef}
+              id={noteId}
+              rows={3}
+              maxLength={CHECK_NOTE_MAX}
+              placeholder={repair ? 'z. B. Nocke getauscht, Ersatzteil-Nr., Funktionsprüfung' : undefined}
+              value={note}
+              onChange={(event) => {
+                setNote(event.target.value)
+                setMissingNote(false)
+              }}
+              disabled={locked}
+              aria-required={repair}
+              aria-invalid={missingNote ? true : undefined}
+              aria-describedby={missingNote ? `${noteId}-note` : undefined}
+            />
+            {missingNote && (
+              <p id={`${noteId}-note`} className="field-note field-error" role="alert">
+                Kurz festhalten, was instand gesetzt wurde
+              </p>
+            )}
+          </div>
+        )}
         {discard && (
           <Notice variant="warning">Wird deaktiviert{grouped ? ' und aus der Gruppe entfernt' : ''}.</Notice>
+        )}
+        {repair && !material.active && (
+          <Notice variant="info">Wird wieder aktiviert. Die bisherige Historie bleibt erhalten.</Notice>
         )}
         {progress && (
           <p className="field-note" role="status">

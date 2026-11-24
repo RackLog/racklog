@@ -503,7 +503,7 @@ export interface CheckContext {
 
 /**
  * Records an inspection. A "Discarded" inspection also deactivates the
- * material.
+ * material, and a repair puts it back into use.
  *
  * If the server cannot be reached, or does not answer within a few seconds,
  * the inspection is kept on the device and sent later (see offline/sync.ts);
@@ -527,6 +527,8 @@ export async function addCheck(
     material_id: materialId,
     material_name: context.materialName,
     result: input.result,
+    ...(input.note ? { note: input.note } : {}),
+    ...(input.repair ? { repair: true } : {}),
     // The moment of the inspection, not the moment it reaches the server.
     date: input.date ?? new Date().toISOString(),
     checked_by_name: context.inspector.name,
@@ -621,7 +623,14 @@ export async function scanCheck(
 export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Promise<void> {
   // sent_at is this device's clock right now: the server uses it to take a
   // wrong clock out of the date, so it must not be stored with the check.
-  const body = { result: check.result, date: check.date, client_id: check.client_id, sent_at: new Date().toISOString() }
+  const body = {
+    result: check.result,
+    note: check.note,
+    repair: check.repair,
+    date: check.date,
+    client_id: check.client_id,
+    sent_at: new Date().toISOString(),
+  }
   await request(
     `/materials/${check.material_id}/checks`,
     { ...json('POST', body), signal },

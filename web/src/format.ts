@@ -36,6 +36,15 @@ export const checkResultLabel: Record<CheckResult, string> = {
   Discarded: 'Ausgesondert',
 }
 
+export const REPAIR_LABEL = 'Instand gesetzt'
+
+/** The longest note of an inspection the server takes. */
+export const CHECK_NOTE_MAX = 1000
+
+/** What an inspection is called: its result, or that it was a repair. */
+export const checkLabel = (check: { result: CheckResult; repair?: boolean }): string =>
+  check.repair ? REPAIR_LABEL : checkResultLabel[check.result]
+
 /** The name to show for a piece of gear: its name, else its tag ID, else its type. */
 export const materialName = (
   m: Pick<MaterialSummary, 'alt_name' | 'tag_id' | 'material_type_name'>,

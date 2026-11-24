@@ -15,6 +15,10 @@ export interface PendingCheck {
   /** For the list of waiting inspections. */
   material_name: string
   result: CheckResult
+  /** What the inspector wrote down. */
+  note?: string
+  /** A passed inspection that documents a repair and puts the gear back into use. */
+  repair?: boolean
   /** When the inspection took place: an ISO timestamp, or "YYYY-MM-DD". */
   date: string
   /** The inspector's name, for the history until the server confirms it. */
@@ -108,8 +112,18 @@ export function withPending<T extends MaterialSummary>(material: T, organization
     last_check_date: isNewer ? new Date(latest.date).toISOString() : material.last_check_date,
     // A fresh passed inspection clears "overdue"; a discarded one ends the use.
     is_overdue: isNewer ? false : material.is_overdue,
-    active: waiting.some((p) => p.result === 'Discarded') ? false : material.active,
+    active: activeAfter(material.active, waiting),
   }
+}
+
+/** Whether the gear is in use once the waiting inspections are applied in order: a discard ends it, a repair restores it. */
+function activeAfter(active: boolean, waiting: PendingCheck[]): boolean {
+  const inOrder = [...waiting].sort((a, b) => toTimestamp(a.date) - toTimestamp(b.date))
+  for (const check of inOrder) {
+    if (check.result === 'Discarded') active = false
+    else if (check.repair) active = true
+  }
+  return active
 }
 
 /** A piece of gear with its waiting inspections added to the history. */
@@ -125,6 +139,8 @@ export function detailWithPending(material: MaterialDetail, organizationId: numb
     id_material: p.material_id,
     organization_id: p.organization_id,
     checked_by_name: p.checked_by_name,
+    note: p.note,
+    repair: p.repair,
     pending: true,
   }))
   return { ...withPending(material, organizationId), checks: [...(material.checks ?? []), ...checks] }

@@ -211,6 +211,17 @@
   white-space: nowrap;
 }
 
+/* Free text below the details: the last column, in a row of its own. */
+.gear-line-note {
+  grid-column: -2 / -1;
+  min-width: 0;
+  padding-block: 2px 4px;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .gear-line.is-selected :is(.gear-line-title, .gear-line-sub) {
   color: var(--md-on-secondary-container);
 }
@@ -717,8 +728,38 @@
   border-radius: var(--md-shape-xl) var(--md-shape-sm) var(--md-shape-sm) var(--md-shape-xl);
 }
 
-.gear-choice:last-child {
+.gear-choice:nth-child(2) {
   border-radius: var(--md-shape-sm) var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-sm);
+}
+
+/* The repair is the rare third choice: one flat row below the two results. */
+.gear-choice-repair {
+  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+}
+
+.gear-choice-repair .gear-choice-icon {
+  width: 36px;
+  height: 36px;
+  color: var(--md-tertiary);
+}
+
+.gear-choice-repair .gear-choice-label {
+  font: var(--md-title-medium);
+}
+
+.gear-choice-repair.is-selected {
+  color: var(--md-on-tertiary-container);
+  background: var(--md-tertiary-container);
+}
+
+.gear-choice-repair.is-selected .gear-choice-icon {
+  color: var(--md-on-tertiary);
+  background: var(--md-tertiary);
 }
 
 .gear-choice.is-selected {
@@ -776,6 +817,30 @@
 
 .gear-choice:disabled {
   cursor: default;
+}
+
+/* The note of an inspection: a field like the others, a few lines high. */
+.gear-sheet-note textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-radius: var(--md-shape-md);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  resize: vertical;
+  transition: outline-color var(--md-motion-effects-fast);
+}
+
+.gear-sheet-note textarea:focus {
+  outline: 2px solid var(--md-primary);
+}
+
+.gear-sheet-note textarea[aria-invalid='true'] {
+  outline: 2px solid var(--md-error);
 }
 
 /* Group dialog: this piece only, or the whole group */

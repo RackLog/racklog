@@ -65,10 +65,10 @@ const pieces = (count: number): string => `${count} ${count === 1 ? 'Teil' : 'Te
  * The outcome in one or two sentences that never claim more than happened,
  * e.g. "3 von 4 gespeichert, 1 fehlgeschlagen: HMS 2."
  */
-export function describeOutcome(outcome: RecordOutcome, result: CheckResult): string {
+export function describeOutcome(outcome: RecordOutcome, result: CheckResult, repair = false): string {
   const all = total(outcome)
   const done = recorded(outcome)
-  const verb = result === 'Passed' ? 'bestanden' : 'ausgesondert'
+  const verb = repair ? 'instand gesetzt' : result === 'Passed' ? 'bestanden' : 'ausgesondert'
   const parts: string[] = []
 
   if (outcome.failed.length === 0) {

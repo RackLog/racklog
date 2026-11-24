@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { checkResultLabel, formatDate } from '../format'
+import { checkLabel, formatDate } from '../format'
 import { useOnline } from '../offline/network'
 import { dropPending, usePendingChecks, type PendingCheck } from '../offline/outbox'
 import { syncNow, useSyncing } from '../offline/sync'
@@ -85,7 +85,7 @@ function PendingDialog({ waiting, refused, online, syncing, onClose }: PendingDi
     <ListItem
       key={check.client_id}
       title={check.material_name}
-      detail={`${checkResultLabel[check.result]} · ${formatDate(check.date)}${check.error ? ` · ${check.error}` : ''}`}
+      detail={`${checkLabel(check)} · ${formatDate(check.date)}${check.error ? ` · ${check.error}` : ''}`}
       actions={
         check.error ? (
           <Button variant="text" size="sm" onClick={() => void dropPending(check.client_id)}>

@@ -65,6 +65,8 @@ type RecentCheck struct {
 	MaterialName  string `json:"material_name"`
 	TagID         string `json:"tag_id"`
 	CheckedByName string `json:"checked_by_name"`
+	// Repair marks a passed inspection that documents a repair.
+	Repair bool `json:"repair,omitempty"`
 }
 
 // Member is a user as seen by the admins of an organization.
@@ -138,6 +140,10 @@ type Check struct {
 	OrganizationID int       `json:"organization_id"`
 	// CheckedByName is the inspector. Empty for old and imported checks.
 	CheckedByName string `json:"checked_by_name,omitempty"`
+	// Note is what the inspector wrote down, e.g. what was repaired.
+	Note string `json:"note,omitempty"`
+	// Repair marks a passed inspection that documents a repair.
+	Repair bool `json:"repair,omitempty"`
 }
 
 type MaterialSummary struct {

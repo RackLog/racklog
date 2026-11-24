@@ -1201,3 +1201,51 @@ func TestStatisticsListOpenGear(t *testing.T) {
 			both.Code, both.Body.Len(), plain.Body.Len())
 	}
 }
+
+func TestRepairKeepsTheDiscardAndReactivates(t *testing.T) {
+	mt := createType(t, "Repair type", 365)
+	created := createMaterial(t, "REPAIR-0001", mt.ID, "2025-01-10")
+	path := fmt.Sprintf("/materials/%d/checks", created.ID)
+
+	wantStatus(t, "discard", http.StatusCreated, call(t, http.MethodPost, path, map[string]any{"result": "Discarded", "note": "Nocke verschlissen"}, nil))
+
+	wantStatus(t, "repair without a note", http.StatusBadRequest, call(t, http.MethodPost, path, map[string]any{"result": "Passed", "repair": true, "note": "  "}, nil))
+	wantStatus(t, "repair that discards", http.StatusBadRequest, call(t, http.MethodPost, path, map[string]any{"result": "Discarded", "repair": true, "note": "x"}, nil))
+	wantStatus(t, "note too long", http.StatusBadRequest, call(t, http.MethodPost, path, map[string]any{"result": "Passed", "note": strings.Repeat("ä", 1001)}, nil))
+	if detail := getMaterial(t, created.ID); detail.Active || len(detail.Checks) != 2 {
+		t.Fatalf("refused inspections must change nothing, got active=%v and %d checks", detail.Active, len(detail.Checks))
+	}
+
+	repair := map[string]any{"result": "Passed", "repair": true, "note": " Nocke getauscht "}
+	wantStatus(t, "repair", http.StatusCreated, call(t, http.MethodPost, path, repair, nil))
+
+	detail := getMaterial(t, created.ID)
+	if !detail.Active {
+		t.Error("repaired gear should be in use again")
+	}
+	if len(detail.Checks) != 3 {
+		t.Fatalf("want the initial check, the discard and the repair, got %d checks", len(detail.Checks))
+	}
+	// Newest first.
+	if c := detail.Checks[0]; !c.Repair || c.Result != "Passed" || c.Note != "Nocke getauscht" {
+		t.Errorf("want a passed repair with the trimmed note, got %+v", c)
+	}
+	if c := detail.Checks[1]; c.Result != "Discarded" || c.Repair || c.Note != "Nocke verschlissen" {
+		t.Errorf("the discard should stay in the history with its note, got %+v", c)
+	}
+
+	// Deactivating and reactivating later must not take the old discard away.
+	active := fmt.Sprintf("/materials/%d/active", created.ID)
+	wantStatus(t, "deactivate", http.StatusOK, call(t, http.MethodPatch, active, map[string]any{"active": false}, nil))
+	wantStatus(t, "reactivate", http.StatusOK, call(t, http.MethodPatch, active, map[string]any{"active": true}, &detail))
+	if len(detail.Checks) != 3 || detail.Checks[1].Note != "Nocke verschlissen" {
+		t.Errorf("reactivating after a repair should keep all 3 checks, got %d", len(detail.Checks))
+	}
+
+	// A discard that is the newest inspection is still taken back.
+	wantStatus(t, "discard again", http.StatusCreated, call(t, http.MethodPost, path, map[string]any{"result": "Discarded"}, nil))
+	wantStatus(t, "undo", http.StatusOK, call(t, http.MethodPatch, active, map[string]any{"active": true}, &detail))
+	if len(detail.Checks) != 3 || !detail.Active {
+		t.Errorf("undoing the newest discard should leave 3 checks and active gear, got %d, active=%v", len(detail.Checks), detail.Active)
+	}
+}

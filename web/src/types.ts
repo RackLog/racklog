@@ -52,6 +52,8 @@ export interface RecentCheck {
   tag_id: string
   /** The inspector, or "" for old and imported inspections. */
   checked_by_name: string
+  /** A passed inspection that documents a repair. */
+  repair?: boolean
 }
 
 /** Everything the overview page of one organization shows. */
@@ -191,6 +193,10 @@ export interface Check {
   organization_id: number
   /** The inspector. Missing for old and imported inspections. */
   checked_by_name?: string
+  /** What the inspector wrote down, e.g. what was repaired. */
+  note?: string
+  /** A passed inspection that documents a repair. */
+  repair?: boolean
   /** Recorded on this device and not on the server yet. Never sent by the API. */
   pending?: boolean
 }
@@ -199,6 +205,10 @@ export interface CheckInput {
   /** Leave out to use the current time. */
   date?: string
   result: CheckResult
+  /** At most CHECK_NOTE_MAX characters. A repair needs one. */
+  note?: string
+  /** Records a repair: a passed inspection that also puts the gear back into use. */
+  repair?: boolean
   /** A UUID that makes the request safe to repeat, see addCheck in api.ts. */
   client_id?: string
 }
@@ -295,6 +305,8 @@ export interface Statistics {
     alt_name: string
     check_date: string
     check_result: CheckResult
+    note?: string
+    repair?: boolean
   }[]
   /** Gear in use without an inspection in the range: what is still to do. */
   open: {

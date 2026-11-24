@@ -96,6 +96,8 @@ export interface ServerCheck {
   date: string
   result: 'Passed' | 'Discarded'
   checked_by_name?: string
+  note?: string
+  repair?: boolean
 }
 
 export interface ServerGear {

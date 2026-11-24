@@ -20,6 +20,8 @@ export interface GearLineProps {
   title: ReactNode
   /** One line of details under the title. */
   sub?: ReactNode
+  /** Free text under the details, e.g. the note of an inspection. It wraps. */
+  note?: ReactNode
   href?: string
   onClick?: () => void
   selected?: boolean
@@ -32,12 +34,13 @@ export interface GearLineProps {
  * line of details, and a trailing column for an action. Put it in a
  * `<ul className="gear-lines">`.
  */
-export function GearLine({ mark, title, sub, href, onClick, selected = false, action }: GearLineProps) {
+export function GearLine({ mark, title, sub, note, href, onClick, selected = false, action }: GearLineProps) {
   const body = (
     <>
       <span className="gear-line-mark">{mark}</span>
       <span className="gear-line-title">{title}</span>
       {sub && <span className="gear-line-sub">{sub}</span>}
+      {note && <span className="gear-line-note">{note}</span>}
     </>
   )
   return (

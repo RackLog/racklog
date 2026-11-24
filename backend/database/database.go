@@ -342,6 +342,12 @@ func Migrate(db *sql.DB) error {
 		// it both read the inspections of every organization, a table that
 		// grows with each scan.
 		`CREATE INDEX IF NOT EXISTS checks_material_date_idx ON checks (id_material, date DESC);`,
+
+		// What the inspector wrote down about an inspection, and whether it
+		// documents a repair. A repair is a passed inspection that brings
+		// the gear back into use.
+		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';`,
+		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS repair BOOLEAN NOT NULL DEFAULT FALSE;`,
 	}
 
 	// Execute each migration step individually for better error handling

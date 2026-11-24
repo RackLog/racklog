@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ApiError, exportPdf, getStatistics } from '../../api'
-import { checkResultLabel, formatDate, today } from '../../format'
+import { checkResultLabel, formatDate, REPAIR_LABEL, today } from '../../format'
 import { useDebounced } from '../../hooks'
 import type { Statistics } from '../../types'
 import { link } from '../../route'
@@ -557,7 +557,7 @@ export function Reports() {
                           href={link(path(`/material/${check.material_id}`))}
                           mark={
                             <Icon
-                              name={passed ? 'check-circle' : 'cancel'}
+                              name={check.repair ? 'build' : passed ? 'check-circle' : 'cancel'}
                               size={20}
                               filled
                               className={`gear-mark gear-ink-${passed ? 'success' : 'error'}`}
@@ -570,7 +570,7 @@ export function Reports() {
                           }
                           sub={joinParts(
                             <StateWord key="r" tone={passed ? 'success' : 'error'}>
-                              {checkResultLabel[check.check_result] ?? check.check_result}
+                              {check.repair ? REPAIR_LABEL : (checkResultLabel[check.check_result] ?? check.check_result)}
                             </StateWord>,
                             <time key="t" dateTime={check.check_date}>
                               {formatDateTime(check.check_date)}
@@ -582,6 +582,7 @@ export function Reports() {
                               </span>
                             ) : null,
                           )}
+                          note={check.note}
                         />
                       )
                     })}

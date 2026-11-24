@@ -1,5 +1,5 @@
 import { getOrganization, listMaterialTypes } from '../../api'
-import { checkResultLabel } from '../../format'
+import { checkLabel } from '../../format'
 import { link } from '../../route'
 import { useSession } from '../../session'
 import type { OrganizationDetail, RecentCheck } from '../../types'
@@ -166,13 +166,13 @@ function RecentChecks({ checks }: { checks: RecentCheck[] }) {
         <ol className="ov-log">
           {checks.map((check) => (
             <li key={check.id} className={`ov-entry is-${check.result.toLowerCase()}`}>
-              <Icon name={resultIcon[check.result]} size={20} filled className="ov-entry-icon" />
+              <Icon name={check.repair ? 'build' : resultIcon[check.result]} size={20} filled className="ov-entry-icon" />
               <a className="ov-entry-name" href={link(path(`/material/${check.material_id}`))}>
                 {check.material_name}
               </a>
               <span className="ov-entry-sub">
                 {formatDay(check.date)} ·{' '}
-                <span className="ov-entry-outcome">{checkResultLabel[check.result]}</span>
+                <span className="ov-entry-outcome">{checkLabel(check)}</span>
                 {check.checked_by_name && ` · ${check.checked_by_name}`}
               </span>
             </li>

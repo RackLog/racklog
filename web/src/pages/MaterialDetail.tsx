@@ -8,7 +8,7 @@ import {
   setMaterialActive,
 } from '../api'
 import { signal, unlockAudio } from '../feedback'
-import { checkResultLabel, formatDate, formatMonth, materialName } from '../format'
+import { checkLabel, formatDate, formatMonth, materialName } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { onSynced } from '../offline/sync'
 import { link, navigate } from '../route'
@@ -42,7 +42,7 @@ import { dialogOpen, formatDateTime, SPLIT_QUERY, typingInField, useAudioUnlock,
 import { LinkMaterial } from './LinkMaterial'
 import { MaterialForm } from './MaterialForm'
 
-type Dialog = 'check' | 'edit' | 'tag' | 'link' | 'deactivate' | 'delete' | 'leave' | null
+type Dialog = 'check' | 'repair' | 'edit' | 'tag' | 'link' | 'deactivate' | 'delete' | 'leave' | null
 
 /**
  * One piece of gear, usually opened by scanning its tag. The status card at
@@ -128,19 +128,21 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   useEffect(() => onSynced(() => setVersion((v) => v + 1)), [])
 
   /** Tells what was recorded, with sound, and shows the new state. */
-  function announce(outcome: RecordOutcome, result: CheckResult, group: boolean, name: string) {
+  function announce(outcome: RecordOutcome, result: CheckResult, group: boolean, name: string, repair = false) {
     const done = complete(outcome)
     // An inspection that only waits on this device is not confirmed yet.
     const confirmed = done && outcome.queued.length === 0
     signal(confirmed ? 'success' : recorded(outcome) > 0 ? 'warning' : 'error')
     snackbar.show(
       group || !done
-        ? describeOutcome(outcome, result)
+        ? describeOutcome(outcome, result, repair)
         : outcome.queued.length > 0
           ? `Prüfung für „${name}“ auf diesem Gerät gespeichert, wird später übertragen.`
-          : result === 'Passed'
-            ? `Prüfung gespeichert: „${name}“ bestanden.`
-            : `„${name}“ ausgesondert und deaktiviert.`,
+          : repair
+            ? `Instandsetzung gespeichert: „${name}“ ist im Einsatz.`
+            : result === 'Passed'
+              ? `Prüfung gespeichert: „${name}“ bestanden.`
+              : `„${name}“ ausgesondert und deaktiviert.`,
     )
     if (recorded(outcome) > 0) {
       reload()
@@ -356,9 +358,14 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
             </Button>
           </>
         ) : canEdit && !material.active ? (
-          <Button variant="tonal" icon="restart-alt" busy={busy} onClick={() => void setActive(true)}>
-            Wieder aktivieren
-          </Button>
+          <>
+            <Button variant="tonal" icon="build" onClick={() => open('repair')} disabled={busy}>
+              Instand gesetzt
+            </Button>
+            <Button variant="text" icon="restart-alt" busy={busy} onClick={() => void setActive(true)}>
+              Wieder aktivieren
+            </Button>
+          </>
         ) : null}
       </StatusCard>
 
@@ -431,17 +438,18 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         </dl>
       </section>
 
-      {dialog === 'check' && (
+      {(dialog === 'check' || dialog === 'repair') && (
         <CheckSheet
           material={material}
+          repairOnly={dialog === 'repair'}
           onClose={() => setDialog(null)}
           onPartlySaved={() => {
             reload()
             invalidateGearList()
           }}
-          onSaved={({ result, outcome, group }) => {
+          onSaved={({ result, repair, outcome, group }) => {
             setDialog(null)
-            announce(outcome, result, group, name)
+            announce(outcome, result, group, name, repair)
           }}
         />
       )}
@@ -598,7 +606,7 @@ function StatusCard({ status, type, latest, productionDate, active, children }: 
           <dt>Letzte</dt>
           <dd>
             {latest
-              ? joinParts(formatDateTime(latest.date), checkResultLabel[latest.result], latest.checked_by_name)
+              ? joinParts(formatDateTime(latest.date), checkLabel(latest), latest.checked_by_name)
               : '–'}
           </dd>
         </div>

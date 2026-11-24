@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { categoryLabel, checkResultLabel, gearMaterialLabel } from '../../format'
+import { categoryLabel, checkLabel, gearMaterialLabel } from '../../format'
 import type { Check, MaterialType } from '../../types'
 import { Button, Icon } from '../../ui'
 import { ExternalLink, GearLine, StateWord } from './bits'
@@ -72,7 +72,7 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
               key={check.id}
               mark={
                 <Icon
-                  name={passed ? 'check-circle' : 'cancel'}
+                  name={check.repair ? 'build' : passed ? 'check-circle' : 'cancel'}
                   size={20}
                   filled
                   className={`gear-mark gear-ink-${passed ? 'success' : 'error'}`}
@@ -80,7 +80,7 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
               }
               title={
                 <>
-                  <StateWord tone={passed ? 'success' : 'error'}>{checkResultLabel[check.result]}</StateWord>
+                  <StateWord tone={passed ? 'success' : 'error'}>{checkLabel(check)}</StateWord>
                   {index === 0 && <span className="gear-flag">Letzte</span>}
                   {check.pending && <span className="gear-flag">Noch nicht übertragen</span>}
                 </>
@@ -91,6 +91,7 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
                 </time>,
                 check.checked_by_name || 'Prüfer unbekannt',
               )}
+              note={check.note}
             />
           )
         })}

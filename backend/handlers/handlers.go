@@ -14,9 +14,11 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jung-kurt/gofpdf"
@@ -297,7 +299,7 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID, "")
+		_, err = insertCheck(r.Context(), tx, initialDate, initialResult, materialID, organizationID, "", "", false)
 		if err != nil {
 			log.Printf("CreateMaterial: failed to insert initial check: %v", err)
 			serverError(w, r, err)
@@ -397,7 +399,7 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		// A new tag counts as an inspection of the gear.
 		if req.TagID != nil && strings.TrimSpace(*req.TagID) != "" {
-			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, "")
+			_, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, "", "", false)
 			if err != nil {
 				log.Printf("UpdateMaterial: failed to insert check after tag swap: %v", err)
 				// Don't fail the entire operation for check insertion failure
@@ -505,6 +507,9 @@ func DeleteMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
+// maxCheckNote is the longest note of an inspection, in characters.
+const maxCheckNote = 1000
+
 func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
@@ -528,6 +533,15 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		checkResult := strings.TrimSpace(req.Result)
 		if checkResult == "" {
 			checkResult = "Passed"
+		}
+		note := strings.TrimSpace(req.Note)
+		if utf8.RuneCountInString(note) > maxCheckNote {
+			http.Error(w, "note is too long", http.StatusBadRequest)
+			return
+		}
+		if req.Repair && (checkResult != "Passed" || note == "") {
+			http.Error(w, "a repair is a passed inspection with a note", http.StatusBadRequest)
+			return
 		}
 
 		checkDate := checkTime(r.Context(), time.Now().UTC(), req.Date, req.SentAt, false)
@@ -571,7 +585,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID, clientID)
+		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID, clientID, note, req.Repair)
 		if err != nil {
 			if clientID != "" && isUniqueConstraint(err) {
 				// Two copies of the request raced; the other one won.
@@ -591,6 +605,15 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			}
 
 			if err := leaveGroupsTx(r.Context(), tx, id, organizationID); err != nil {
+				serverError(w, r, err)
+				return
+			}
+		}
+
+		// Repaired gear is in use again. Unlike reactivating it, this keeps
+		// the inspection that discarded it in the history.
+		if req.Repair {
+			if _, err = tx.ExecContext(r.Context(), `UPDATE material SET active = TRUE WHERE id = $1 AND organization_id = $2`, id, organizationID); err != nil {
 				serverError(w, r, err)
 				return
 			}
@@ -732,7 +755,7 @@ func ScanCheck(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		defer tx.Rollback()
 
-		checkID, err := insertCheck(r.Context(), tx, checkDate, req.Result, id, organizationID, clientID)
+		checkID, err := insertCheck(r.Context(), tx, checkDate, req.Result, id, organizationID, clientID, "", false)
 		if err != nil {
 			if isUniqueConstraint(err) {
 				// Two copies of the request raced; the other one won.
@@ -1035,7 +1058,7 @@ func SetMaterialTag(getDB func() *sql.DB) http.HandlerFunc {
 				serverError(w, r, err)
 				return
 			}
-			if _, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, ""); err != nil {
+			if _, err = insertCheck(r.Context(), tx, time.Now().UTC(), "Passed", id, organizationID, "", "", false); err != nil {
 				serverError(w, r, err)
 				return
 			}
@@ -1136,15 +1159,17 @@ func ToggleMaterialActive(getDB func() *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		// If reactivating (setting active = true), remove the most recent discard check
+		// Reactivating takes back a discard made by mistake: the newest
+		// inspection is removed if it discarded the gear. An older discard,
+		// e.g. one a repair followed, stays in the history.
 		if req.Active {
 			_, err = tx.ExecContext(r.Context(), `
 				DELETE FROM checks
-				WHERE id = (
+				WHERE result = 'Discarded' AND id = (
 					SELECT c.id
 					FROM checks c
-					WHERE c.id_material = $1 AND c.organization_id = $2 AND c.result = 'Discarded'
-					ORDER BY c.date DESC
+					WHERE c.id_material = $1 AND c.organization_id = $2
+					ORDER BY c.date DESC, c.id DESC
 					LIMIT 1
 				)`, id, organizationID)
 			if err != nil {
@@ -1322,7 +1347,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 		detail.GroupID = &groupIDInt
 	}
 
-	checksRows, err := db.QueryContext(ctx, `SELECT c.id, c.date, c.result, c.id_material, c.organization_id, COALESCE(u.name, '')
+	checksRows, err := db.QueryContext(ctx, `SELECT c.id, c.date, c.result, c.id_material, c.organization_id, COALESCE(u.name, ''), c.note, c.repair
 		FROM checks c LEFT JOIN users u ON u.id = c.checked_by
 		WHERE c.id_material = $1 AND c.organization_id = $2 ORDER BY c.date DESC`, id, organizationID)
 	if err != nil {
@@ -1333,7 +1358,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	for checksRows.Next() {
 		var check models.Check
 		var date sql.NullTime
-		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.OrganizationID, &check.CheckedByName); err != nil {
+		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.OrganizationID, &check.CheckedByName, &check.Note, &check.Repair); err != nil {
 			return detail, err
 		}
 		if date.Valid {
@@ -1527,8 +1552,9 @@ func checkTime(ctx context.Context, now time.Time, date, sentAt string, live boo
 
 // insertCheck records an inspection. The inspector is the signed-in user of
 // the request the context belongs to. clientID is the ID the client chose for
-// the inspection, or "".
-func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, organizationID int, clientID string) (int, error) {
+// the inspection, or "". note is what the inspector wrote down, and repair
+// marks the inspection as the record of a repair.
+func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string, materialID, organizationID int, clientID, note string, repair bool) (int, error) {
 	var checkedBy sql.NullInt64
 	if userID, ok := ctx.Value("user_id").(int); ok {
 		checkedBy = sql.NullInt64{Int64: int64(userID), Valid: true}
@@ -1537,8 +1563,8 @@ func insertCheck(ctx context.Context, tx *sql.Tx, date time.Time, result string,
 
 	var id int
 	err := tx.QueryRowContext(ctx,
-		`INSERT INTO checks (date, result, id_material, organization_id, checked_by, client_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-		date, result, materialID, organizationID, checkedBy, client,
+		`INSERT INTO checks (date, result, id_material, organization_id, checked_by, client_id, note, repair) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+		date, result, materialID, organizationID, checkedBy, client, note, repair,
 	).Scan(&id)
 	return id, err
 }
@@ -1697,6 +1723,9 @@ type detailedCheck struct {
 	AltName        string    `json:"alt_name"`
 	CheckDate      time.Time `json:"check_date"`
 	CheckResult    string    `json:"check_result"`
+	// Note and Repair as in models.Check.
+	Note   string `json:"note,omitempty"`
+	Repair bool   `json:"repair,omitempty"`
 }
 
 // openMaterial is a piece of gear in use that was not inspected in a range.
@@ -1758,12 +1787,16 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
             COALESCE(m.tag_id, '') AS tag_id,
             COALESCE(m.alt_name, '') AS alt_name,
             latest_checks.date AS check_date,
-            latest_checks.result AS check_result
+            latest_checks.result AS check_result,
+            latest_checks.note,
+            latest_checks.repair
         FROM (
             SELECT DISTINCT ON (c.id_material)
                 c.id_material,
                 c.date,
-                c.result
+                c.result,
+                c.note,
+                c.repair
             FROM checks c
             WHERE c.date BETWEEN $1 AND $2 AND c.organization_id = $3
             ORDER BY c.id_material, c.date DESC
@@ -1783,7 +1816,7 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	for rows.Next() {
 		var check detailedCheck
 		var checkDate sql.NullTime
-		if err := rows.Scan(&check.MaterialID, &check.MaterialTypeID, &check.MaterialType, &check.TagID, &check.AltName, &checkDate, &check.CheckResult); err != nil {
+		if err := rows.Scan(&check.MaterialID, &check.MaterialTypeID, &check.MaterialType, &check.TagID, &check.AltName, &checkDate, &check.CheckResult, &check.Note, &check.Repair); err != nil {
 			return nil, fmt.Errorf("scanning detailed check row failed: %w", err)
 		}
 		if checkDate.Valid {
@@ -1854,9 +1887,11 @@ func clip(text string, n int) string {
 // chosen sections have no rows.
 func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int, opts reportOptions) ([]byte, error) {
 	var data [][]string
+	// notes[i] is printed below data[i]; empty for an inspection without one.
+	var notes []string
 	if !opts.noChecked {
 		query := `
-    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
@@ -1876,10 +1911,11 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		defer rows.Close()
 
 		for rows.Next() {
-			var tagID, altName, materialType, result string
+			var tagID, altName, materialType, result, note string
 			var materialTypeID int
+			var repair bool
 			var checkDate sql.NullTime
-			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result); err != nil {
+			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair); err != nil {
 				return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
 			}
 			if !opts.wants(materialTypeID) {
@@ -1891,7 +1927,9 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 				formattedDate = checkDate.Time.Format("02.01.2006 15:04")
 			}
 
-			if result == "Passed" {
+			if repair {
+				result = "Instand gesetzt"
+			} else if result == "Passed" {
 				result = "Bestanden"
 			} else if result == "Discarded" {
 				result = "Durchgefallen"
@@ -1903,6 +1941,14 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 			}
 
 			data = append(data, []string{tagID, altName, materialType, formattedDate, result})
+			if note = strings.Join(strings.Fields(note), " "); note != "" {
+				if repair {
+					note = "Instandsetzung: " + note
+				} else {
+					note = "Notiz: " + note
+				}
+			}
+			notes = append(notes, note)
 		}
 		if err := rows.Err(); err != nil {
 			return nil, fmt.Errorf("error iterating over rows for PDF export: %w", err)
@@ -1976,7 +2022,8 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 
 	// drawTable starts a page and fills it with one table, repeating the
 	// column headers, and the heading if there is one, on every further page.
-	drawTable := func(heading string, headers []string, rows [][]string) {
+	// A row with a note gets it in a line of its own below, as wide as the table.
+	drawTable := func(heading string, headers []string, rows [][]string, notes []string) {
 		pdf.SetFont("Arial", "", tableFontSize)
 		colWidths := []float64{}
 		extraMargin := 2.0
@@ -2000,6 +2047,11 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		tableWidth := 0.0
 		for _, w := range colWidths {
 			tableWidth += w
+		}
+		// A table of short cells would leave a note only a narrow column.
+		if hasNote := slices.ContainsFunc(notes, func(n string) bool { return n != "" }); hasNote && tableWidth < 150 {
+			colWidths[len(colWidths)-1] += 150 - tableWidth
+			tableWidth = 150
 		}
 		tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
 
@@ -2027,6 +2079,12 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 				pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
 			}
 			pdf.Ln(rowHeight)
+			if n < len(notes) && notes[n] != "" {
+				pdf.SetX(tableX)
+				pdf.SetFont("Arial", "I", tableFontSize)
+				pdf.MultiCell(tableWidth, rowHeight-1.5, tr(notes[n]), "1", "L", false)
+				pdf.SetFont("Arial", "", tableFontSize)
+			}
 			if pdf.GetY() > (297-40) && n < len(rows)-1 { // A4 height is 297mm
 				pdf.AddPage()
 				printTableHeader()
@@ -2042,11 +2100,11 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		if opts.open {
 			heading = fmt.Sprintf("Geprüft, %s: %d", period, len(data))
 		}
-		drawTable(heading, []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}, data)
+		drawTable(heading, []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}, data, notes)
 	}
 	if len(openData) > 0 {
 		drawTable(fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData)),
-			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData)
+			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData, nil)
 	}
 
 	// Add signature section

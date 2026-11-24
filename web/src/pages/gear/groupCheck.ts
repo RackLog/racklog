@@ -77,6 +77,10 @@ export interface RecordContext {
    * already have stored it under that ID (see scanCheck in api.ts).
    */
   firstClientId?: string
+  /** What the inspector wrote down, stored with every piece. */
+  note?: string
+  /** Records a repair, see CheckInput. */
+  repair?: boolean
   /** Called before each piece with how many are done and how many there are. */
   onProgress?: (done: number, total: number) => void
 }
@@ -99,7 +103,13 @@ export async function recordChecks(
     try {
       const { queued, clientId } = await addCheck(
         target.id,
-        { result, date, client_id: index === 0 ? context.firstClientId : undefined },
+        {
+          result,
+          date,
+          note: context.note,
+          repair: context.repair,
+          client_id: index === 0 ? context.firstClientId : undefined,
+        },
         { materialName: target.name, inspector: context.inspector },
       )
       ;(queued ? outcome.queued : outcome.saved).push({ ...target, clientId })

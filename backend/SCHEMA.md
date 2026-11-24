@@ -120,6 +120,11 @@ An inspection of a piece of gear.
 - `client_id` UUID, chosen by the client for an inspection it recorded without
   a connection; NULL otherwise. UNIQUE per organization, so sending the same
   inspection twice stores it once.
+- `note` TEXT NOT NULL DEFAULT '', what the inspector wrote down, at most
+  1000 characters
+- `repair` BOOLEAN, TRUE for a passed inspection that documents a repair. It
+  needs a note and puts discarded or deactivated gear back into use; the
+  inspection that discarded it stays in the history.
 
 ### `material_groups` and `material_group_members`
 Gear that belongs together, e.g. the carabiners of one lanyard. A group needs

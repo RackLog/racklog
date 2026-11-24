@@ -109,7 +109,7 @@ func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		org.Stats = *stats[org.ID]
 
 		rows, err := db.QueryContext(r.Context(),
-			`SELECT c.id, c.date, c.result, m.id, COALESCE(NULLIF(m.alt_name, ''), m.tag_id, mt.name, ''), COALESCE(m.tag_id, ''), COALESCE(u.name, '')
+			`SELECT c.id, c.date, c.result, m.id, COALESCE(NULLIF(m.alt_name, ''), m.tag_id, mt.name, ''), COALESCE(m.tag_id, ''), COALESCE(u.name, ''), c.repair
 			 FROM checks c
 			 JOIN material m ON m.id = c.id_material
 			 LEFT JOIN material_type mt ON mt.id = m.material_type_id
@@ -123,7 +123,7 @@ func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		defer rows.Close()
 		for rows.Next() {
 			var c models.RecentCheck
-			if err := rows.Scan(&c.ID, &c.Date, &c.Result, &c.MaterialID, &c.MaterialName, &c.TagID, &c.CheckedByName); err != nil {
+			if err := rows.Scan(&c.ID, &c.Date, &c.Result, &c.MaterialID, &c.MaterialName, &c.TagID, &c.CheckedByName, &c.Repair); err != nil {
 				serverError(w, r, err)
 				return
 			}
