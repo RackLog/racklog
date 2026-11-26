@@ -42,9 +42,17 @@ export interface GearFilters {
   typeId: number | null
   /** Only overdue gear, or only gear due within this many days. */
   due: 'overdue' | number | null
+  /** Only gear in this collection, or in none. */
+  collection: number | 'none' | null
 }
 
-export const defaultFilters: GearFilters = { search: '', status: 'active', typeId: null, due: null }
+export const defaultFilters: GearFilters = {
+  search: '',
+  status: 'active',
+  typeId: null,
+  due: null,
+  collection: null,
+}
 
 export interface GearResult {
   /** The search this result belongs to. */
@@ -124,11 +132,12 @@ export function useGearListChanges(onChange: () => void): void {
 }
 
 /** Query parameters the list understands; see filtersFromQuery. */
-export const LIST_PARAMS = ['ueberfaellig', 'faellig', 'typ', 'neu']
+export const LIST_PARAMS = ['ueberfaellig', 'faellig', 'typ', 'sammlung', 'neu']
 
 /**
  * Filters from deep links: "?ueberfaellig=1" (overdue), "?faellig=30" (due
- * within N days) and "?typ=ID" (one material type). null when the query has
+ * within N days), "?typ=ID" (one material type) and "?sammlung=ID" or
+ * "?sammlung=keine" (one collection, or none). null when the query has
  * none of them.
  */
 export function filtersFromQuery(query: string): GearFilters | null {
@@ -146,6 +155,14 @@ export function filtersFromQuery(query: string): GearFilters | null {
   }
   if (params.has('typ') && Number.isInteger(typeId) && typeId > 0) {
     filters.typeId = typeId
+    found = true
+  }
+  const collection = params.get('sammlung')
+  if (collection === 'keine') {
+    filters.collection = 'none'
+    found = true
+  } else if (collection && Number.isInteger(Number(collection)) && Number(collection) > 0) {
+    filters.collection = Number(collection)
     found = true
   }
   return found ? filters : null

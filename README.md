@@ -63,8 +63,36 @@ least 32 characters.
   reports.
 - **New members** join through an invitation link that an admin creates under
   "Team". RackLog does not send email; pass the link on yourself.
-- **Open registration** is off by default. With `ALLOW_REGISTRATION=true`
-  anyone can create an account with an organization of their own.
+- **Open registration** is off by default. It is switched in the admin area,
+  unless `ALLOW_REGISTRATION` is set to `true` or `false`, which then decides.
+
+### Admin area
+
+Instance admins reach `#/admin` through the account menu. Every request is
+checked against the database, so a removed right takes effect at once. There
+are two levels:
+
+- **User managers** (`is_user_manager`) see the overview, the users, the
+  organizations and the log. They set the right to create organizations and
+  its limit, create password links, sign users out everywhere, disable and
+  enable them, and create and revoke platform invitations. They cannot act on
+  instance admins.
+- **Instance admins** (`is_instance_admin`) can also hand out both admin
+  rights, delete users and organizations, appoint owners and change the
+  settings: open registration, who may create organizations (everyone, users
+  with the right, admins only), the defaults for new users and a notice shown
+  to everyone.
+
+Admins see key numbers of organizations only, never gear or inspections, and
+do not join organizations on their own. The last instance admin cannot lose
+the right, be disabled or deleted, and a user who is the only owner of an
+organization cannot be deleted. Everything an admin does is in the log.
+
+**Platform invitations** let one person register while registration is
+closed, without joining an organization, optionally with the right to create
+one. **Password links** let a user who forgot their password set a new one;
+they are valid for 24 hours. Both work once, and RackLog sends no email: pass
+the link on yourself.
 
 Upgrading from a version without users: the old "mandates" become
 organizations, and the first user becomes owner of all of them.
@@ -104,7 +132,9 @@ different backend.
 | `JWT_SECRET`         | Signs login tokens, at least 32 characters           | required          |
 | `ADMIN_EMAIL`        | Email of the first user                              | `admin@localhost` |
 | `ADMIN_PASS`         | Password of the first user, only used once           |                   |
-| `ALLOW_REGISTRATION` | `true` lets anyone sign up with an own organization  | `false`           |
+| `ALLOW_REGISTRATION` | `true`/`false` fixes open registration; empty leaves it to the admin area | empty |
+| `RACKLOG_VERSION`    | Version shown in the admin overview                  | `dev`             |
+| `BACKUP_DIR_IN_APP`  | Backup folder (read-only) for the last backup time   |                   |
 | `COOKIE_SECURE`      | `true` when served over HTTPS                        | `false`           |
 | `DB_DRIVER`          | Database driver, use `postgres`                      | `sqlite3`         |
 | `DB_SOURCE`          | Database connection string                           |                   |

@@ -35,13 +35,20 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
       ADMIN_PASS: ${ADMIN_PASS:-}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      # Empty: the admin area decides whether registration is open.
+      # true or false: this decides, and the admin area cannot change it.
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Shown in the admin overview.
+      RACKLOG_VERSION: ${RACKLOG_VERSION:-}
+      # The backups, read-only, for the time of the last one in the admin overview.
+      BACKUP_DIR_IN_APP: /backups
     ports:
       - "${RACKLOG_PORT:-8080}:8080"
     volumes:
       - racklog_export:/app/export
       - racklog_input:/app/input
+      - ${BACKUP_DIR:-./backups}:/backups:ro
     depends_on:
       postgres:
         condition: service_healthy

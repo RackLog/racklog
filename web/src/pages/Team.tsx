@@ -30,6 +30,7 @@ import {
   TextField,
   useSnackbar,
 } from '../ui'
+import { InviteShare } from '../shell/InviteShare'
 import { LoadError } from './org/LoadError'
 import { formatRemaining } from './org/text'
 import { useLoad } from './org/useLoad'
@@ -422,8 +423,6 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [created, setCreated] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const canShare = typeof navigator.share === 'function'
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -439,29 +438,6 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
     }
   }
 
-  async function copy() {
-    if (!created) return
-    try {
-      await navigator.clipboard.writeText(created)
-      setCopied(true)
-    } catch {
-      // Clipboard access can be denied; the link stays selectable.
-    }
-  }
-
-  async function share() {
-    if (!created) return
-    try {
-      await navigator.share({
-        title: `Einladung zu ${organization.name}`,
-        text: `Du bist eingeladen, „${organization.name}“ in RackLog als ${roleLabel[role]} beizutreten.`,
-        url: created,
-      })
-    } catch {
-      // Cancelled by the user, or sharing is not allowed here.
-    }
-  }
-
   if (created) {
     return (
       <Modal
@@ -473,19 +449,11 @@ function InviteDialog({ roles, onClose }: InviteDialogProps) {
         <p>
           Als <strong>{roleLabel[role]}</strong>, 14 Tage und einmal gültig. Du siehst ihn nur jetzt.
         </p>
-        <div className="invite-link">
-          <code>{created}</code>
-          <div className="actions">
-            <Button variant="tonal" size="sm" icon={copied ? 'check' : 'content-copy'} onClick={() => void copy()}>
-              {copied ? 'Kopiert' : 'Link kopieren'}
-            </Button>
-            {canShare && (
-              <Button variant="tonal" size="sm" icon="open-in-new" onClick={() => void share()}>
-                Teilen
-              </Button>
-            )}
-          </div>
-        </div>
+        <InviteShare
+          url={created}
+          title={`Einladung zu ${organization.name}`}
+          text={`Hallo,\n\ndu bist eingeladen, der Organisation „${organization.name}“ in RackLog als ${roleLabel[role]} beizutreten. Öffne dazu diesen Link (14 Tage und einmal gültig):`}
+        />
       </Modal>
     )
   }

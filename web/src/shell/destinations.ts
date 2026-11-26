@@ -9,6 +9,7 @@ export type Section =
   | 'uebersicht'
   | 'material'
   | 'typen'
+  | 'sammlungen'
   | 'import'
   | 'auswertung'
   | 'team'
@@ -26,6 +27,7 @@ export const DESTINATIONS: Record<Section, Destination> = {
   uebersicht: { section: 'uebersicht', label: 'Übersicht', icon: 'racklog', minimum: 'viewer' },
   material: { section: 'material', label: 'Material', icon: 'inventory', minimum: 'viewer' },
   typen: { section: 'typen', label: 'Typen', icon: 'category', minimum: 'viewer' },
+  sammlungen: { section: 'sammlungen', label: 'Sammlungen', icon: 'widgets', minimum: 'viewer' },
   import: { section: 'import', label: 'Import', icon: 'upload-file', minimum: 'inspector' },
   auswertung: { section: 'auswertung', label: 'Auswertung', icon: 'analytics', minimum: 'viewer' },
   team: { section: 'team', label: 'Team', icon: 'group', minimum: 'viewer' },
@@ -39,10 +41,11 @@ export const DESTINATIONS: Record<Section, Destination> = {
 
 /** The bottom bar on phones; everything else is under "Mehr". */
 export const BAR_SECTIONS: Section[] = ['uebersicht', 'material', 'auswertung']
-export const MORE_SECTIONS: Section[] = ['typen', 'import', 'team', 'einstellungen']
+export const MORE_SECTIONS: Section[] = ['sammlungen', 'typen', 'import', 'team', 'einstellungen']
 export const RAIL_SECTIONS: Section[] = [
   'uebersicht',
   'material',
+  'sammlungen',
   'typen',
   'auswertung',
   'team',

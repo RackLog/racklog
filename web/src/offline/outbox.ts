@@ -126,22 +126,36 @@ function activeAfter(active: boolean, waiting: PendingCheck[]): boolean {
   return active
 }
 
+// The client ID behind each waiting inspection of a history, e.g. to find its photo.
+const clientIds = new WeakMap<Check, string>()
+
+/**
+ * The client ID of an inspection: of a waiting one from detailWithPending, or
+ * the one the server reports; undefined for inspections without one.
+ */
+export const pendingClientId = (check: Check): string | undefined => clientIds.get(check) ?? check.client_id
+
 /** A piece of gear with its waiting inspections added to the history. */
 export function detailWithPending(material: MaterialDetail, organizationId: number): MaterialDetail {
   const waiting = waitingFor(organizationId, material.id)
   if (waiting.length === 0) return material
 
-  const checks: Check[] = waiting.map((p, index) => ({
-    // Negative IDs never collide with the server's.
-    id: -1 - index,
-    date: new Date(p.date).toISOString(),
-    result: p.result,
-    id_material: p.material_id,
-    organization_id: p.organization_id,
-    checked_by_name: p.checked_by_name,
-    note: p.note,
-    repair: p.repair,
-    pending: true,
-  }))
+  const checks: Check[] = waiting.map((p, index) => {
+    const check: Check = {
+      // Negative IDs never collide with the server's.
+      id: -1 - index,
+      date: new Date(p.date).toISOString(),
+      result: p.result,
+      id_material: p.material_id,
+      organization_id: p.organization_id,
+      checked_by_name: p.checked_by_name,
+      note: p.note,
+      repair: p.repair,
+      pending: true,
+      client_id: p.client_id,
+    }
+    clientIds.set(check, p.client_id)
+    return check
+  })
   return { ...withPending(material, organizationId), checks: [...(material.checks ?? []), ...checks] }
 }

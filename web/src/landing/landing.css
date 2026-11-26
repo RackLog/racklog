@@ -1,0 +1,128 @@
+/* What RackLog is, on the login page. On phones it follows the form; from
+   840 px it fills the brand panel beside it (see .login in shell.css). */
+
+.landing-info {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  justify-self: center;
+  padding: 8px 4px calc(24px + env(safe-area-inset-bottom));
+  color: var(--md-on-surface);
+}
+
+.landing-title {
+  font: var(--md-title-large-emphasized);
+}
+
+.landing-lead {
+  font: var(--md-body-large);
+  color: var(--md-on-surface-variant);
+}
+
+.landing-features {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-feature {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font: var(--md-body-medium);
+}
+
+.landing-feature strong {
+  display: block;
+  font: var(--md-title-small);
+}
+
+.landing-feature-text {
+  color: var(--md-on-surface-variant);
+}
+
+.landing-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-md);
+}
+
+.landing-facts {
+  display: grid;
+  gap: 8px;
+}
+
+.landing-fact {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  font: var(--md-body-medium);
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg);
+}
+
+.landing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.landing-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font: var(--md-label-large);
+  color: var(--md-on-surface);
+  text-decoration: none;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-full);
+}
+
+.landing-link:hover {
+  background: var(--md-surface-container-high);
+}
+
+.landing-link:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+.landing-github-mark {
+  flex-shrink: 0;
+}
+
+@media (min-width: 840px) {
+  .login > .landing-info {
+    width: auto;
+    justify-self: stretch;
+  }
+
+  .login > .landing-info .landing-lead,
+  .login > .landing-info .landing-feature-text {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .login > .landing-info .landing-fact {
+    background: color-mix(in srgb, var(--md-on-primary-container) 8%, transparent);
+  }
+
+  .login > .landing-info .landing-link {
+    color: inherit;
+    border-color: color-mix(in srgb, var(--md-on-primary-container) 30%, transparent);
+  }
+
+  .login > .landing-info .landing-link:hover {
+    background: color-mix(in srgb, var(--md-on-primary-container) 8%, transparent);
+  }
+}

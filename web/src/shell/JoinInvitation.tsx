@@ -3,19 +3,30 @@ import { acceptInvitation, ApiError, lookupInvitation } from '../api'
 import { roleLabel } from '../format'
 import { navigate, orgPath } from '../route'
 import { useAccount } from '../session'
-import type { InvitationInfo } from '../types'
-import { Avatar, Button, Card, EmptyState, LoadingIndicator, Notice, useSnackbar } from '../ui'
+import type { InvitationInfo, Role, UserOrganization } from '../types'
+import { Avatar, Button, Card, EmptyState, LoadingIndicator, Notice } from '../ui'
 
 type Lookup =
   | { state: 'loading' }
   | { state: 'failed' }
   | { state: 'invalid' }
   | { state: 'found'; info: InvitationInfo }
+  | { state: 'joined'; organization: UserOrganization }
 
-/** Lets a signed-in user accept the invitation link they arrived with. */
+/** What a role may do, in one sentence for the welcome. */
+const roleCan: Record<Role, string> = {
+  owner: 'Du kannst hier alles, auch weitere Inhaber ernennen.',
+  admin: 'Du verwaltest Material, Typen, Sammlungen und das Team.',
+  inspector: 'Du erfasst Material und trägst Prüfungen ein.',
+  viewer: 'Du siehst Material und Prüfungen, änderst aber nichts.',
+}
+
+/**
+ * Lets a signed-in user accept the invitation link they arrived with, then
+ * welcomes them with what their role may do and the next sensible step.
+ */
 export function JoinInvitation({ token }: { token: string }) {
   const { me, reload } = useAccount()
-  const snackbar = useSnackbar()
   const [lookup, setLookup] = useState<Lookup>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -39,8 +50,7 @@ export function JoinInvitation({ token }: { token: string }) {
     try {
       const joined = await acceptInvitation(token)
       await reload()
-      navigate(orgPath(joined.id, '/uebersicht'), { replace: true })
-      snackbar.show(`Willkommen in „${info.organization_name}“!`)
+      setLookup({ state: 'joined', organization: { ...joined, name: joined.name || info.organization_name } })
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 409
@@ -95,6 +105,8 @@ export function JoinInvitation({ token }: { token: string }) {
     )
   }
 
+  if (lookup.state === 'joined') return <Welcome organization={lookup.organization} />
+
   const { info } = lookup
   const meantForSomeoneElse =
     info.email !== '' && info.email.toLowerCase() !== me.user.email.toLowerCase()
@@ -127,6 +139,53 @@ export function JoinInvitation({ token }: { token: string }) {
           >
             Nicht jetzt
           </Button>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+/**
+ * The greeting after joining. Admins go on to the guided setup, which opens
+ * the overview by itself when the organization is set up already;
+ * inspectors are offered their first scan; viewers the overview.
+ */
+function Welcome({ organization: o }: { organization: UserOrganization }) {
+  const overview = orgPath(o.id, '/uebersicht')
+  const admin = o.role === 'owner' || o.role === 'admin'
+  return (
+    <div className="narrow-page">
+      <Card className="invitation-card">
+        <div className="invitation-head">
+          <Avatar name={o.name} color={o.color} shape="square" size="lg" decorative />
+          <div>
+            <p className="invitation-kicker">Willkommen als {roleLabel[o.role]}</p>
+            <h1 className="invitation-title">{o.name}</h1>
+          </div>
+        </div>
+        <p className="md-body-medium">{roleCan[o.role]}</p>
+        <div className="actions">
+          {admin ? (
+            <Button onClick={() => navigate(orgPath(o.id, '/start'), { replace: true })} trailingIcon="arrow-forward">
+              Weiter
+            </Button>
+          ) : o.role === 'inspector' ? (
+            <Button
+              onClick={() => navigate(`${orgPath(o.id, '/material')}?neu=`, { replace: true })}
+              icon="qr-code-scanner"
+            >
+              Erstes Teil scannen
+            </Button>
+          ) : (
+            <Button onClick={() => navigate(overview, { replace: true })} trailingIcon="arrow-forward">
+              Zur Übersicht
+            </Button>
+          )}
+          {o.role !== 'viewer' && (
+            <Button variant="text" onClick={() => navigate(overview, { replace: true })}>
+              Zur Übersicht
+            </Button>
+          )}
         </div>
       </Card>
     </div>

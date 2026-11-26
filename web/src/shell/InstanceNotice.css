@@ -1,0 +1,6 @@
+.instance-notice {
+  display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; padding: 12px 16px;
+  border-radius: 12px; background: var(--md-tertiary-container, #ffd8e4); color: var(--md-on-tertiary-container, #31111d);
+  font: var(--md-body-medium); white-space: pre-line;
+}
+.instance-notice .icon, .instance-notice svg { flex: none; }

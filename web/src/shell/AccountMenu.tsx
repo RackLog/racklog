@@ -36,6 +36,16 @@ export function AccountMenu() {
           icon: 'apartment',
           href: link('/organisationen'),
         },
+        ...(me.admin_level !== ''
+          ? [
+              {
+                key: 'admin',
+                label: 'Instanzverwaltung',
+                icon: 'shield' as const,
+                href: link('/admin'),
+              },
+            ]
+          : []),
         'divider',
         { key: 'logout', label: 'Abmelden', icon: 'logout', onSelect: signOut },
       ]}

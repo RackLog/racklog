@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { forgetSession, logout, restoreSession, setSessionLostHandler } from './api'
 import { Home } from './Home'
 import { Login } from './Login'
-import { match, useRoute } from './route'
+import { PasswordReset } from './PasswordReset'
+import { match, navigate, useRoute } from './route'
 import { needsServer, serverUrl, setServerUrl } from './server'
 import { ServerSetup } from './ServerSetup'
 import { ShellLoading } from './shell/AppRoutes'
@@ -20,6 +21,10 @@ export default function App() {
   const route = useRoute()
   // The token of an invitation link like "#/einladung/3f9a…", or null.
   const invitation = match('/einladung/:token', route)?.token ?? null
+  // A platform invitation from the admin area, "#/plattform-einladung/…".
+  const platformInvitation = match('/plattform-einladung/:token', route)?.token ?? null
+  // A one-time link to set a new password, "#/passwort/…".
+  const passwordToken = match('/passwort/:token', route)?.token ?? null
 
   useEffect(() => {
     setSessionLostHandler(() => setStatus('signedOut'))
@@ -54,18 +59,21 @@ export default function App() {
         onCancel={needsServer() ? undefined : () => setStatus('signedOut')}
       />
     )
+  } else if (passwordToken) {
+    content = <PasswordReset token={passwordToken} onDone={() => navigate('/', { replace: true })} />
   } else if (status === 'checking') {
     content = <ShellLoading />
   } else if (status === 'signedOut') {
     content = (
       <Login
         invitation={invitation}
+        platformInvitation={platformInvitation}
         onLoggedIn={() => setStatus('signedIn')}
         onChangeServer={() => setStatus('server')}
       />
     )
   } else {
-    content = <Home invitation={invitation} onLogout={signOut} />
+    content = <Home invitation={invitation} platformInvitation={platformInvitation} onLogout={signOut} />
   }
 
   return <SnackbarProvider>{content}</SnackbarProvider>

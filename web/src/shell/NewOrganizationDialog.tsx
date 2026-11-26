@@ -5,7 +5,10 @@ import { useAccount } from '../session'
 import { Avatar, Button, ColorPicker, Modal, Notice, TextField, useSnackbar } from '../ui'
 import './NewOrganizationDialog.css'
 
-/** Creates an organization, makes the user its owner and opens it. */
+/**
+ * Creates an organization, makes the user its owner and opens the guided
+ * setup for it (#/o/:org/start), which can be left at any time.
+ */
 export function NewOrganizationDialog({ onClose }: { onClose: () => void }) {
   const { reload } = useAccount()
   const snackbar = useSnackbar()
@@ -23,7 +26,7 @@ export function NewOrganizationDialog({ onClose }: { onClose: () => void }) {
       const created = await createOrganization(name.trim(), color)
       await reload()
       onClose()
-      navigate(orgPath(created.id, '/uebersicht'))
+      navigate(orgPath(created.id, '/start'))
       snackbar.show(`„${created.name}“ ist angelegt. Du bist ihr Inhaber.`)
     } catch (err) {
       setError(

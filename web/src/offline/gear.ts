@@ -26,6 +26,8 @@ export interface LocalSearch {
   materialTypeId?: number
   overdue?: boolean
   dueWithinDays?: number
+  /** Only gear in this collection; 'none' for gear in no collection. */
+  collection?: number | 'none'
   limit?: number
   offset?: number
 }
@@ -51,6 +53,8 @@ export function searchLocally(
     if (!matchesSearch(words, m.tag_id, m.alt_name)) return false
     if (search.active !== undefined && m.active !== search.active) return false
     if (search.materialTypeId !== undefined && m.material_type_id !== search.materialTypeId) return false
+    if (search.collection === 'none' && m.collection_id != null) return false
+    if (typeof search.collection === 'number' && m.collection_id !== search.collection) return false
     if (search.overdue && !(m.active && m.is_overdue)) return false
     if (search.dueWithinDays) {
       const next = nextCheckDate(m.last_check_date, typeById.get(m.material_type_id))

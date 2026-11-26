@@ -1,0 +1,22 @@
+/* The tabs scroll on their own; without min-width: 0 they widen the page past a phone screen. */
+.admin { min-width: 0; max-width: 100%; }
+.admin .tabs { overflow-x: auto; scrollbar-width: none; }
+.admin-page { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.admin-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.admin-head { font: var(--md-title-medium, 500 16px/24px sans-serif); margin: 8px 0; }
+.admin-none { color: var(--md-on-surface-variant); margin: 0; }
+.admin-bars { display: flex; align-items: flex-end; gap: 3px; height: 96px; }
+.admin-bar { flex: 1; min-width: 4px; background: var(--md-primary); border-radius: 3px 3px 0 0; }
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-toolbar > .text-field, .admin-toolbar > :first-child { flex: 1 1 220px; }
+.admin-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; vertical-align: middle; }
+.admin-detail { display: flex; flex-direction: column; gap: 12px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-muted { color: var(--md-on-surface-variant); font: var(--md-body-small); }
+.admin-event-details { font: var(--md-body-small); color: var(--md-on-surface-variant); word-break: break-word; }
+.admin-code { word-break: break-all; font-family: var(--md-font-mono, monospace); font-size: 13px; }
+.admin-textarea {
+  font: inherit; resize: vertical; padding: 12px; border-radius: 4px; width: 100%; box-sizing: border-box;
+  border: 1px solid var(--md-outline); background: transparent; color: inherit;
+}

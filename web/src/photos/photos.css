@@ -1,0 +1,73 @@
+.photo-thumb {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 1px solid var(--md-sys-color-outline-variant, #c4c7c5);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container, #eee);
+  color: var(--md-sys-color-on-surface-variant, #444);
+  cursor: pointer;
+  flex: none;
+}
+
+.photo-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.photo-thumb:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary, #333);
+  outline-offset: 2px;
+}
+
+.photo-viewer {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 92%);
+  color: #fff;
+}
+
+.photo-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.photo-viewer::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.photo-viewer-bar {
+  position: fixed;
+  inset-block-start: max(8px, env(safe-area-inset-top));
+  inset-inline-end: 8px;
+  display: flex;
+  gap: 4px;
+  color: #fff;
+  --md-sys-color-on-surface-variant: #fff;
+}
+
+.photo-viewer-image {
+  max-inline-size: 100vw;
+  max-block-size: 100dvh;
+  object-fit: contain;
+}
+
+.photo-viewer-note {
+  margin: 0;
+}
+
+.photo-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}

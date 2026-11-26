@@ -9,7 +9,12 @@ export interface User {
   email: string
   name: string
   is_instance_admin: boolean
+  /** May manage users and platform invitations in the admin area, not the settings. */
+  is_user_manager: boolean
 }
+
+/** Access to the instance admin area: none, user management, or everything. */
+export type AdminLevel = '' | 'users' | 'full'
 
 /** A club, gym or company as seen by one of its members. */
 export interface UserOrganization {
@@ -69,6 +74,10 @@ export interface Me {
   user: User
   organizations: UserOrganization[]
   can_create_organization: boolean
+  /** What of the admin area at #/admin the user may use; '' for nothing. */
+  admin_level: AdminLevel
+  /** A notice of the instance admins shown to everyone as a banner; '' for none. */
+  instance_notice: string
 }
 
 /** A user as seen by the admins of an organization. */
@@ -105,6 +114,8 @@ export interface RegisterInput {
   /** Creates a new organization. Leave out when using an invitation. */
   organization_name?: string
   invitation_token?: string
+  /** Token of a platform invitation from the admin area: registers without an organization. */
+  platform_invitation_token?: string
 }
 
 /** The kinds of gear a material type or catalog entry can be. */
@@ -199,6 +210,8 @@ export interface Check {
   repair?: boolean
   /** Recorded on this device and not on the server yet. Never sent by the API. */
   pending?: boolean
+  /** The ID the client chose for the inspection, if it chose one. */
+  client_id?: string
 }
 
 export interface CheckInput {
@@ -233,6 +246,9 @@ export interface MaterialSummary {
   organization_id: number
   has_links: boolean
   group_id?: number
+  /** The collection the gear is in; absent for none. */
+  collection_id?: number
+  collection_name?: string
 }
 
 export interface LinkedMaterial {
@@ -269,6 +285,8 @@ export interface MaterialCreateInput {
   production_date?: string
   initial_check_date?: string
   initial_check_result?: CheckResult
+  /** 0 or left out for no collection. */
+  collection_id?: number
 }
 
 export interface MaterialUpdateInput {
@@ -278,6 +296,8 @@ export interface MaterialUpdateInput {
   material_type_id: number
   info?: string
   production_date?: string
+  /** Left out keeps the collection, 0 takes the gear out, anything else moves it. */
+  collection_id?: number
 }
 
 export interface MaterialGroup {
@@ -325,4 +345,178 @@ export interface ImportResult {
   failure_count: number
   /** One message per row that was not imported. */
   errors: string[] | null
+}
+
+// Collections (#2)
+
+/** An area the gear of an organization is split into. Gear is in at most one. */
+export interface Collection {
+  id: number
+  name: string
+  /** "#rrggbb" or empty. */
+  color: string
+  position: number
+  created_at: string
+  organization_id: number
+  material_count: number
+}
+
+export interface CollectionInput {
+  name: string
+  color?: string
+}
+
+// Photos of inspections (#7)
+
+/** Describes the photo of an inspection; the image is GET /photos/{id}. */
+export interface CheckPhoto {
+  id: number
+  check_id: number
+  content_type: string
+  size_bytes: number
+  created_at: string
+}
+
+// Instance admin area (#6)
+
+export interface AdminUser {
+  id: number
+  email: string
+  name: string
+  created_at: string
+  last_login_at?: string
+  disabled_at?: string
+  is_instance_admin: boolean
+  is_user_manager: boolean
+  can_create_organizations: boolean
+  /** Limit of organizations the user owns; null for none. */
+  max_organizations: number | null
+  organizations: number
+  owned_organizations: number
+  /** Highest role in any organization, or ''. */
+  highest_role: Role | ''
+}
+
+/** Set as a whole with PUT /admin/users/{id}/rights. */
+export interface UserRights {
+  is_instance_admin: boolean
+  is_user_manager: boolean
+  can_create_organizations: boolean
+  max_organizations: number | null
+  /** Must be true when changing one's own rights. */
+  confirm_self?: boolean
+}
+
+export type PlatformInvitationStatus = 'open' | 'redeemed' | 'revoked' | 'expired'
+
+export interface PlatformInvitation {
+  id: number
+  can_create_organizations: boolean
+  email: string
+  note: string
+  created_by_name: string
+  created_at: string
+  expires_at: string
+  redeemed_by_name: string
+  redeemed_at?: string
+  revoked_at?: string
+  status: PlatformInvitationStatus
+  /** Only present right after creating it. */
+  token?: string
+}
+
+export interface PlatformInvitationInput {
+  can_create_organizations: boolean
+  /** 1 to 90, default 7. */
+  expires_in_days?: number
+  email?: string
+  note?: string
+}
+
+/** What a platform invitation link is for, shown before registering. */
+export interface PlatformInvitationInfo {
+  email: string
+  can_create_organizations: boolean
+  expires_at: string
+}
+
+export interface PasswordLink {
+  token: string
+  expires_at: string
+}
+
+export interface PasswordResetInfo {
+  email: string
+  name: string
+}
+
+/** Key numbers only, never gear or inspections. */
+export interface AdminOrganization {
+  id: number
+  name: string
+  color: string
+  created_at: string
+  owner_names: string[]
+  members: number
+  active_gear: number
+  overdue: number
+  last_check_at?: string
+}
+
+export type AdminAction =
+  | 'user.rights'
+  | 'user.disable'
+  | 'user.enable'
+  | 'user.delete'
+  | 'user.logout'
+  | 'user.password_link'
+  | 'platform_invitation.create'
+  | 'platform_invitation.revoke'
+  | 'platform_invitation.redeem'
+  | 'organization.delete'
+  | 'organization.owner'
+  | 'settings.update'
+
+export interface AdminEvent {
+  id: number
+  created_at: string
+  actor_id?: number
+  actor_name: string
+  action: AdminAction
+  target_user_id?: number
+  target_organization_id?: number
+  target_name: string
+  details: Record<string, unknown>
+}
+
+export type OrganizationCreation = 'everyone' | 'permitted' | 'admins'
+
+export interface InstanceSettings {
+  registration_open: boolean
+  /** ALLOW_REGISTRATION is set in the environment and decides registration_open. */
+  registration_locked_by_env: boolean
+  organization_creation: OrganizationCreation
+  default_can_create_organizations: boolean
+  default_max_organizations: number | null
+  notice: string
+}
+
+export interface InstanceCounts {
+  users: number
+  organizations: number
+  gear: number
+  checks: number
+}
+
+export interface InstanceOverview {
+  totals: InstanceCounts
+  last_30_days: InstanceCounts
+  /** Week is the Monday, "YYYY-MM-DD". */
+  checks_per_week: { week: string; count: number }[]
+  most_active: { id: number; name: string; checks_30d?: number }[]
+  without_owner: { id: number; name: string }[]
+  inactive: { id: number; name: string; last_check_at?: string }[]
+  users_without_organization: { id: number; name: string; email: string }[]
+  open_invitations: number
+  system: { version: string; database_bytes: number; last_backup_at?: string }
 }

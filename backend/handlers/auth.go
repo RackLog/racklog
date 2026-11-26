@@ -60,8 +60,15 @@ var (
 	adminEmail        string
 	adminPassword     string
 	allowRegistration bool
-	secureCookies     bool
-	trustProxy        bool
+	// registrationLockedByEnv is true when ALLOW_REGISTRATION is set. It then
+	// decides whether registration is open, whatever the settings say.
+	registrationLockedByEnv bool
+	secureCookies           bool
+	// racklogVersion is the running version, for the admin overview.
+	racklogVersion string
+	// backupDir is where the backup container writes its dumps, read-only.
+	backupDir  string
+	trustProxy bool
 )
 
 func init() {
@@ -75,6 +82,13 @@ func LoadConfig() {
 	adminEmail = normalizeEmail(getEnv("ADMIN_EMAIL", "admin@localhost"))
 	adminPassword = os.Getenv("ADMIN_PASS")
 	allowRegistration = os.Getenv("ALLOW_REGISTRATION") == "true"
+	registrationLockedByEnv = strings.TrimSpace(os.Getenv("ALLOW_REGISTRATION")) != ""
+	racklogVersion = getEnv("RACKLOG_VERSION", "")
+	if racklogVersion == "" {
+		racklogVersion = "dev"
+	}
+	backupDir = os.Getenv("BACKUP_DIR_IN_APP")
+	lastRegistrationOpen.Store(nil)
 	secureCookies = os.Getenv("COOKIE_SECURE") == "true"
 	trustProxy = os.Getenv("TRUST_PROXY") == "true"
 }
@@ -95,6 +109,10 @@ func ValidateConfig() error {
 func EnsureFirstUser(db *sql.DB) error {
 	var count int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&count); err != nil {
+		return err
+	}
+	// The settings row, with the defaults from the environment.
+	if _, err := loadSettings(context.Background(), db); err != nil {
 		return err
 	}
 	if count > 0 {
@@ -120,7 +138,7 @@ func EnsureFirstUser(db *sql.DB) error {
 
 	var userID int
 	err = tx.QueryRow(
-		`INSERT INTO users (email, name, password_hash, is_instance_admin) VALUES ($1, 'Admin', $2, TRUE) RETURNING id`,
+		`INSERT INTO users (email, name, password_hash, is_instance_admin, can_create_organizations) VALUES ($1, 'Admin', $2, TRUE, TRUE) RETURNING id`,
 		adminEmail, hash,
 	).Scan(&userID)
 	if err != nil {
@@ -342,7 +360,8 @@ func Login(getDB func() *sql.DB) http.HandlerFunc {
 
 		var userID int
 		var hash string
-		err := db.QueryRowContext(r.Context(), `SELECT id, password_hash FROM users WHERE email = $1`, email).Scan(&userID, &hash)
+		var disabled bool
+		err := db.QueryRowContext(r.Context(), `SELECT id, password_hash, disabled_at IS NOT NULL FROM users WHERE email = $1`, email).Scan(&userID, &hash, &disabled)
 		if errors.Is(err, sql.ErrNoRows) {
 			bcrypt.CompareHashAndPassword(dummyPasswordHash, []byte(req.Password))
 			failedLogins.allow(email)
@@ -359,6 +378,15 @@ func Login(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		failedLogins.reset(email)
+		// Only told after the right password, so it does not reveal accounts.
+		if disabled {
+			http.Error(w, "account disabled", http.StatusForbidden)
+			return
+		}
+		if _, err := db.ExecContext(r.Context(), `UPDATE users SET last_login_at = NOW() WHERE id = $1`, userID); err != nil {
+			serverError(w, r, err)
+			return
+		}
 
 		startSession(w, db, userID, http.StatusOK)
 	}
@@ -379,6 +407,7 @@ func Refresh(getDB func() *sql.DB) http.HandlerFunc {
 		err = getDB().QueryRowContext(r.Context(),
 			`UPDATE sessions SET expires_at = LEAST($2::timestamptz, created_at + make_interval(secs => $3))
 			 WHERE token_hash = $1 AND expires_at > NOW()
+			   AND user_id IN (SELECT id FROM users WHERE disabled_at IS NULL)
 			 RETURNING user_id, expires_at`,
 			hashToken(cookie.Value), time.Now().Add(refreshTokenDuration), maxSessionDuration.Seconds(),
 		).Scan(&userID, &expires)
@@ -415,13 +444,14 @@ func Logout(getDB func() *sql.DB) http.HandlerFunc {
 // GetConfig tells the web app which sign-up options this installation offers.
 func GetConfig() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]bool{"registration_enabled": allowRegistration})
+		writeJSON(w, http.StatusOK, map[string]bool{"registration_enabled": registrationOpenNow()})
 	}
 }
 
 // Register creates a user and signs them in. With an invitation token the
-// user joins that organization. Without one a new organization is created
-// for them, which is only possible when registration is enabled.
+// user joins that organization. With a platform invitation token, or while
+// registration is open, the user registers on their own, with an
+// organization of their own when they name one and may create it.
 func Register(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req validation.RegisterRequest
@@ -430,14 +460,7 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		invited := req.InvitationToken != ""
-		if !invited && !allowRegistration {
-			http.Error(w, "registration is disabled, ask for an invitation", http.StatusForbidden)
-			return
-		}
-		if !invited && req.OrganizationName == "" {
-			http.Error(w, "organization_name is required", http.StatusBadRequest)
-			return
-		}
+		platformInvited := !invited && req.PlatformInvitationToken != ""
 
 		hash, err := hashPassword(req.Password)
 		if err != nil {
@@ -453,12 +476,32 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		defer tx.Rollback()
 
+		settings, err := loadSettings(r.Context(), tx)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if !invited && !platformInvited && !settings.RegistrationOpen {
+			http.Error(w, "registration is disabled, ask for an invitation", http.StatusForbidden)
+			return
+		}
+
+		var platform platformInvitationRow
+		if platformInvited {
+			platform, err = lockPlatformInvitation(r.Context(), tx, req.PlatformInvitationToken)
+			if err != nil {
+				writePlatformInvitationError(w, r, err)
+				return
+			}
+		}
+
 		// The first user of an installation may administer it.
+		canCreate := settings.DefaultCanCreateOrganizations || (platformInvited && platform.canCreateOrganizations)
 		var userID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO users (email, name, password_hash, is_instance_admin)
-			 VALUES ($1, $2, $3, NOT EXISTS (SELECT 1 FROM users)) RETURNING id`,
-			normalizeEmail(req.Email), strings.TrimSpace(req.Name), hash,
+			`INSERT INTO users (email, name, password_hash, is_instance_admin, can_create_organizations, max_organizations)
+			 VALUES ($1, $2, $3, NOT EXISTS (SELECT 1 FROM users), $4 OR NOT EXISTS (SELECT 1 FROM users), $5) RETURNING id`,
+			normalizeEmail(req.Email), strings.TrimSpace(req.Name), hash, canCreate, settings.DefaultMaxOrganizations,
 		).Scan(&userID)
 		if err != nil {
 			if isUniqueConstraint(err) {
@@ -469,14 +512,32 @@ func Register(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		if invited {
+		switch {
+		case invited:
 			if _, err := acceptInvitation(r.Context(), tx, req.InvitationToken, userID); err != nil {
 				writeInvitationError(w, r, err)
 				return
 			}
-		} else if _, err := createOrganization(r.Context(), tx, req.OrganizationName, "", userID); err != nil {
-			serverError(w, r, err)
-			return
+		case req.OrganizationName != "":
+			allowed, err := canCreateOrganization(r.Context(), tx, userID, settings)
+			if err != nil {
+				serverError(w, r, err)
+				return
+			}
+			if !allowed {
+				http.Error(w, "you may not create organizations on this installation", http.StatusForbidden)
+				return
+			}
+			if _, err := createOrganization(r.Context(), tx, req.OrganizationName, "", userID); err != nil {
+				serverError(w, r, err)
+				return
+			}
+		}
+		if platformInvited {
+			if err := redeemPlatformInvitation(r.Context(), tx, platform, userID); err != nil {
+				serverError(w, r, err)
+				return
+			}
 		}
 
 		if err := tx.Commit(); err != nil {
@@ -492,16 +553,31 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
 		var user models.User
+		var disabled bool
 		err := db.QueryRowContext(r.Context(),
-			`SELECT id, email, name, is_instance_admin FROM users WHERE id = $1`, currentUserID(r),
-		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin)
+			`SELECT id, email, name, is_instance_admin, is_user_manager, disabled_at IS NOT NULL FROM users WHERE id = $1`, currentUserID(r),
+		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin, &user.IsUserManager, &disabled)
 		if err != nil {
 			// The account was deleted while its access token was still valid.
 			http.Error(w, "user not found", http.StatusUnauthorized)
 			return
 		}
+		if disabled {
+			http.Error(w, "account disabled", http.StatusForbidden)
+			return
+		}
 
 		organizations, err := userOrganizations(r.Context(), db, user.ID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		settings, err := loadSettings(r.Context(), db)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		canCreate, err := canCreateOrganization(r.Context(), db, user.ID, settings)
 		if err != nil {
 			serverError(w, r, err)
 			return
@@ -511,7 +587,11 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 			"user":          user,
 			"organizations": organizations,
 			// Whether this user may create further organizations.
-			"can_create_organization": allowRegistration || user.IsInstanceAdmin,
+			"can_create_organization": canCreate,
+			// "", "users" or "full": what the user may do in the admin area.
+			"admin_level": adminLevel(user.IsInstanceAdmin, user.IsUserManager),
+			// A banner for everyone, empty for none.
+			"instance_notice": settings.Notice,
 		})
 	}
 }
@@ -576,9 +656,9 @@ func UpdateProfile(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		var user models.User
 		err := getDB().QueryRowContext(r.Context(),
-			`UPDATE users SET name = $1 WHERE id = $2 RETURNING id, email, name, is_instance_admin`,
+			`UPDATE users SET name = $1 WHERE id = $2 RETURNING id, email, name, is_instance_admin, is_user_manager`,
 			strings.TrimSpace(req.Name), currentUserID(r),
-		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin)
+		).Scan(&user.ID, &user.Email, &user.Name, &user.IsInstanceAdmin, &user.IsUserManager)
 		if errors.Is(err, sql.ErrNoRows) {
 			http.Error(w, "user not found", http.StatusUnauthorized)
 			return
@@ -679,7 +759,8 @@ func AuthMiddleware(next http.Handler) http.Handler {
 
 // RequireOrganization reads the X-Organization-ID header, checks that the
 // signed-in user is a member, and puts "organization_id" and "role" into the
-// request context. It is what keeps organizations apart.
+// request context. It is what keeps organizations apart. Disabled users are
+// refused, also while their access token is still valid.
 func RequireOrganization(getDB func() *sql.DB) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -696,7 +777,8 @@ func RequireOrganization(getDB func() *sql.DB) func(http.Handler) http.Handler {
 
 			var role string
 			err = getDB().QueryRowContext(r.Context(),
-				`SELECT role FROM memberships WHERE user_id = $1 AND organization_id = $2`,
+				`SELECT m.role FROM memberships m JOIN users u ON u.id = m.user_id
+				 WHERE m.user_id = $1 AND m.organization_id = $2 AND u.disabled_at IS NULL`,
 				currentUserID(r), organizationID,
 			).Scan(&role)
 			if errors.Is(err, sql.ErrNoRows) {

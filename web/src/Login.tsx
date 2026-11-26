@@ -1,29 +1,35 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ApiError, login, lookupInvitation, register, registrationEnabled } from './api'
+import { ApiError, getMe, login, lookupInvitation, lookupPlatformInvitation, register, registrationEnabled } from './api'
+import { LandingInfo } from './landing/LandingInfo'
 import { roleLabel } from './format'
-import { navigate } from './route'
+import { navigate, orgPath } from './route'
 import { isNative, serverUrl } from './server'
-import type { InvitationInfo } from './types'
+import type { InvitationInfo, PlatformInvitationInfo } from './types'
 import { Button, ButtonGroup, Icon, Notice, TextField } from './ui'
 
 export interface LoginProps {
   /** Token of an invitation link the user arrived with, or null. */
   invitation: string | null
+  /** Token of a platform invitation link from the admin area, or null. */
+  platformInvitation?: string | null
   onLoggedIn: () => void
   /** Opens the server choice. Only offered in the native app. */
   onChangeServer?: () => void
 }
 
 /**
- * Sign-in screen. It also creates accounts: with an invitation the new user
- * joins that organization, otherwise they start an organization of their own
- * (only where the installation allows open registration).
+ * The page for visitors who are not signed in: the sign-in form beside what
+ * RackLog is. It also creates accounts: with an invitation the new user joins
+ * that organization, with a platform invitation they register without one
+ * (and choose on the next page), otherwise they start an organization of
+ * their own (only where the installation allows open registration).
  */
-export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
+export function Login({ invitation, platformInvitation = null, onLoggedIn, onChangeServer }: LoginProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [canRegister, setCanRegister] = useState(false)
   // undefined: still loading. null: the link is not valid any more.
   const [invite, setInvite] = useState<InvitationInfo | null | undefined>(undefined)
+  const [platformInvite, setPlatformInvite] = useState<PlatformInvitationInfo | null | undefined>(undefined)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -45,13 +51,27 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
         }
       })
     }
+    if (platformInvitation) {
+      lookupPlatformInvitation(platformInvitation).then(
+        (info) => {
+          if (cancelled) return
+          setPlatformInvite(info)
+          if (info) {
+            setMode('register')
+            if (info.email) setEmail(info.email)
+          }
+        },
+        () => !cancelled && setPlatformInvite(null),
+      )
+    }
     return () => {
       cancelled = true
     }
-  }, [invitation])
+  }, [invitation, platformInvitation])
 
   const invited = invitation !== null && !!invite
-  const registering = mode === 'register' && (invited || canRegister)
+  const platformInvited = !invited && platformInvitation !== null && !!platformInvite
+  const registering = mode === 'register' && (invited || platformInvited || canRegister)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -65,10 +85,20 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           password,
           ...(invited
             ? { invitation_token: invitation }
-            : { organization_name: organization.trim() }),
+            : platformInvited
+              ? { platform_invitation_token: platformInvitation }
+              : { organization_name: organization.trim() }),
         })
-        // Registering has used the invitation up, so leave its link.
+        // Registering has used the invitation up, so leave its link. Without
+        // an organization the next page is the choice to create or join one.
         if (invited) navigate('/')
+        else if (platformInvited) navigate('/organisationen', { replace: true })
+        else {
+          // A new organization of one's own: straight into its guided setup.
+          const created = await getMe().catch(() => null)
+          const first = created?.organizations[0]
+          if (first) navigate(orgPath(first.id, '/start'), { replace: true })
+        }
       } else {
         // An invitation is accepted after signing in, see Home.
         await login(email, password)
@@ -92,7 +122,7 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
     }
   }
 
-  const canSwitch = invited || canRegister
+  const canSwitch = invited || platformInvited || canRegister
 
   return (
     <main className="login">
@@ -129,6 +159,19 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           {invitation && invite === null && (
             <Notice variant="error">
               Diese Einladung ist nicht mehr gültig. Bitte um einen neuen Link.
+            </Notice>
+          )}
+          {platformInvitation && platformInvite === null && (
+            <Notice variant="error">
+              Dieser Registrierungslink ist nicht mehr gültig. Bitte um einen neuen Link.
+            </Notice>
+          )}
+          {platformInvited && (
+            <Notice>
+              Du bist zu RackLog eingeladen.{' '}
+              {platformInvite.can_create_organizations
+                ? 'Nach der Registrierung kannst du eine eigene Organisation anlegen oder einer beitreten.'
+                : 'Nach der Registrierung trittst du mit einem Einladungslink einer Organisation bei.'}
             </Notice>
           )}
           {invited && (
@@ -171,7 +214,7 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
             maxLength={72}
             required
           />
-          {registering && !invited && (
+          {registering && !invited && !platformInvited && (
             <TextField
               label="Name deiner Organisation"
               value={organization}
@@ -197,6 +240,8 @@ export function Login({ invitation, onLoggedIn, onChangeServer }: LoginProps) {
           )}
         </form>
       </section>
+
+      <LandingInfo />
     </main>
   )
 }

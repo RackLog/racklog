@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { bulkUpdateMaterials, findMaterialByTag } from '../api'
 import { signal } from '../feedback'
 import { materialName, today } from '../format'
-import { useMaterialTypes } from '../hooks'
+import { useCollections, useMaterialTypes } from '../hooks'
 import { link } from '../route'
 import { TagField } from '../scan/TagField'
 import { useSession } from '../session'
@@ -25,7 +25,7 @@ import { gearStatus } from './gear/status'
 import { pieces, useAudioUnlock } from './gear/util'
 
 /**
- * Changes type, production date or note of several pieces of gear at once.
+ * Changes type, collection, production date or note of several pieces of gear at once.
  * The gear is collected by scanning or typing tag IDs; a scanned tag is
  * added right away, so a whole box can be scanned in one go. Leaving the
  * page with collected gear or a change asks first.
@@ -34,12 +34,15 @@ export function BulkEdit() {
   const { path } = useSession()
   const snackbar = useSnackbar()
   const types = useMaterialTypes()
+  const collections = useCollections()
   const [items, setItems] = useState<MaterialSummary[]>([])
   const [tag, setTag] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
 
   const [typeId, setTypeId] = useState<number | 'keep'>('keep')
+  // 0 takes the gear out of its collection.
+  const [collectionId, setCollectionId] = useState<number | 'keep'>('keep')
   const [production, setProduction] = useState('')
   const [info, setInfo] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -47,7 +50,7 @@ export function BulkEdit() {
   const [saveError, setSaveError] = useState<string | null>(null)
 
   useAudioUnlock()
-  const nothingToChange = typeId === 'keep' && !production && !info.trim()
+  const nothingToChange = typeId === 'keep' && collectionId === 'keep' && !production && !info.trim()
   const leavePrompt = useLeaveGuard(items.length > 0 || !nothingToChange || tag.trim() !== '')
 
   async function add(value: string) {
@@ -97,6 +100,7 @@ export function BulkEdit() {
       const count = await bulkUpdateMaterials({
         uuids: items.map((item) => item.uuid),
         material_type_id: typeId === 'keep' ? undefined : typeId,
+        collection_id: collectionId === 'keep' ? undefined : collectionId,
         production_date: production || undefined,
         info: info.trim() || undefined,
       })
@@ -105,6 +109,7 @@ export function BulkEdit() {
       setConfirming(false)
       setItems([])
       setTypeId('keep')
+      setCollectionId('keep')
       setProduction('')
       setInfo('')
     } catch {
@@ -116,6 +121,10 @@ export function BulkEdit() {
 
   const changes = [
     newType && `Typ „${newType.name}“`,
+    collectionId === 0 && 'aus der Sammlung nehmen',
+    typeof collectionId === 'number' &&
+      collectionId > 0 &&
+      `Sammlung „${collections?.find((c) => c.id === collectionId)?.name ?? ''}“`,
     production && `hergestellt ${production.split('-').reverse().join('.')}`,
     info.trim() && `Notiz „${info.trim()}“`,
   ].filter(Boolean)
@@ -157,6 +166,18 @@ export function BulkEdit() {
             value={typeId}
             onChange={setTypeId}
           />
+          {(collections?.length ?? 0) > 0 && (
+            <SelectField<number | 'keep'>
+              label="Sammlung"
+              options={[
+                { value: 'keep', label: 'unverändert' },
+                ...(collections ?? []).map((c) => ({ value: c.id, label: c.name })),
+                { value: 0, label: 'Keine Sammlung' },
+              ]}
+              value={collectionId}
+              onChange={setCollectionId}
+            />
+          )}
           <div className="gear-pair">
             <TextField
               label="Hergestellt"

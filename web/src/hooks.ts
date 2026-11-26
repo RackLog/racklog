@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listMaterialTypes } from './api'
-import type { MaterialType } from './types'
+import { listCollections, listMaterialTypes } from './api'
+import type { Collection, MaterialType } from './types'
 
 /** Returns the value once it has stopped changing for `delayMs`. */
 export function useDebounced<T>(value: T, delayMs: number): T {
@@ -29,4 +29,24 @@ export function useMaterialTypes(): MaterialType[] | null {
   }, [])
 
   return types
+}
+
+/**
+ * The collections of the current organization, by position. null while
+ * loading, empty when there are none or they cannot be loaded (offline).
+ */
+export function useCollections(): Collection[] | null {
+  const [collections, setCollections] = useState<Collection[] | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    listCollections()
+      .then((list) => !cancelled && setCollections(list))
+      .catch(() => !cancelled && setCollections([]))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return collections
 }

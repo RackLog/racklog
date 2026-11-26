@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { link } from '../route'
-import { useOptionalSession } from '../session'
+import { useAccount, useOptionalSession } from '../session'
 import type { UserOrganization } from '../types'
-import { IconButton, NavigationBar, NavigationRail, TopAppBar, type NavigationItem } from '../ui'
+import { Icon, IconButton, NavigationBar, NavigationRail, TopAppBar, type NavigationItem } from '../ui'
 import { AccountMenu } from './AccountMenu'
 import {
   allowed,
@@ -19,6 +19,7 @@ import { ScanAction, ScanHost } from './ScanAction'
 import { SyncStatus } from './SyncStatus'
 import { useMediaQuery, WIDE_QUERY } from './useMediaQuery'
 import './shell.css'
+import './InstanceNotice.css'
 
 export interface AppShellProps {
   /** The organization of the page, or null for pages outside organizations. */
@@ -39,6 +40,7 @@ const FAB_SECTIONS: Section[] = ['uebersicht', 'material']
 export function AppShell({ organization, sub, children }: AppShellProps) {
   const wide = useMediaQuery(WIDE_QUERY)
   const session = useOptionalSession()
+  const { me } = useAccount()
   const [moreOpen, setMoreOpen] = useState(false)
   const section = sectionOf(sub)
   const inOrg = organization !== null && session !== null
@@ -71,6 +73,7 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
         <div key="body" className="app-body">
           <TopAppBar title={switcher} trailing={inOrg ? undefined : <AccountMenu />} />
           <main className="app-main">
+            <InstanceNotice text={me.instance_notice} />
             <SyncStatus />
             {children}
           </main>
@@ -101,6 +104,7 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
           trailing={<AccountMenu />}
         />
         <main className="app-main">
+          <InstanceNotice text={me.instance_notice} />
           <SyncStatus />
           {children}
         </main>
@@ -129,6 +133,17 @@ export function AppShell({ organization, sub, children }: AppShellProps) {
           <MoreSheet open={moreOpen} current={section} onClose={() => setMoreOpen(false)} />
         </>
       )}
+    </div>
+  )
+}
+
+/** The notice the instance admins set for everyone; hidden when empty. */
+function InstanceNotice({ text }: { text: string }) {
+  if (!text.trim()) return null
+  return (
+    <div className="instance-notice" role="status">
+      <Icon name="info" size={20} />
+      <span>{text}</span>
     </div>
   )
 }

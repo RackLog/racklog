@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'rea
 import { importCsvAt } from '../../api'
 import { signal } from '../../feedback'
 import { today } from '../../format'
-import { useMaterialTypes } from '../../hooks'
+import { useCollections, useMaterialTypes } from '../../hooks'
 import { link } from '../../route'
 import { useSession } from '../../session'
 import type { ImportResult } from '../../types'
@@ -65,6 +65,9 @@ export function Import() {
   const snackbar = useSnackbar()
   const types = useMaterialTypes()
   const [typeId, setTypeId] = useState<number | null>(null)
+  const collections = useCollections()
+  // 0 is no collection.
+  const [collectionId, setCollectionId] = useState(0)
   const [recorded, setRecorded] = useState(today())
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -106,7 +109,12 @@ export function Import() {
     setError(null)
     setResult(null)
     try {
-      const imported = await importCsvAt({ file, materialTypeId: typeId, createdAt: createdAtOf(recorded) })
+      const imported = await importCsvAt({
+        file,
+        materialTypeId: typeId,
+        collectionId: collectionId || undefined,
+        createdAt: createdAtOf(recorded),
+      })
       setResult(imported)
       invalidateGearList()
       signal(imported.failure_count === 0 ? 'success' : imported.success_count > 0 ? 'warning' : 'error')
@@ -170,6 +178,17 @@ export function Import() {
           />
         </div>
         {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
+        {(collections?.length ?? 0) > 0 && (
+          <SelectField
+            label="Sammlung"
+            options={[
+              { value: 0, label: 'Keine Sammlung' },
+              ...(collections ?? []).map((c) => ({ value: c.id, label: c.name })),
+            ]}
+            value={collectionId}
+            onChange={setCollectionId}
+          />
+        )}
 
         {file ? (
           <div className="import-file">

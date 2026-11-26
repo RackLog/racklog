@@ -16,6 +16,10 @@ import { apiUrl } from './server'
 import type {
   CheckInput,
   CheckResult,
+  Collection,
+  CollectionInput,
+  PasswordResetInfo,
+  PlatformInvitationInfo,
   ImportResult,
   Invitation,
   InvitationInfo,
@@ -276,7 +280,7 @@ function send(path: string, init: RequestInit, organization: number | null): Pro
 }
 
 /** Sends an authenticated request and renews the session once if needed. */
-async function request(
+export async function request(
   path: string,
   init: RequestInit = {},
   organization: number | null = organizationId,
@@ -306,7 +310,8 @@ const sharedPath = (path: string): boolean => path.startsWith('/me') || path.sta
  * Searches are not stored one by one; without a connection they are answered
  * from the stored gear list instead (see searchMaterials).
  */
-const storable = (path: string): boolean => !path.startsWith('/materials?')
+// Admin answers are never served from the device: rights may have changed.
+const storable = (path: string): boolean => !path.startsWith('/materials?') && !path.startsWith('/admin')
 
 const responseKey = (path: string): string =>
   `${sharedPath(path) ? '-' : (organizationId ?? '-')}:${path}`
@@ -371,6 +376,8 @@ export interface MaterialSearch {
   overdue?: boolean
   /** Only active gear that is not overdue and becomes due within this many days (1 to 365). */
   dueWithinDays?: number
+  /** Only gear in this collection; 'none' for gear in no collection. */
+  collection?: number | 'none'
   limit?: number
   offset?: number
 }
@@ -385,6 +392,7 @@ function searchPath(search: MaterialSearch): string {
   }
   if (search.overdue) params.set('overdue', 'true')
   if (search.dueWithinDays) params.set('due_within_days', String(search.dueWithinDays))
+  if (search.collection !== undefined) params.set('collection', String(search.collection))
   if (search.limit !== undefined) params.set('limit', String(search.limit))
   if (search.offset) params.set('offset', String(search.offset))
   return `/materials?${params}`
@@ -709,6 +717,8 @@ export async function getStatistics(startDate: string, endDate: string): Promise
 export interface PdfOptions {
   /** Only these material types; empty for all. */
   typeIds: number[]
+  /** Only gear in these collections; empty or absent for all. */
+  collectionIds?: number[]
   /** The gear inspected in the range. */
   checked: boolean
   /** The gear in use that was not inspected in the range. */
@@ -719,6 +729,7 @@ export interface PdfOptions {
 export async function exportPdf(startDate: string, endDate: string, title: string, options: PdfOptions): Promise<Blob> {
   const params = new URLSearchParams({ start_date: startDate, end_date: endDate, title })
   if (options.typeIds.length > 0) params.set('types', options.typeIds.join(','))
+  if (options.collectionIds?.length) params.set('collections', options.collectionIds.join(','))
   const sections = [options.checked && 'checked', options.open && 'open'].filter(Boolean)
   params.set('sections', sections.join(',') || 'checked')
   return (await request(`/export/pdf?${params}`)).blob()
@@ -727,13 +738,16 @@ export async function exportPdf(startDate: string, endDate: string, title: strin
 export interface CsvImport {
   file: File
   materialTypeId: number
+  /** Puts all imported gear into this collection. */
+  collectionId?: number
 }
 
 /** Imports gear from a semicolon-separated CSV file. */
-export function importCsv({ file, materialTypeId }: CsvImport): Promise<ImportResult> {
+export function importCsv({ file, materialTypeId, collectionId }: CsvImport): Promise<ImportResult> {
   const body = new FormData()
   body.set('file', file)
   body.set('material_type_id', String(materialTypeId))
+  if (collectionId) body.set('collection_id', String(collectionId))
   return api<ImportResult>('/import/csv', { method: 'POST', body })
 }
 
@@ -743,6 +757,8 @@ export interface BulkUpdate {
   material_type_id?: number
   production_date?: string
   info?: string
+  /** 0 takes the gear out of its collection. */
+  collection_id?: number
 }
 
 /** Changes the given fields on several pieces of gear. Resolves with how many changed. */
@@ -822,10 +838,56 @@ export const deleteInvitation = (id: number): Promise<void> =>
  * recorded as created (`created_at`, RFC 3339). Without it the server takes
  * the current time.
  */
-export function importCsvAt({ file, materialTypeId, createdAt }: CsvImport & { createdAt?: string }): Promise<ImportResult> {
+export function importCsvAt({ file, materialTypeId, collectionId, createdAt }: CsvImport & { createdAt?: string }): Promise<ImportResult> {
   const body = new FormData()
   body.set('file', file)
   body.set('material_type_id', String(materialTypeId))
+  if (collectionId) body.set('collection_id', String(collectionId))
   if (createdAt) body.set('created_at', createdAt)
   return api<ImportResult>('/import/csv', { method: 'POST', body })
+}
+
+// Collections (#2)
+
+export const listCollections = async (): Promise<Collection[]> =>
+  (await api<Collection[] | null>('/collections')) ?? []
+
+export const createCollection = (input: CollectionInput): Promise<Collection> =>
+  api<Collection>('/collections', json('POST', input))
+
+export const updateCollection = (id: number, input: CollectionInput): Promise<Collection> =>
+  api<Collection>(`/collections/${id}`, json('PUT', input))
+
+export const deleteCollection = (id: number): Promise<void> =>
+  api<void>(`/collections/${id}`, { method: 'DELETE' })
+
+export const orderCollections = (ids: number[]): Promise<void> =>
+  api<void>('/collections/order', json('POST', { ids }))
+
+// Platform invitations and password links (public parts, #6)
+
+/** What a platform invitation is for, or null if it is unknown, used, revoked or expired. */
+export async function lookupPlatformInvitation(token: string): Promise<PlatformInvitationInfo | null> {
+  const res = await fetch(apiUrl(`/platform-invitations/lookup?token=${encodeURIComponent(token)}`))
+  return res.ok ? ((await res.json()) as PlatformInvitationInfo) : null
+}
+
+/** For a signed-in user: takes over the right to create organizations if the link carries it. */
+export const acceptPlatformInvitation = (token: string): Promise<{ can_create_organizations: boolean }> =>
+  api<{ can_create_organizations: boolean }>('/platform-invitations/accept', json('POST', { token }))
+
+/** Whose password a link sets, or null if it is unknown, used or expired. */
+export async function lookupPasswordReset(token: string): Promise<PasswordResetInfo | null> {
+  const res = await fetch(apiUrl(`/password-reset/lookup?token=${encodeURIComponent(token)}`))
+  return res.ok ? ((await res.json()) as PasswordResetInfo) : null
+}
+
+/** Sets a new password with a one-time link and ends all sessions of that user. */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  const res = await fetch(apiUrl('/password-reset'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, password }),
+  })
+  if (!res.ok) throw await toError(res)
 }

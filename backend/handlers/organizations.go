@@ -47,7 +47,7 @@ func decodeOrganizationRequest(r *http.Request) (validation.OrganizationRequest,
 }
 
 // CreateOrganization creates a further organization for the signed-in user.
-// Where registration is disabled only instance admins may do this.
+// Who may is decided by canCreateOrganization.
 func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		req, err := decodeOrganizationRequest(r)
@@ -55,22 +55,32 @@ func CreateOrganization(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		db := getDB()
-
-		if !allowRegistration {
-			var isAdmin bool
-			if err := db.QueryRowContext(r.Context(), `SELECT is_instance_admin FROM users WHERE id = $1`, currentUserID(r)).Scan(&isAdmin); err != nil || !isAdmin {
-				http.Error(w, "only an administrator of this installation can create organizations", http.StatusForbidden)
-				return
-			}
-		}
-
-		tx, err := db.BeginTx(r.Context(), nil)
+		tx, err := getDB().BeginTx(r.Context(), nil)
 		if err != nil {
 			serverError(w, r, err)
 			return
 		}
 		defer tx.Rollback()
+
+		// The lock keeps two requests from both slipping under the limit.
+		if _, err := tx.ExecContext(r.Context(), `SELECT 1 FROM users WHERE id = $1 FOR UPDATE`, currentUserID(r)); err != nil {
+			serverError(w, r, err)
+			return
+		}
+		settings, err := loadSettings(r.Context(), tx)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		allowed, err := canCreateOrganization(r.Context(), tx, currentUserID(r), settings)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if !allowed {
+			http.Error(w, "you may not create further organizations", http.StatusForbidden)
+			return
+		}
 
 		color := ""
 		if req.Color != nil {
@@ -194,25 +204,7 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		// Children first, because most foreign keys do not cascade.
-		tables := []string{"material_group_members", "material_groups", "checks", "material", "material_type", "invitations", "memberships"}
-		// Installations upgraded from before groups may still have the old
-		// link table, which also points at the organization.
-		var hasLinks bool
-		if err := tx.QueryRowContext(r.Context(), `SELECT to_regclass('material_links') IS NOT NULL`).Scan(&hasLinks); err != nil {
-			serverError(w, r, err)
-			return
-		}
-		if hasLinks {
-			tables = append([]string{"material_links"}, tables...)
-		}
-		for _, table := range tables {
-			if _, err := tx.ExecContext(r.Context(), `DELETE FROM `+table+` WHERE organization_id = $1`, organizationID); err != nil {
-				serverError(w, r, err)
-				return
-			}
-		}
-		if _, err := tx.ExecContext(r.Context(), `DELETE FROM organizations WHERE id = $1`, organizationID); err != nil {
+		if err := deleteOrganizationTx(r.Context(), tx, organizationID); err != nil {
 			serverError(w, r, err)
 			return
 		}
@@ -222,6 +214,30 @@ func DeleteOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+// deleteOrganizationTx deletes an organization with all its gear,
+// inspections, groups, types, invitations and memberships. Tables that point
+// at it with ON DELETE CASCADE, like collections and photos, go along.
+func deleteOrganizationTx(ctx context.Context, tx *sql.Tx, organizationID int) error {
+	// Children first, because most foreign keys do not cascade.
+	tables := []string{"material_group_members", "material_groups", "checks", "material", "material_type", "invitations", "memberships"}
+	// Installations upgraded from before groups may still have the old
+	// link table, which also points at the organization.
+	var hasLinks bool
+	if err := tx.QueryRowContext(ctx, `SELECT to_regclass('material_links') IS NOT NULL`).Scan(&hasLinks); err != nil {
+		return err
+	}
+	if hasLinks {
+		tables = append([]string{"material_links"}, tables...)
+	}
+	for _, table := range tables {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE organization_id = $1`, organizationID); err != nil {
+			return err
+		}
+	}
+	_, err := tx.ExecContext(ctx, `DELETE FROM organizations WHERE id = $1`, organizationID)
+	return err
 }
 
 // --- members ---------------------------------------------------------------

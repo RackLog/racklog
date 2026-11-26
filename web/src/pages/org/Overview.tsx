@@ -1,9 +1,10 @@
-import { getOrganization, listMaterialTypes } from '../../api'
+import { getOrganization, listCollections, listMaterialTypes } from '../../api'
 import { checkLabel } from '../../format'
 import { link } from '../../route'
 import { useSession } from '../../session'
 import type { OrganizationDetail, RecentCheck } from '../../types'
 import { Button, Card, Icon, Skeleton, StatCard, type IconName } from '../../ui'
+import { collectionsSkipped } from '../start/progress'
 import { LoadError } from './LoadError'
 import { formatDay, plural } from './text'
 import { useLoad } from './useLoad'
@@ -13,20 +14,26 @@ interface OverviewData {
   detail: OrganizationDetail
   /** Number of material types; only loaded while there is no gear yet. */
   typeCount: number | null
+  /** Number of collections, loaded with typeCount; null if unavailable. */
+  collectionCount: number | null
 }
 
 async function loadOverview(): Promise<OverviewData> {
   const detail = await getOrganization()
   const empty = detail.stats.active + detail.stats.inactive === 0
-  const typeCount = empty ? (await listMaterialTypes()).length : null
-  return { detail, typeCount }
+  if (!empty) return { detail, typeCount: null, collectionCount: null }
+  const [types, collections] = await Promise.all([
+    listMaterialTypes(),
+    listCollections().catch(() => null),
+  ])
+  return { detail, typeCount: types.length, collectionCount: collections?.length ?? null }
 }
 
 /**
  * The start page of an organization: the key numbers (each a link to its
  * filtered list), shortcuts, and the newest inspections. The top bar already
  * names the organization and the role, so there is no title block. An
- * organization without gear gets three first steps instead.
+ * organization without gear gets its first steps instead.
  */
 export function Overview() {
   const { path } = useSession()
@@ -43,7 +50,7 @@ export function Overview() {
       {data === undefined ? (
         !failed && <OverviewSkeleton />
       ) : data.typeCount !== null ? (
-        <FirstSteps detail={data.detail} typeCount={data.typeCount} />
+        <FirstSteps detail={data.detail} typeCount={data.typeCount} collectionCount={data.collectionCount} />
       ) : (
         <>
           <Numbers detail={data.detail} />
@@ -192,13 +199,40 @@ interface Step {
   alternative?: { label: string; href: string; icon: IconName }
 }
 
-/** Three first steps for a new organization: one line each, with its button. */
-function FirstSteps({ detail, typeCount }: { detail: OrganizationDetail; typeCount: number }) {
-  const { can, path } = useSession()
+interface FirstStepsProps {
+  detail: OrganizationDetail
+  typeCount: number
+  collectionCount: number | null
+}
+
+/**
+ * The first steps of a new organization as a checklist, one line each with
+ * its button, and "Weiter einrichten" into the guided setup at the open step.
+ */
+function FirstSteps({ detail, typeCount, collectionCount }: FirstStepsProps) {
+  const { can, path, organization } = useSession()
   const hasTypes = typeCount > 0
   const members = detail.stats.members
+  const skipped = collectionsSkipped(organization.id)
 
   const steps: Step[] = [
+    ...(collectionCount === null
+      ? []
+      : [
+          {
+            title: 'Sammlungen anlegen',
+            done:
+              collectionCount > 0
+                ? plural(collectionCount, 'Sammlung', 'Sammlungen')
+                : skipped
+                  ? 'übersprungen'
+                  : null,
+            action:
+              collectionCount === 0 && !skipped && can('admin')
+                ? { label: 'Sammlungen anlegen', href: link(path('/sammlungen')), icon: 'library-add' as IconName }
+                : undefined,
+          },
+        ]),
     {
       title: 'Materialtyp anlegen',
       done: hasTypes ? plural(typeCount, 'Typ', 'Typen') : null,
@@ -231,7 +265,16 @@ function FirstSteps({ detail, typeCount }: { detail: OrganizationDetail; typeCou
   const next = steps.findIndex((s) => s.done === null)
 
   return (
-    <Card title="Erste Schritte">
+    <Card
+      title="Erste Schritte"
+      actions={
+        can('inspector') && (
+          <Button size="sm" variant="text" href={link(path('/start'))} trailingIcon="arrow-forward">
+            Weiter einrichten
+          </Button>
+        )
+      }
+    >
       <ol className="ov-steps">
         {steps.map((step, index) => (
           <li

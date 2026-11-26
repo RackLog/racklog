@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ApiError, exportPdf, getStatistics } from '../../api'
 import { checkResultLabel, formatDate, REPAIR_LABEL, today } from '../../format'
-import { useDebounced } from '../../hooks'
+import { useCollections, useDebounced } from '../../hooks'
 import type { Statistics } from '../../types'
 import { link } from '../../route'
 import { useSession } from '../../session'
@@ -11,6 +11,7 @@ import {
   Chip,
   EmptyState,
   Icon,
+  Menu,
   Modal,
   Notice,
   PageHeader,
@@ -150,6 +151,10 @@ export function Reports() {
   const [chosenTypes, setChosenTypes] = useState<number[]>([])
   const [typeDialog, setTypeDialog] = useState(false)
   const [shown, setShown] = useState<Shown>(storedShown)
+  const collections = useCollections()
+  // The collection the PDF is limited to; null for all gear.
+  const [collectionId, setCollectionId] = useState<number | null>(null)
+  const collectionName = collections?.find((c) => c.id === collectionId)?.name
 
   // Typing a date fires a change per digit; wait until it settles.
   const settled = useDebounced(range, 400)
@@ -251,7 +256,12 @@ export function Reports() {
     setPdfError(null)
     try {
       const name = title.trim() || 'PSA-Prüfbericht'
-      const blob = await exportPdf(range.start, range.end, name, { typeIds, checked: pdfChecked, open: pdfOpen })
+      const blob = await exportPdf(range.start, range.end, name, {
+        typeIds,
+        collectionIds: collectionId !== null ? [collectionId] : undefined,
+        checked: pdfChecked,
+        open: pdfOpen,
+      })
       download(blob, `${name.replaceAll(/\s+/g, '-')}.pdf`)
       snackbar.show('PDF-Bericht heruntergeladen.')
     } catch (err) {
@@ -319,6 +329,41 @@ export function Reports() {
             </span>
             <Icon name="expand-more" size={18} />
           </button>
+          {(collections?.length ?? 0) > 0 && (
+            <Menu
+              label="Sammlung"
+              items={[
+                {
+                  key: 'all',
+                  label: 'Alle Sammlungen',
+                  selected: collectionId === null,
+                  onSelect: () => setCollectionId(null),
+                },
+                ...(collections ?? []).map((c) => ({
+                  key: String(c.id),
+                  label: c.name,
+                  selected: collectionId === c.id,
+                  onSelect: () => setCollectionId(c.id),
+                })),
+              ]}
+              trigger={(props) => (
+                <button
+                  type="button"
+                  className={
+                    collectionName ? 'chip chip-filter is-selected gear-menu-chip' : 'chip chip-filter gear-menu-chip'
+                  }
+                  {...props}
+                >
+                  <Icon name="widgets" size={18} />
+                  <span>
+                    <span className="visually-hidden">Sammlung im PDF: </span>
+                    {collectionName ?? 'Alle Sammlungen'}
+                  </span>
+                  <Icon name="expand-more" size={18} />
+                </button>
+              )}
+            />
+          )}
           {shownLabels.map((part) => (
             <Chip
               key={part.key}
@@ -341,7 +386,8 @@ export function Reports() {
           </Button>
         </form>
         <p className="report-pdf-note">
-          Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}.
+          Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}
+          {collectionName && `, nur Sammlung „${collectionName}“`}.
         </p>
         {pdfError && <Notice variant="error">{pdfError}</Notice>}
       </div>

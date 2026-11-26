@@ -1,7 +1,14 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ApiError } from '../../api'
 import { categoryLabel, checkLabel, gearMaterialLabel } from '../../format'
-import type { Check, MaterialType } from '../../types'
-import { Button, Icon } from '../../ui'
+import { pendingClientId } from '../../offline/outbox'
+import { onSynced } from '../../offline/sync'
+import { deletePhoto, forgetPhoto, listMaterialPhotos } from '../../photos/api'
+import { usePendingPhotos, type PendingPhoto } from '../../photos/pending'
+import { PhotoThumb, PhotoViewer, type PhotoSource } from '../../photos/PhotoView'
+import { useSession } from '../../session'
+import type { Check, CheckPhoto, MaterialType } from '../../types'
+import { Button, ConfirmDialog, Icon, useSnackbar } from '../../ui'
 import { ExternalLink, GearLine, StateWord } from './bits'
 import { joinParts } from './joinParts'
 import { intervalLabel } from './status'
@@ -57,16 +64,109 @@ export function ProductFacts({ type }: { type: MaterialType }) {
 
 const SHOWN_CHECKS = 6
 
-/** The inspection history, newest first, one row per inspection with date and time. */
+/** The server's photos of one piece of gear, by inspection; reloaded when the history changes or photos arrive. */
+function useCheckPhotos(materialId: number | undefined, checks: Check[]) {
+  const [photos, setPhotos] = useState<Map<number, CheckPhoto>>(new Map())
+  const [version, setVersion] = useState(0)
+  useEffect(() => onSynced(() => setVersion((v) => v + 1)), [])
+  const serverChecks = checks.filter((c) => !c.pending).length
+  useEffect(() => {
+    if (materialId === undefined) return
+    let cancelled = false
+    listMaterialPhotos(materialId).then(
+      (list) => !cancelled && setPhotos(new Map(list.map((p) => [p.check_id, p]))),
+      // Without a connection and nothing stored, the history shows no photos.
+      () => undefined,
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [materialId, serverChecks, version])
+  const removed = (checkId: number) =>
+    setPhotos((current) => {
+      const next = new Map(current)
+      next.delete(checkId)
+      return next
+    })
+  return { photos, removed }
+}
+
+interface Shown {
+  source: PhotoSource
+  label: string
+  /** The server photo, which can be deleted. */
+  photo?: CheckPhoto
+}
+
+/**
+ * The inspection history, newest first, one row per inspection with date and
+ * time, and the photo of the inspection as a preview that opens it large.
+ */
 export function CheckHistory({ checks }: { checks: Check[] }) {
+  const { can, organization } = useSession()
+  const snackbar = useSnackbar()
   const [all, setAll] = useState(false)
+  const [open, setOpen] = useState<Shown | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const materialId = checks[0]?.id_material
+  const { photos, removed } = useCheckPhotos(materialId, checks)
+  const waiting = usePendingPhotos().filter(
+    (p) => p.organization_id === organization.id && p.material_id === materialId,
+  )
   const shown = all ? checks : checks.slice(0, SHOWN_CHECKS)
+
+  // Photos still on this device: with their waiting inspection, or on their
+  // own once the inspection is on the server and only the photo is missing.
+  const byClientId = new Map(waiting.map((p) => [p.client_id, p]))
+  const pendingIds = new Set(checks.map(pendingClientId).filter(Boolean))
+  const loose = waiting.filter((p) => !pendingIds.has(p.client_id))
+
+  const localSource = (p: PendingPhoto): PhotoSource => ({ data: p.data, type: p.type })
+
+  async function remove(photo: CheckPhoto) {
+    setDeleting(true)
+    try {
+      await deletePhoto(photo.id)
+      forgetPhoto(photo.id)
+      removed(photo.check_id)
+      setOpen(null)
+      snackbar.show('Foto gelöscht')
+    } catch (err) {
+      snackbar.show(err instanceof ApiError && err.status === 404 ? 'Foto war schon gelöscht' : 'Foto nicht gelöscht')
+    } finally {
+      setDeleting(false)
+      setConfirming(false)
+    }
+  }
+
   if (checks.length === 0) return <p className="gear-empty-line">Noch keine Prüfung</p>
   return (
     <>
+      {loose.length > 0 && (
+        <div className="photo-pick" role="status">
+          <span className="gear-flag">
+            {loose.length === 1 ? 'Foto noch nicht übertragen' : `${loose.length} Fotos noch nicht übertragen`}
+          </span>
+          {loose.map((p) => (
+            <PhotoThumb
+              key={p.client_id}
+              source={localSource(p)}
+              label={p.error ? `Foto nicht übertragen: ${p.error}` : 'Foto, noch nicht übertragen'}
+              onOpen={() => setOpen({ source: localSource(p), label: 'Foto, noch nicht übertragen' })}
+            />
+          ))}
+        </div>
+      )}
       <ul className="gear-lines" aria-label="Prüfungen, neueste zuerst">
         {shown.map((check, index) => {
           const passed = check.result === 'Passed'
+          const when = formatDateTime(check.date)
+          const label = `Foto der Prüfung vom ${when}`
+          const clientId = pendingClientId(check)
+          const local = clientId ? byClientId.get(clientId) : undefined
+          const photo = check.pending ? undefined : photos.get(check.id)
+          const source: PhotoSource | null = photo ? { id: photo.id } : local ? localSource(local) : null
           return (
             <GearLine
               key={check.id}
@@ -87,11 +187,16 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
               }
               sub={joinParts(
                 <time key="t" dateTime={check.date}>
-                  {formatDateTime(check.date)}
+                  {when}
                 </time>,
                 check.checked_by_name || 'Prüfer unbekannt',
               )}
               note={check.note}
+              action={
+                source && (
+                  <PhotoThumb source={source} label={label} onOpen={() => setOpen({ source, label, photo })} />
+                )
+              }
             />
           )
         })}
@@ -100,6 +205,27 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
         <Button variant="text" size="sm" icon={all ? 'expand-less' : 'expand-more'} onClick={() => setAll(!all)}>
           {all ? 'Weniger' : `Alle ${checks.length}`}
         </Button>
+      )}
+      {open && (
+        <PhotoViewer
+          source={open.source}
+          label={open.label}
+          onClose={() => setOpen(null)}
+          onDelete={open.photo && can('inspector') ? () => setConfirming(true) : undefined}
+        />
+      )}
+      {open?.photo && (
+        <ConfirmDialog
+          open={confirming}
+          title="Foto löschen?"
+          confirmLabel="Löschen"
+          danger
+          busy={deleting}
+          onConfirm={() => open.photo && void remove(open.photo)}
+          onCancel={() => setConfirming(false)}
+        >
+          Die Prüfung bleibt erhalten, nur das Foto wird entfernt.
+        </ConfirmDialog>
       )}
     </>
   )

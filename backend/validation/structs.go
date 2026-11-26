@@ -7,13 +7,19 @@ type LoginRequest struct {
 }
 
 // RegisterRequest creates a user. With an invitation token the user joins
-// that organization; otherwise a new organization is created for them.
+// that organization. With a platform invitation token the user registers
+// without an organization (organization_name is then optional and ignored
+// when empty). Otherwise a new organization is created for them.
 type RegisterRequest struct {
 	Email            string `json:"email" validate:"required,email,max=254"`
 	Name             string `json:"name" validate:"required,min=2,max=100"`
 	Password         string `json:"password" validate:"required,min=8,max=72"`
 	OrganizationName string `json:"organization_name" validate:"omitempty,min=2,max=100"`
 	InvitationToken  string `json:"invitation_token"`
+	// PlatformInvitationToken is the token of a link from the admin area,
+	// see instance_invitations. It allows registering while registration
+	// is closed, exactly once.
+	PlatformInvitationToken string `json:"platform_invitation_token"`
 }
 
 // OrganizationRequest creates or updates an organization. Color is checked
@@ -82,6 +88,8 @@ type CreateMaterialRequest struct {
 	ProductionDate     string `json:"production_date" validate:"omitempty,len=7"`
 	InitialCheckDate   string `json:"initial_check_date"` // Flexible format
 	InitialCheckResult string `json:"initial_check_result" validate:"omitempty,oneof=Passed Discarded"`
+	// CollectionID puts the gear into a collection of the organization; 0 for none.
+	CollectionID int `json:"collection_id" validate:"min=0"`
 }
 
 type UpdateMaterialRequest struct {
@@ -91,6 +99,9 @@ type UpdateMaterialRequest struct {
 	MaterialTypeID int     `json:"material_type_id" validate:"required"`
 	Info           string  `json:"info" validate:"max=500"`
 	ProductionDate string  `json:"production_date" validate:"omitempty,len=7"`
+	// CollectionID is left alone when absent, 0 takes the gear out of its
+	// collection, anything else moves it into that collection.
+	CollectionID *int `json:"collection_id" validate:"omitempty,min=0"`
 }
 
 // SetMaterialTagRequest puts another tag on a material.
@@ -134,6 +145,9 @@ type BulkUpdateMaterialsRequest struct {
 	MaterialTypeID int      `json:"material_type_id,omitempty"`
 	Info           string   `json:"info,omitempty"`
 	ProductionDate string   `json:"production_date,omitempty"`
+	// CollectionID is left alone when absent, 0 takes the gear out of its
+	// collection, anything else moves it into that collection.
+	CollectionID *int `json:"collection_id,omitempty" validate:"omitempty,min=0"`
 }
 
 type CreateMaterialLinkRequest struct {

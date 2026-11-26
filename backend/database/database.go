@@ -348,6 +348,104 @@ func Migrate(db *sql.DB) error {
 		// the gear back into use.
 		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';`,
 		`ALTER TABLE checks ADD COLUMN IF NOT EXISTS repair BOOLEAN NOT NULL DEFAULT FALSE;`,
+
+		// Collections split the gear of an organization into areas, e.g. a
+		// high ropes course and tree care. A piece of gear is in at most one;
+		// deleting a collection leaves its gear without one.
+		`CREATE TABLE IF NOT EXISTS collections (
+			id SERIAL PRIMARY KEY,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			name TEXT NOT NULL,
+			color TEXT NOT NULL DEFAULT '',
+			position INTEGER NOT NULL DEFAULT 0,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			UNIQUE (organization_id, name)
+		);`,
+		`ALTER TABLE material ADD COLUMN IF NOT EXISTS collection_id INTEGER REFERENCES collections(id) ON DELETE SET NULL;`,
+		`CREATE INDEX IF NOT EXISTS material_collection_idx ON material (organization_id, collection_id);`,
+
+		// A photo of an inspection, e.g. of the damage that led to a discard
+		// or of a replaced part. At most one per inspection. Kept in the
+		// database so that the backup, which only dumps the database, has it.
+		`CREATE TABLE IF NOT EXISTS check_photos (
+			id SERIAL PRIMARY KEY,
+			check_id INTEGER NOT NULL UNIQUE REFERENCES checks(id) ON DELETE CASCADE,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			content_type TEXT NOT NULL,
+			size_bytes INTEGER NOT NULL,
+			data BYTEA NOT NULL,
+			created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		);`,
+
+		// Instance-wide rights of a user, apart from the full instance admin:
+		// managing users without the settings, and creating organizations.
+		`ALTER TABLE users
+			ADD COLUMN IF NOT EXISTS is_user_manager BOOLEAN NOT NULL DEFAULT FALSE,
+			ADD COLUMN IF NOT EXISTS can_create_organizations BOOLEAN NOT NULL DEFAULT FALSE,
+			ADD COLUMN IF NOT EXISTS max_organizations INTEGER,
+			ADD COLUMN IF NOT EXISTS disabled_at TIMESTAMPTZ,
+			ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;`,
+		// Until now the instance admin flag was what allowed creating
+		// organizations. Keep that for the admins there already are.
+		`UPDATE users SET can_create_organizations = TRUE WHERE is_instance_admin AND NOT can_create_organizations;`,
+
+		// Settings of the installation that can change at runtime. Exactly
+		// one row, id 1. Handlers create it with the defaults from the
+		// environment when it is missing.
+		`CREATE TABLE IF NOT EXISTS instance_settings (
+			id INTEGER PRIMARY KEY CHECK (id = 1),
+			registration_open BOOLEAN NOT NULL DEFAULT FALSE,
+			organization_creation TEXT NOT NULL DEFAULT 'permitted'
+				CHECK (organization_creation IN ('everyone', 'permitted', 'admins')),
+			default_can_create_organizations BOOLEAN NOT NULL DEFAULT FALSE,
+			default_max_organizations INTEGER,
+			notice TEXT NOT NULL DEFAULT '',
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		);`,
+
+		// A link that lets exactly one person register on the installation,
+		// without joining an organization. Only a hash of the token is stored.
+		`CREATE TABLE IF NOT EXISTS instance_invitations (
+			id SERIAL PRIMARY KEY,
+			token_hash TEXT NOT NULL UNIQUE,
+			can_create_organizations BOOLEAN NOT NULL DEFAULT FALSE,
+			email TEXT NOT NULL DEFAULT '',
+			note TEXT NOT NULL DEFAULT '',
+			created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			expires_at TIMESTAMPTZ NOT NULL,
+			redeemed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			redeemed_at TIMESTAMPTZ,
+			revoked_at TIMESTAMPTZ
+		);`,
+
+		// A one-time link an admin creates for a user who forgot their
+		// password. Only a hash of the token is stored.
+		`CREATE TABLE IF NOT EXISTS password_resets (
+			id SERIAL PRIMARY KEY,
+			token_hash TEXT NOT NULL UNIQUE,
+			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			expires_at TIMESTAMPTZ NOT NULL,
+			used_at TIMESTAMPTZ
+		);`,
+
+		// What instance admins did, for the log in the admin area. Names are
+		// copied, so the log still reads when the user or organization is gone.
+		`CREATE TABLE IF NOT EXISTS admin_events (
+			id SERIAL PRIMARY KEY,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			actor_name TEXT NOT NULL DEFAULT '',
+			action TEXT NOT NULL,
+			target_user_id INTEGER,
+			target_organization_id INTEGER,
+			target_name TEXT NOT NULL DEFAULT '',
+			details JSONB NOT NULL DEFAULT '{}'
+		);`,
+		`CREATE INDEX IF NOT EXISTS admin_events_created_idx ON admin_events (created_at DESC);`,
 	}
 
 	// Execute each migration step individually for better error handling

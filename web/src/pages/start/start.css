@@ -1,0 +1,172 @@
+/* The guided first-time setup (#/o/:org/start) and step 0 on the
+   organizations page. On phones the flow fills the screen. */
+
+.start-flow {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+
+@media (max-width: 599px) {
+  .start-flow {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: auto;
+    padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background: var(--md-surface);
+  }
+}
+
+.start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.start-count {
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+}
+
+.start-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--md-label-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.start-steps .is-done {
+  color: var(--md-primary);
+}
+
+.start-steps .is-current {
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.start-body {
+  display: grid;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.start-title {
+  font: var(--md-headline-small-emphasized, var(--md-headline-small));
+}
+
+.start-text {
+  font: var(--md-body-large);
+  color: var(--md-on-surface-variant);
+}
+
+.start-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-add {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.start-add .field {
+  flex: 1;
+}
+
+.start-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.start-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+
+@media (min-width: 600px) {
+  .start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+.start-done-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  border-radius: 50%;
+}
+
+/* Step 0: create or join, two equal ways. */
+
+.orgs-start {
+  display: grid;
+  gap: 16px;
+}
+
+.orgs-start-lead {
+  max-width: 60ch;
+  font: var(--md-body-large);
+  color: var(--md-on-surface-variant);
+}
+
+.orgs-start-ways {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 840px) {
+  .orgs-start-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .orgs-start-ways.is-single {
+    grid-template-columns: minmax(0, 560px);
+  }
+}
+
+.orgs-way {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.orgs-way-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-lg);
+}
+
+.orgs-way-title {
+  font: var(--md-title-large);
+}
+
+.orgs-way-text {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { BulkEdit } from '../pages/BulkEdit'
+import { Collections } from '../pages/collections/Collections'
+import { StartFlow } from '../pages/start/StartFlow'
 import { Import } from '../pages/Import'
 import { MaterialDetail } from '../pages/MaterialDetail'
 import { Materials } from '../pages/Materials'
@@ -37,6 +39,8 @@ const ROUTES: OrgRoute[] = [
   },
   { pattern: '/multi', minimum: 'inspector', render: () => <MultiMode /> },
   { pattern: '/typen', minimum: 'viewer', render: () => <MaterialTypes /> },
+  { pattern: '/sammlungen', minimum: 'viewer', render: () => <Collections /> },
+  { pattern: '/start', minimum: 'viewer', render: () => <StartFlow /> },
   { pattern: '/import', minimum: 'inspector', render: () => <Import /> },
   { pattern: '/auswertung', minimum: 'viewer', render: () => <Reports /> },
   { pattern: '/team', minimum: 'viewer', render: () => <Team /> },

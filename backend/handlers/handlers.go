@@ -119,6 +119,22 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
+		// "none" finds the gear in no collection.
+		if col := strings.TrimSpace(queryParams.Get("collection")); col != "" {
+			if col == "none" {
+				conditions = append(conditions, "m.collection_id IS NULL")
+			} else {
+				collectionID, err := strconv.Atoi(col)
+				if err != nil {
+					http.Error(w, "invalid collection", http.StatusBadRequest)
+					return
+				}
+				conditions = append(conditions, fmt.Sprintf("m.collection_id = $%d", argCount))
+				args = append(args, collectionID)
+				argCount++
+			}
+		}
+
 		if overdueParam := strings.TrimSpace(queryParams.Get("overdue")); overdueParam != "" {
 			overdue, err := strconv.ParseBool(overdueParam)
 			if err != nil {
@@ -172,16 +188,18 @@ SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.c
            SELECT 1 FROM material_group_members mgm2
            WHERE mgm2.material_id = m.id AND mgm2.organization_id = m.organization_id
        ) as has_links,
-       MIN(mgm.group_id) as group_id
+       MIN(mgm.group_id) as group_id,
+       m.collection_id, COALESCE(col.name, '')
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
+LEFT JOIN collections col ON col.id = m.collection_id AND col.organization_id = m.organization_id
 LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organization_id = m.organization_id
 ` + lastChecksJoin("")
 		if len(conditions) > 0 {
 			query += " WHERE " + strings.Join(conditions, " AND ")
 		}
 		query += fmt.Sprintf(`
-GROUP BY m.id, m.uuid, m.tag_id, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days
+GROUP BY m.id, m.uuid, m.tag_id, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days, m.collection_id, col.name
 ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 
 		args = append(args, limit, offset)
@@ -203,9 +221,14 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 			var productionDate sql.NullString
 			var checkIntervalDays sql.NullInt32
 			var groupID sql.NullInt32
-			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID); err != nil {
+			var collectionID sql.NullInt32
+			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID, &collectionID, &summary.CollectionName); err != nil {
 				serverError(w, r, err)
 				return
+			}
+			if collectionID.Valid {
+				id := int(collectionID.Int32)
+				summary.CollectionID = &id
 			}
 			if groupID.Valid {
 				groupIDInt := int(groupID.Int32)
@@ -302,6 +325,13 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
 			return
 		}
+		if req.CollectionID < 0 {
+			http.Error(w, "invalid collection_id", http.StatusBadRequest)
+			return
+		}
+		if !requireCollection(w, r, db, req.CollectionID, organizationID) {
+			return
+		}
 
 		initialResult := strings.TrimSpace(req.InitialCheckResult)
 		if initialResult == "" {
@@ -324,8 +354,8 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		var materialID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID,
+			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID, nullableCollection(req.CollectionID),
 		).Scan(&materialID)
 		if err != nil {
 			if isUniqueConstraint(err) {
@@ -397,6 +427,9 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
 			return
 		}
+		if req.CollectionID != nil && !requireCollection(w, r, db, *req.CollectionID, organizationID) {
+			return
+		}
 
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
@@ -412,6 +445,11 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		if req.TagID != nil {
 			query = "UPDATE material SET tag_id = $1, alt_name = $2, material_type_id = $3, info = $4, production_date = $5 WHERE id = $6 AND organization_id = $7"
 			args = []interface{}{nullableTag(*req.TagID), req.AltName, req.MaterialTypeID, req.Info, req.ProductionDate, id, organizationID}
+		}
+		// An absent collection_id leaves the collection alone.
+		if req.CollectionID != nil {
+			query = strings.Replace(query, " WHERE id", fmt.Sprintf(", collection_id = $%d WHERE id", len(args)+1), 1)
+			args = append(args, nullableCollection(*req.CollectionID))
 		}
 
 		res, err := tx.ExecContext(r.Context(), query, args...)
@@ -865,7 +903,20 @@ func ImportCSV(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		result, err := importFromCSV(db, file, materialTypeID, createdAt, organizationID)
+		// collection_id puts all imported gear into that collection.
+		collectionID := 0
+		if s := strings.TrimSpace(r.FormValue("collection_id")); s != "" {
+			collectionID, err = strconv.Atoi(s)
+			if err != nil || collectionID < 0 {
+				http.Error(w, "invalid collection_id", http.StatusBadRequest)
+				return
+			}
+		}
+		if !requireCollection(w, r, db, collectionID, organizationID) {
+			return
+		}
+
+		result, err := importFromCSV(db, file, materialTypeID, collectionID, createdAt, organizationID)
 		if errors.Is(err, errBadCSV) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -1003,10 +1054,30 @@ type reportOptions struct {
 	open bool
 	// noChecked leaves out the gear that was inspected.
 	noChecked bool
+	// collections limits the report to the gear in these collections;
+	// empty means all gear, in a collection or not.
+	collections map[int]bool
 }
 
 func (o reportOptions) wants(materialTypeID int) bool {
 	return len(o.types) == 0 || o.types[materialTypeID]
+}
+
+// wantsCollection reports whether gear in the collection (nil for none) is in the report.
+func (o reportOptions) wantsCollection(collectionID *int) bool {
+	if len(o.collections) == 0 {
+		return true
+	}
+	return collectionID != nil && o.collections[*collectionID]
+}
+
+// collectionOf turns a scanned collection_id into *int.
+func collectionOf(id sql.NullInt32) *int {
+	if !id.Valid {
+		return nil
+	}
+	v := int(id.Int32)
+	return &v
 }
 
 // parseReportOptions reads "types" (comma-separated material type IDs) and
@@ -1020,6 +1091,14 @@ func parseReportOptions(r *http.Request) reportOptions {
 				opts.types = map[int]bool{}
 			}
 			opts.types[id] = true
+		}
+	}
+	for _, part := range strings.Split(r.URL.Query().Get("collections"), ",") {
+		if id, err := strconv.Atoi(strings.TrimSpace(part)); err == nil {
+			if opts.collections == nil {
+				opts.collections = map[int]bool{}
+			}
+			opts.collections[id] = true
 		}
 	}
 	if sections := strings.TrimSpace(r.URL.Query().Get("sections")); sections != "" {
@@ -1273,6 +1352,15 @@ func BulkUpdateMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
+		if req.CollectionID != nil {
+			if !requireCollection(w, r, db, *req.CollectionID, organizationID) {
+				return
+			}
+			setParts = append(setParts, fmt.Sprintf("collection_id = $%d", argCount))
+			args = append(args, nullableCollection(*req.CollectionID))
+			argCount++
+		}
+
 		if len(setParts) == 0 {
 			http.Error(w, "at least one field must be provided for update", http.StatusBadRequest)
 			return
@@ -1345,10 +1433,11 @@ func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.Materi
 	}
 	query := `
 SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
-       mgm.group_id, mt.check_interval_days
+       mgm.group_id, mt.check_interval_days, m.collection_id, COALESCE(col.name, '')
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
 LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organization_id = m.organization_id
+LEFT JOIN collections col ON col.id = m.collection_id AND col.organization_id = m.organization_id
 WHERE m.id = $1 AND m.organization_id = $2`
 
 	row := db.QueryRowContext(ctx, query, id, organizationID)
@@ -1361,8 +1450,13 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	var materialTypeName sql.NullString
 	var groupID sql.NullInt32
 	var checkIntervalDays sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays); err != nil {
+	var collectionID sql.NullInt32
+	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays, &collectionID, &detail.CollectionName); err != nil {
 		return detail, err
+	}
+	if collectionID.Valid {
+		cid := int(collectionID.Int32)
+		detail.CollectionID = &cid
 	}
 	if altName.Valid {
 		detail.AltName = altName.String
@@ -1384,7 +1478,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 		detail.GroupID = &groupIDInt
 	}
 
-	checksRows, err := db.QueryContext(ctx, `SELECT c.id, c.date, c.result, c.id_material, c.organization_id, COALESCE(u.name, ''), c.note, c.repair
+	checksRows, err := db.QueryContext(ctx, `SELECT c.id, c.date, c.result, c.id_material, c.organization_id, COALESCE(u.name, ''), c.note, c.repair, COALESCE(c.client_id::text, '')
 		FROM checks c LEFT JOIN users u ON u.id = c.checked_by
 		WHERE c.id_material = $1 AND c.organization_id = $2 ORDER BY c.date DESC`, id, organizationID)
 	if err != nil {
@@ -1395,7 +1489,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	for checksRows.Next() {
 		var check models.Check
 		var date sql.NullTime
-		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.OrganizationID, &check.CheckedByName, &check.Note, &check.Repair); err != nil {
+		if err := checksRows.Scan(&check.ID, &date, &check.Result, &check.MaterialID, &check.OrganizationID, &check.CheckedByName, &check.Note, &check.Repair, &check.ClientID); err != nil {
 			return detail, err
 		}
 		if date.Valid {
@@ -1637,7 +1731,7 @@ type importResult struct {
 // for the user.
 var errBadCSV = errors.New("invalid csv file")
 
-func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt time.Time, organizationID int) (*importResult, error) {
+func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID, collectionID int, createdAt time.Time, organizationID int) (*importResult, error) {
 	csvReader := csv.NewReader(reader)
 	csvReader.Comma = ';'
 
@@ -1718,8 +1812,8 @@ func importFromCSV(db *sql.DB, reader io.Reader, materialTypeID int, createdAt t
 		}
 
 		var materialID int64
-		err = tx.QueryRow(`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			nullableTag(tagID), altName, materialTypeID, createdAt, true, "", "", organizationID).Scan(&materialID)
+		err = tx.QueryRow(`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+			nullableTag(tagID), altName, materialTypeID, createdAt, true, "", "", organizationID, nullableCollection(collectionID)).Scan(&materialID)
 		if err != nil {
 			result.FailureCount++
 			log.Printf("importFromCSV: inserting material with tag_id %s: %v", tagID, err)
@@ -1774,6 +1868,8 @@ type openMaterial struct {
 	AltName        string `json:"alt_name"`
 	// LastCheckDate is the latest inspection at any time, nil if there is none.
 	LastCheckDate *time.Time `json:"last_check_date"`
+	// CollectionID is the collection the gear is in, nil for none.
+	CollectionID *int `json:"collection_id,omitempty"`
 }
 
 func getStatistics(db *sql.DB, startDate, endDate time.Time, organizationID int) ([]statistic, error) {
@@ -1879,7 +1975,8 @@ func getOpenMaterials(db *sql.DB, startDate, endDate time.Time, organizationID i
             mt.name,
             COALESCE(m.tag_id, ''),
             COALESCE(m.alt_name, ''),
-            (SELECT MAX(c.date) FROM checks c WHERE c.id_material = m.id AND c.organization_id = $1)
+            (SELECT MAX(c.date) FROM checks c WHERE c.id_material = m.id AND c.organization_id = $1),
+            m.collection_id
         FROM material m
         JOIN material_type mt ON m.material_type_id = mt.id
         WHERE m.organization_id = $1 AND mt.organization_id = $1
@@ -1901,12 +1998,14 @@ func getOpenMaterials(db *sql.DB, startDate, endDate time.Time, organizationID i
 	for rows.Next() {
 		var m openMaterial
 		var last sql.NullTime
-		if err := rows.Scan(&m.ID, &m.MaterialTypeID, &m.MaterialType, &m.TagID, &m.AltName, &last); err != nil {
+		var collectionID sql.NullInt32
+		if err := rows.Scan(&m.ID, &m.MaterialTypeID, &m.MaterialType, &m.TagID, &m.AltName, &last, &collectionID); err != nil {
 			return nil, fmt.Errorf("scanning open gear failed: %w", err)
 		}
 		if last.Valid {
 			m.LastCheckDate = &last.Time
 		}
+		m.CollectionID = collectionOf(collectionID)
 		open = append(open, m)
 	}
 	return open, rows.Err()
@@ -1928,7 +2027,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 	var notes []string
 	if !opts.noChecked {
 		query := `
-    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair, m.collection_id
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
@@ -1952,10 +2051,11 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 			var materialTypeID int
 			var repair bool
 			var checkDate sql.NullTime
-			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair); err != nil {
+			var collectionID sql.NullInt32
+			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair, &collectionID); err != nil {
 				return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
 			}
-			if !opts.wants(materialTypeID) {
+			if !opts.wants(materialTypeID) || !opts.wantsCollection(collectionOf(collectionID)) {
 				continue
 			}
 
@@ -1999,7 +2099,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 			return nil, err
 		}
 		for _, m := range open {
-			if !opts.wants(m.MaterialTypeID) {
+			if !opts.wants(m.MaterialTypeID) || !opts.wantsCollection(m.CollectionID) {
 				continue
 			}
 			last := "nie"

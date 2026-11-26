@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import { ApiError, downloadGear, OfflineError, sendCheck } from '../api'
 import { isOnline, onConnectionChange } from './network'
+import { photosWaiting, sendPhotos } from '../photos/pending'
 import { dropPending, failPending, loadOutbox, pendingChecks, type PendingCheck } from './outbox'
 
 /** How often waiting inspections are tried again while the app is open. */
@@ -60,7 +61,11 @@ const sendable = (): PendingCheck[] =>
  */
 export async function syncNow(): Promise<number> {
   await loadOutbox()
-  if (syncing || userId === null || sendable().length === 0) return 0
+  if (syncing || userId === null) return 0
+  if (sendable().length === 0) {
+    await sendWaitingPhotos()
+    return 0
+  }
 
   setSyncing(true)
   let sent = 0
@@ -83,12 +88,21 @@ export async function syncNow(): Promise<number> {
   } finally {
     setSyncing(false)
   }
+  // Photos go after their inspections, which the server finds them by.
+  await sendWaitingPhotos()
 
   if (sent > 0) {
     void downloadGear()
     for (const listener of afterSync) listener()
   }
   return sent
+}
+
+/** Sends the photos whose inspections are on the server; they never block the inspections. */
+async function sendWaitingPhotos(): Promise<void> {
+  if (userId === null) return
+  const photosSent = await sendPhotos(userId).catch(() => 0)
+  if (photosSent > 0) for (const listener of afterSync) listener()
 }
 
 let lastGearDownload = 0
@@ -109,13 +123,18 @@ export function refreshGear(force = false): void {
  */
 export function startSync(signedInUserId: number): () => void {
   userId = signedInUserId
+  // Pages shown before the device's waiting inspections were read (right
+  // after a reload) lay them over their gear once they are known.
+  void loadOutbox().then(() => {
+    if (pendingChecks().length > 0) for (const listener of afterSync) listener()
+  }, () => {})
   void syncNow()
 
   const stopWatching = onConnectionChange(() => {
     if (isOnline()) void syncNow()
   })
   const timer = setInterval(() => {
-    if (sendable().length > 0) void syncNow()
+    if (sendable().length > 0 || (userId !== null && photosWaiting(userId))) void syncNow()
   }, RETRY_MS)
   const onVisible = () => {
     if (document.visibilityState !== 'visible') return

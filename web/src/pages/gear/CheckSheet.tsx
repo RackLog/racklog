@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { signal } from '../../feedback'
 import { CHECK_NOTE_MAX, checkResultLabel, materialName as nameOf, REPAIR_LABEL, today } from '../../format'
 import { useMaterialTypes } from '../../hooks'
+import { attachPhoto } from '../../photos/pending'
+import { PhotoThumb, PhotoViewer } from '../../photos/PhotoView'
+import { shrinkPhoto } from '../../photos/shrink'
 import { useSession } from '../../session'
 import type { CheckResult, MaterialDetail } from '../../types'
-import { Button, Icon, Modal, Notice, Skeleton, TextField, type IconName } from '../../ui'
+import { Button, buttonClass, Icon, IconButton, Modal, Notice, Skeleton, TextField, type IconName } from '../../ui'
 import { loadGroupMates, recordChecks, targetOf } from './groupCheck'
 import { complete, describeOutcome, recorded, type GroupMate, type RecordOutcome, type RecordTarget } from './groupText'
 import { GroupDialog } from './GroupDialog'
@@ -77,6 +80,10 @@ const merge = (a: RecordOutcome, b: RecordOutcome): RecordOutcome => ({
  *
  * Every inspection can carry a note. A repair needs one and is always for
  * this piece alone.
+ *
+ * Every inspection can also carry one photo, e.g. of the damage or the new
+ * part. It belongs to the inspection of this piece only, also when the whole
+ * group is inspected, and is sent after the inspection (see photos/pending.ts).
  */
 export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onPartlySaved }: CheckSheetProps) {
   const { me, organization } = useSession()
@@ -106,6 +113,12 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
   // the pieces still to do.
   const [partial, setPartial] = useState<{ outcome: RecordOutcome; retry: RecordTarget[] } | null>(null)
   const choiceRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const [photo, setPhoto] = useState<Blob | null>(null)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoError, setPhotoError] = useState(false)
+  const [viewing, setViewing] = useState(false)
+  // The photo is attached once, also when a partly failed group is retried.
+  const photoAttached = useRef(false)
 
   const grouped = material.group_id !== undefined || material.has_links
 
@@ -149,6 +162,37 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
     void save(false)
   }
 
+  async function readPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // Allow choosing the same photo again.
+    event.target.value = ''
+    if (!file) return
+    setPhotoBusy(true)
+    setPhotoError(false)
+    try {
+      setPhoto(await shrinkPhoto(file))
+    } catch {
+      setPhotoError(true)
+    } finally {
+      setPhotoBusy(false)
+    }
+  }
+
+  /** Hands the photo to the inspection of this piece, once it is recorded or queued. */
+  async function keepPhoto(outcome: RecordOutcome) {
+    if (!photo || photoAttached.current) return
+    const own = [...outcome.saved, ...outcome.queued].find((t) => t.id === material.id)
+    if (!own) return
+    photoAttached.current = true
+    const stored = await attachPhoto(photo, {
+      clientId: own.clientId,
+      userId: me.user.id,
+      organizationId: organization.id,
+      materialId: material.id,
+    })
+    if (!stored) signal('warning')
+  }
+
   async function save(wholeGroup: boolean) {
     if (!result) return
     setAsking(false)
@@ -170,6 +214,7 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
           : undefined,
       })
       const total = partial ? merge(partial.outcome, outcome) : outcome
+      await keepPhoto(total)
       if (complete(outcome)) {
         onSaved({ result, repair, outcome: total, group: wholeGroup })
         return
@@ -210,6 +255,7 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
 
   const discard = result === 'Discarded'
   const locked = busy || partial !== null
+  const photoLabel = 'Foto der Prüfung'
   const saveLabel = partial
     ? `${pieces(partial.retry.length)} erneut speichern`
     : !result
@@ -354,6 +400,38 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
             )}
           </div>
         )}
+        {choice !== null && (
+          <div className="photo-pick">
+            {photo ? (
+              <>
+                <PhotoThumb source={{ data: photo }} label={`${photoLabel} ansehen`} onOpen={() => setViewing(true)} />
+                <IconButton icon="delete" label="Foto entfernen" onClick={() => setPhoto(null)} disabled={locked} />
+              </>
+            ) : (
+              <label className={`${buttonClass('tonal', 'md')}${photoBusy || locked ? ' is-busy' : ''}`}>
+                {photoBusy ? (
+                  <span className="btn-spinner" aria-hidden="true" />
+                ) : (
+                  <Icon name="photo-camera" size={20} />
+                )}
+                <span className="btn-label">{photoBusy ? 'Foto wird vorbereitet …' : 'Foto hinzufügen'}</span>
+                <input
+                  className="visually-hidden"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={readPhoto}
+                  disabled={photoBusy || locked}
+                />
+              </label>
+            )}
+            {photoError && (
+              <p className="field-note field-error" role="alert">
+                Das Bild konnte nicht gelesen werden
+              </p>
+            )}
+          </div>
+        )}
         {discard && (
           <Notice variant="warning">Wird deaktiviert{grouped ? ' und aus der Gruppe entfernt' : ''}.</Notice>
         )}
@@ -367,6 +445,7 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
         )}
         {error && <Notice variant="error">{error}</Notice>}
       </form>
+      {viewing && photo && <PhotoViewer source={{ data: photo }} label={photoLabel} onClose={() => setViewing(false)} />}
       {asking &&
         result &&
         createPortal(

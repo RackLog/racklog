@@ -369,18 +369,32 @@ body:has(.app-fab-slot) {
 @media (min-width: 840px) {
   .login {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     align-content: stretch;
     padding: 16px;
-    gap: 16px;
+    column-gap: 16px;
   }
 
   .login-hero {
+    grid-column: 1;
+    grid-row: 1;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
     gap: 8px;
-    padding: 48px;
-    border-radius: var(--md-shape-xxl);
+    padding: 48px 48px 24px;
+    border-radius: var(--md-shape-xxl) var(--md-shape-xxl) 0 0;
+  }
+
+  /* The infos continue the brand panel below the brand. */
+  .login > .landing-info {
+    grid-column: 1;
+    grid-row: 2;
+    align-content: start;
+    padding: 8px 48px 48px;
+    color: var(--md-on-primary-container);
+    background: var(--md-primary-container);
+    border-radius: 0 0 var(--md-shape-xxl) var(--md-shape-xxl);
   }
 
   .login-mark {
@@ -399,6 +413,8 @@ body:has(.app-fab-slot) {
   }
 
   .login-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     align-content: center;
   }
 

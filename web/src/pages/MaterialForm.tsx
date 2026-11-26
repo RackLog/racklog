@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ApiError, createMaterial, updateMaterial } from '../api'
 import { signal } from '../feedback'
+import { useCollections } from '../hooks'
 import { today } from '../format'
 import { TagField } from '../scan/TagField'
 import { useSession } from '../session'
@@ -16,6 +17,10 @@ export interface MaterialFormProps {
   material: MaterialSummary | null
   /** Tag ID to start a new material with, e.g. one that was just scanned. */
   initialTag?: string
+  /** Collection a new material starts in, e.g. from the guided setup. */
+  initialCollectionId?: number
+  /** Material type a new material starts with. */
+  initialTypeId?: number
   /** Plays the success or error tone when new gear is created or fails. */
   sound?: boolean
   onClose: () => void
@@ -30,11 +35,14 @@ export function MaterialForm({
   types: givenTypes,
   material,
   initialTag,
+  initialCollectionId,
+  initialTypeId,
   sound = false,
   onClose,
   onSaved,
 }: MaterialFormProps) {
   const { can } = useSession()
+  const collections = useCollections()
   // Types created from this form, until the caller loads the list again.
   const [added, setAdded] = useState<MaterialType[]>([])
   const types = [...givenTypes, ...added.filter((a) => !givenTypes.some((t) => t.id === a.id))]
@@ -43,7 +51,15 @@ export function MaterialForm({
   const [start] = useState(() => ({
     tag: material?.tag_id ?? initialTag ?? '',
     name: material?.alt_name ?? '',
-    typeId: material?.material_type_id ?? (givenTypes.length === 1 ? givenTypes[0].id : null),
+    typeId:
+      material?.material_type_id ??
+      (initialTypeId !== undefined && givenTypes.some((t) => t.id === initialTypeId)
+        ? initialTypeId
+        : givenTypes.length === 1
+          ? givenTypes[0].id
+          : null),
+    // 0 is no collection.
+    collectionId: material ? (material.collection_id ?? 0) : (initialCollectionId ?? 0),
     production: material?.production_date ?? '',
     info: material?.info ?? '',
     firstCheck: today(),
@@ -51,6 +67,7 @@ export function MaterialForm({
   const [tag, setTag] = useState(start.tag)
   const [name, setName] = useState(start.name)
   const [typeId, setTypeId] = useState<number | null>(start.typeId)
+  const [collectionId, setCollectionId] = useState(start.collectionId)
   const [production, setProduction] = useState(start.production)
   const [info, setInfo] = useState(start.info)
   const [firstCheck, setFirstCheck] = useState(start.firstCheck)
@@ -61,6 +78,7 @@ export function MaterialForm({
     tag.trim() !== start.tag.trim() ||
     name.trim() !== start.name.trim() ||
     typeId !== start.typeId ||
+    collectionId !== start.collectionId ||
     production !== start.production ||
     info.trim() !== start.info.trim() ||
     firstCheck !== start.firstCheck
@@ -88,10 +106,16 @@ export function MaterialForm({
       const saved = material
         ? // The server records a passed inspection whenever a new tag ID is
           // sent, so it is only sent when the tag was actually changed.
-          await updateMaterial(material.id, { ...fields, tag_id: tagChanged ? tagId : undefined })
+          // Likewise the collection, so an edit never undoes a move made meanwhile.
+          await updateMaterial(material.id, {
+            ...fields,
+            tag_id: tagChanged ? tagId : undefined,
+            collection_id: collectionId !== start.collectionId ? collectionId : undefined,
+          })
         : await createMaterial({
             ...fields,
             tag_id: tagId || undefined,
+            collection_id: collectionId || undefined,
             // Today is left out so the server records the current time.
             initial_check_date: firstCheck === today() ? undefined : firstCheck,
           })
@@ -205,6 +229,22 @@ export function MaterialForm({
           </p>
         )}
         </div>
+        {((collections?.length ?? 0) > 0 || start.collectionId !== 0) && (
+          <SelectField
+            label="Sammlung"
+            options={[
+              { value: 0, label: 'Keine Sammlung' },
+              ...(collections ?? []).map((c) => ({ value: c.id, label: c.name })),
+              // The collection the gear is in, while the list is still loading.
+              ...(material?.collection_id &&
+              !(collections ?? []).some((c) => c.id === material.collection_id)
+                ? [{ value: material.collection_id, label: material.collection_name ?? 'Sammlung' }]
+                : []),
+            ]}
+            value={collectionId}
+            onChange={setCollectionId}
+          />
+        )}
         <div className="gear-pair">
           <TextField
             label="Hergestellt"

@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   Chip,
-  EmptyState,
   Icon,
   PageHeader,
   Skeleton,
@@ -20,6 +19,7 @@ import { LoadError } from './org/LoadError'
 import { plural } from './org/text'
 import { useLoad } from './org/useLoad'
 import './org/org.css'
+import './start/start.css'
 
 /** Organizations that need attention first: most overdue, then most soon due. */
 function byUrgency(a: OrganizationOverview, b: OrganizationOverview): number {
@@ -50,7 +50,7 @@ export function Organizations() {
   if (me.organizations.length === 0) {
     return (
       <>
-        <PageHeader title="Organisationen" />
+        <PageHeader title="Willkommen bei RackLog" />
         <NoOrganization canCreate={canCreate} onCreate={() => setCreating(true)} />
         {creating && <NewOrganizationDialog onClose={() => setCreating(false)} />}
       </>
@@ -217,6 +217,11 @@ function invitationToken(text: string): string | null {
   return /^[A-Za-z0-9_-]{16,}$/.test(trimmed) ? trimmed : null
 }
 
+/**
+ * Step 0 of the first-time setup: two equal ways, create an organization of
+ * one's own or join one with its invitation link. Where only an instance
+ * admin may create organizations, only the second way is offered.
+ */
 function NoOrganization({ canCreate, onCreate }: { canCreate: boolean; onCreate: () => void }) {
   const [pasted, setPasted] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -232,38 +237,57 @@ function NoOrganization({ canCreate, onCreate }: { canCreate: boolean; onCreate:
   }
 
   return (
-    <>
-      <EmptyState
-        icon="apartment"
-        title="Noch keine Organisation"
-        action={
-          canCreate && (
+    <div className="orgs-start">
+      <p className="orgs-start-lead">
+        Material und Prüfungen gehören in RackLog immer zu einer Organisation, etwa einem
+        Verein oder Betrieb. Wie möchtest du anfangen?
+      </p>
+      <div className={canCreate ? 'orgs-start-ways' : 'orgs-start-ways is-single'}>
+        {canCreate && (
+          <Card className="orgs-way">
+            <span className="orgs-way-icon" aria-hidden="true">
+              <Icon name="add" size={24} />
+            </span>
+            <h2 className="orgs-way-title">Eigene Organisation anlegen</h2>
+            <p className="orgs-way-text">
+              Du wirst ihr Inhaber und richtest Sammlungen, Materialtypen und das erste Material
+              Schritt für Schritt ein.
+            </p>
             <Button icon="add" onClick={onCreate}>
               Organisation anlegen
             </Button>
-          )
-        }
-      />
-      <Card title="Einladungslink" className="orgs-join">
-        <form className="orgs-join-form" onSubmit={open}>
-          <TextField
-            label="Einladungslink"
-            hideLabel
-            placeholder="Link einfügen"
-            value={pasted}
-            onChange={(value) => {
-              setPasted(value)
-              setInvalid(false)
-            }}
-            error={invalid ? 'Das sieht nicht wie ein Einladungslink aus.' : undefined}
-            icon="link"
-            autoComplete="off"
-          />
-          <Button type="submit" variant="tonal" disabled={!pasted.trim()}>
-            Öffnen
-          </Button>
-        </form>
-      </Card>
-    </>
+          </Card>
+        )}
+        <Card className="orgs-way">
+          <span className="orgs-way-icon" aria-hidden="true">
+            <Icon name="group-add" size={24} />
+          </span>
+          <h2 className="orgs-way-title">Einer Organisation beitreten</h2>
+          <p className="orgs-way-text">
+            {canCreate
+              ? 'Füge den Einladungslink ein, den du bekommen hast, oder öffne ihn direkt. Einen QR-Code scannst du mit der Kamera-App.'
+              : 'Neue Organisationen legt auf dieser Installation ein Administrator an. Bitte deine Organisation um einen Einladungslink und füge ihn hier ein.'}
+          </p>
+          <form className="orgs-join-form" onSubmit={open}>
+            <TextField
+              label="Einladungslink"
+              hideLabel
+              placeholder="Link einfügen"
+              value={pasted}
+              onChange={(value) => {
+                setPasted(value)
+                setInvalid(false)
+              }}
+              error={invalid ? 'Das sieht nicht wie ein Einladungslink aus.' : undefined}
+              icon="link"
+              autoComplete="off"
+            />
+            <Button type="submit" variant="tonal" disabled={!pasted.trim()}>
+              Öffnen
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
   )
 }

@@ -143,6 +143,9 @@ func cleanup(db *sql.DB) {
 		if db.QueryRow(`SELECT id FROM users WHERE email = $1`, email).Scan(&userID) != nil {
 			continue
 		}
+		// What the admin area keeps about the user.
+		db.Exec(`DELETE FROM instance_invitations WHERE created_by = $1 OR redeemed_by = $1`, userID)
+		db.Exec(`DELETE FROM admin_events WHERE actor_id = $1 OR target_user_id = $1`, userID)
 		// Organizations this user owns, with everything in them. Children
 		// first, because of the foreign keys.
 		for _, table := range []string{"material_group_members", "material_groups", "checks", "material", "material_type"} {
@@ -382,6 +385,10 @@ func TestRoles(t *testing.T) {
 func TestRegistrationCanBeDisabled(t *testing.T) {
 	// Not the first user of the installation, who is its administrator.
 	normalToken, _ := mustRegister(uniqueEmail("normal"), "Normal organization")
+	// Creating organizations is a setting of its own now.
+	keepSettings(t)
+	setCreation(t, models.OrganizationCreationPermitted)
+	testDB.Exec(`UPDATE users SET can_create_organizations = FALSE WHERE id = $1`, meOf(t, normalToken).User.ID)
 
 	os.Setenv("ALLOW_REGISTRATION", "false")
 	handlers.LoadConfig()

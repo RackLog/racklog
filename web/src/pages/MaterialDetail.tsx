@@ -427,6 +427,7 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         <dl className="gear-facts">
           <Fact label="Tag-ID">{material.tag_id ? <span className="gear-mono">{material.tag_id}</span> : 'Kein Tag'}</Fact>
           <Fact label="Typ">{material.material_type_name}</Fact>
+          {material.collection_name && <Fact label="Sammlung">{material.collection_name}</Fact>}
           <Fact label="Hergestellt">{material.production_date ? formatMonth(material.production_date) : '–'}</Fact>
           <Fact label="Erfasst">{formatDate(material.created_at)}</Fact>
           {material.info && (

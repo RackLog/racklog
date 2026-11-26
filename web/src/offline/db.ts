@@ -6,7 +6,7 @@
 // nothing and writes are dropped, so the app works as it does online only.
 
 const NAME = 'racklog-offline'
-const VERSION = 1
+const VERSION = 2
 
 /** API answers by request, see api.ts. */
 export const RESPONSES = 'responses'
@@ -16,11 +16,13 @@ export const GEAR = 'gear'
 export const OUTBOX = 'outbox'
 /** Single values such as the user the stored data belongs to. */
 export const META = 'meta'
+/** Photos of inspections that still have to reach the server, by the inspection's client ID. */
+export const PHOTOS = 'photos'
 
-/** What is dropped when the user signs out. The outbox stays: it is unsent work. */
+/** What is dropped when the user signs out. Outbox and photos stay: they are unsent work. */
 export const CLEARABLE = [RESPONSES, GEAR, META] as const
 
-type Store = typeof RESPONSES | typeof GEAR | typeof OUTBOX | typeof META
+type Store = typeof RESPONSES | typeof GEAR | typeof OUTBOX | typeof META | typeof PHOTOS
 
 let opening: Promise<IDBDatabase | null> | null = null
 
@@ -42,9 +44,19 @@ function open(): Promise<IDBDatabase | null> {
       for (const store of [RESPONSES, GEAR, META]) {
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store)
       }
-      if (!db.objectStoreNames.contains(OUTBOX)) db.createObjectStore(OUTBOX, { keyPath: 'client_id' })
+      for (const store of [OUTBOX, PHOTOS]) {
+        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'client_id' })
+      }
     }
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      const db = request.result
+      // A newer version in another tab waits for this one to let go.
+      db.onversionchange = () => {
+        db.close()
+        opening = null
+      }
+      resolve(db)
+    }
     request.onerror = () => resolve(null)
     request.onblocked = () => resolve(null)
   })
@@ -84,7 +96,7 @@ export const read = <T>(store: Store, key: IDBValidKey): Promise<T | undefined> 
 export const readAll = async <T>(store: Store): Promise<T[]> =>
   (await run<T[]>(store, 'readonly', (objects) => objects.getAll() as IDBRequest<T[]>)) ?? []
 
-/** Stores a value. Stores with a key path (the outbox) take the key from the value. */
+/** Stores a value. Stores with a key path (outbox, photos) take the key from the value. */
 export async function write(store: Store, value: unknown, key?: IDBValidKey): Promise<boolean> {
   const stored = await run(store, 'readwrite', (objects) => objects.put(value, key))
   return stored !== undefined

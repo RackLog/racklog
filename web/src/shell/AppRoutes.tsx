@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { setOrganization } from '../api'
 import { AccountPage } from '../pages/Account'
+import { AdminArea } from '../pages/admin/AdminArea'
 import { Organizations } from '../pages/Organizations'
 import { legacyRedirect, navigate, orgPath, parseOrgPath, useRoute } from '../route'
 import { roleAtLeast, SessionProvider, useAccount, type Session } from '../session'
@@ -10,6 +11,7 @@ import { refreshGear } from '../offline/sync'
 import { forgetMultiLogExcept, multiOwner } from '../pages/multi/store'
 import { AppShell } from './AppShell'
 import { JoinInvitation } from './JoinInvitation'
+import { JoinPlatform } from './JoinPlatform'
 import { lastOrganization, rememberOrganization } from './lastOrganization'
 import { OrgPage } from './OrgPages'
 import { NoAccess, NotFound } from './StatusPages'
@@ -49,7 +51,13 @@ function Redirect({ to }: { to: string }) {
 }
 
 /** Every signed-in page, chosen by the URL. */
-export function AppRoutes({ invitation }: { invitation: string | null }) {
+export function AppRoutes({
+  invitation,
+  platformInvitation = null,
+}: {
+  invitation: string | null
+  platformInvitation?: string | null
+}) {
   const account = useAccount()
   const { me } = account
   const path = useRoute()
@@ -95,12 +103,15 @@ export function AppRoutes({ invitation }: { invitation: string | null }) {
   )
 
   if (invitation) return outside(<JoinInvitation token={invitation} />)
+  if (platformInvitation) return outside(<JoinPlatform token={platformInvitation} />)
 
   const redirect = redirectFor(path, me)
   if (redirect) return <Redirect to={redirect} />
 
   if (path === '/organisationen') return outside(<Organizations />)
   if (path === '/konto') return outside(<AccountPage />)
+  // The instance admin area; AdminArea checks me.admin_level itself.
+  if (path === '/admin' || path.startsWith('/admin/')) return outside(<AdminArea path={path} />)
 
   if (org) {
     if (!session || !organization) return outside(<NoAccess />)

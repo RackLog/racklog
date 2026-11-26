@@ -1,0 +1,8 @@
+.invite-share { display: flex; flex-direction: column; gap: 8px; }
+.invite-share-label { font: var(--md-label-large, 500 14px/20px sans-serif); color: var(--md-on-surface-variant, inherit); }
+.invite-share-text {
+  font: inherit; resize: vertical; padding: 12px; border-radius: 4px;
+  border: 1px solid var(--md-outline, currentColor); background: transparent; color: inherit;
+}
+.invite-share-url { word-break: break-all; font-size: 13px; padding: 8px; border-radius: 8px; background: var(--md-surface-container-high, rgba(0,0,0,.05)); }
+.invite-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }

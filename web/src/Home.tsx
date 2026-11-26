@@ -9,11 +9,13 @@ import { Button, EmptyState } from './ui'
 export interface HomeProps {
   /** Token of an invitation link the user arrived with, or null. */
   invitation: string | null
+  /** Token of a platform invitation link, or null. */
+  platformInvitation: string | null
   onLogout: () => void
 }
 
 /** Everything behind the login: loads the user, then the shell and the pages. */
-export function Home({ invitation, onLogout }: HomeProps) {
+export function Home({ invitation, platformInvitation, onLogout }: HomeProps) {
   const { me, failed, reload, retry } = useMe()
 
   const account = useMemo<Account | null>(
@@ -64,7 +66,7 @@ export function Home({ invitation, onLogout }: HomeProps) {
 
   return (
     <AccountProvider value={account}>
-      <AppRoutes invitation={invitation} />
+      <AppRoutes invitation={invitation} platformInvitation={platformInvitation} />
     </AccountProvider>
   )
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/RackLog/racklog/backend/database"
 	"github.com/RackLog/racklog/backend/handlers"
+	"github.com/RackLog/racklog/backend/models"
 	"log"
 	"mime"
 	"net/http"
@@ -54,6 +55,12 @@ func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
+	}
+
+	// Only for the browser tests, which register many accounts from one address.
+	if os.Getenv("RATE_LIMITS") == "off" {
+		log.Printf("RATE_LIMITS=off: sign-in and registration are not rate limited")
+		handlers.RateLimitsEnabled = false
 	}
 
 	if err := handlers.ValidateConfig(); err != nil {
@@ -123,6 +130,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Post("/login", handlers.Login(getDB))
 			r.Post("/register", handlers.Register(getDB))
 			r.Get("/invitations/lookup", handlers.LookupInvitation(getDB))
+			r.Get("/platform-invitations/lookup", handlers.LookupPlatformInvitation(getDB))
+			r.Get("/password-reset/lookup", handlers.LookupPasswordReset(getDB))
+			r.Post("/password-reset", handlers.ResetPasswordWithLink(getDB))
 		})
 		r.Group(func(r chi.Router) {
 			// The web app asks for a new access token every few minutes.
@@ -141,6 +151,41 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Get("/me/overview", handlers.Overview(getDB))
 			r.Post("/organizations", handlers.CreateOrganization(getDB))
 			r.With(handlers.RateLimit(20, time.Minute)).Post("/invitations/accept", handlers.AcceptInvitation(getDB))
+			r.With(handlers.RateLimit(20, time.Minute)).Post("/platform-invitations/accept", handlers.AcceptPlatformInvitation(getDB))
+		})
+
+		// The instance admin area. No organization; the rights are checked
+		// in the database on every request.
+		r.Route("/admin", func(r chi.Router) {
+			r.Use(handlers.AuthMiddleware)
+
+			// User managers and full instance admins.
+			r.Group(func(r chi.Router) {
+				r.Use(handlers.RequireInstanceAdmin(getDB, models.AdminLevelUsers))
+				r.Get("/overview", handlers.AdminOverview(getDB))
+				r.Get("/users", handlers.AdminListUsers(getDB))
+				// Changing is_instance_admin or is_user_manager needs the full level, checked in the handler.
+				r.Put("/users/{id}/rights", handlers.AdminSetUserRights(getDB))
+				r.Post("/users/{id}/password-link", handlers.AdminPasswordLink(getDB))
+				r.Post("/users/{id}/logout", handlers.AdminLogoutUser(getDB))
+				r.Post("/users/{id}/disable", handlers.AdminDisableUser(getDB))
+				r.Post("/users/{id}/enable", handlers.AdminEnableUser(getDB))
+				r.Get("/platform-invitations", handlers.AdminListInvitations(getDB))
+				r.Post("/platform-invitations", handlers.AdminCreateInvitation(getDB))
+				r.Delete("/platform-invitations/{id}", handlers.AdminRevokeInvitation(getDB))
+				r.Get("/organizations", handlers.AdminListOrganizations(getDB))
+				r.Get("/events", handlers.AdminListEvents(getDB))
+			})
+
+			// Full instance admins only.
+			r.Group(func(r chi.Router) {
+				r.Use(handlers.RequireInstanceAdmin(getDB, models.AdminLevelFull))
+				r.Delete("/users/{id}", handlers.AdminDeleteUser(getDB))
+				r.Put("/organizations/{id}/owner", handlers.AdminSetOwner(getDB))
+				r.Delete("/organizations/{id}", handlers.AdminDeleteOrganization(getDB))
+				r.Get("/settings", handlers.AdminGetSettings(getDB))
+				r.Put("/settings", handlers.AdminUpdateSettings(getDB))
+			})
 		})
 
 		// Inside the organization named by the X-Organization-ID header. The
@@ -157,6 +202,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Get("/materials/{id}", handlers.GetMaterial(getDB))
 			r.Get("/materials/{id}/links", handlers.GetMaterialLinks(getDB))
 			r.Get("/material-groups", handlers.GetMaterialGroups(getDB))
+			r.Get("/collections", handlers.GetCollections(getDB))
+			r.Get("/materials/{id}/photos", handlers.GetMaterialPhotos(getDB))
+			r.Get("/photos/{id}", handlers.GetPhoto(getDB))
 			r.Get("/statistics", handlers.GetStatistics(getDB))
 			r.Get("/export/pdf", handlers.ExportPDF(getDB))
 			// Admins remove others; everyone may remove themselves (leave).
@@ -175,6 +223,8 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Post("/materials/{id}/checks", handlers.AddCheck(getDB))
 				r.Post("/scans", handlers.ScanCheck(getDB))
 				r.Post("/import/csv", handlers.ImportCSV(getDB))
+				r.Post("/checks/photo", handlers.UploadCheckPhoto(getDB))
+				r.Delete("/photos/{id}", handlers.DeletePhoto(getDB))
 
 				r.Post("/material-groups", handlers.CreateMaterialGroup(getDB))
 				r.Delete("/material-groups/{group_id}", handlers.DeleteMaterialGroup(getDB))
@@ -190,6 +240,11 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Post("/material-types", handlers.CreateMaterialType(getDB))
 				r.Put("/material-types/{id}", handlers.UpdateMaterialType(getDB))
 				r.Delete("/material-types/{id}", handlers.DeleteMaterialType(getDB))
+
+				r.Post("/collections", handlers.CreateCollection(getDB))
+				r.Post("/collections/order", handlers.OrderCollections(getDB))
+				r.Put("/collections/{id}", handlers.UpdateCollection(getDB))
+				r.Delete("/collections/{id}", handlers.DeleteCollection(getDB))
 
 				r.Patch("/organization", handlers.UpdateOrganization(getDB))
 				r.Get("/members", handlers.ListMembers(getDB))

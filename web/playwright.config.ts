@@ -47,6 +47,8 @@ export default defineConfig({
       DB_SOURCE: database,
       JWT_SECRET: 'e2e-secret-with-at-least-32-characters',
       ALLOW_REGISTRATION: 'true',
+      // The tests register many accounts from one address.
+      RATE_LIMITS: 'off',
       FRONTEND_DIR: '../web/dist',
       EXPORT_DIR: '../web/test-results/export',
       IMPORT_DIR: '../web/test-results/input',

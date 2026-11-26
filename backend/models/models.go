@@ -16,6 +16,9 @@ type User struct {
 	Email           string `json:"email"`
 	Name            string `json:"name"`
 	IsInstanceAdmin bool   `json:"is_instance_admin"`
+	// IsUserManager may manage users and platform invitations in the admin
+	// area, but not the settings of the installation.
+	IsUserManager bool `json:"is_user_manager"`
 }
 
 // UserOrganization is an organization as seen by one of its members.
@@ -144,6 +147,9 @@ type Check struct {
 	Note string `json:"note,omitempty"`
 	// Repair marks a passed inspection that documents a repair.
 	Repair bool `json:"repair,omitempty"`
+	// ClientID is the ID the client chose for the inspection, if any. It
+	// ties a photo that waited on the device to its inspection.
+	ClientID string `json:"client_id,omitempty"`
 }
 
 type MaterialSummary struct {
@@ -164,6 +170,9 @@ type MaterialSummary struct {
 	OrganizationID   int        `json:"organization_id"`
 	HasLinks         bool       `json:"has_links"`
 	GroupID          *int       `json:"group_id,omitempty"`
+	// CollectionID is the collection the gear is in, nil for none.
+	CollectionID   *int   `json:"collection_id,omitempty"`
+	CollectionName string `json:"collection_name,omitempty"`
 }
 
 type MaterialDetail struct {
@@ -212,4 +221,217 @@ type MaterialGroupMember struct {
 	GroupID        int       `json:"group_id"`
 	JoinedAt       time.Time `json:"joined_at"`
 	OrganizationID int       `json:"organization_id"`
+}
+
+// Collection is an area the gear of an organization is split into, e.g. a
+// high ropes course. A piece of gear is in at most one.
+type Collection struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	// Color is "#rrggbb" or empty.
+	Color          string    `json:"color"`
+	Position       int       `json:"position"`
+	CreatedAt      time.Time `json:"created_at"`
+	OrganizationID int       `json:"organization_id"`
+	// MaterialCount counts the gear in it, active or not.
+	MaterialCount int `json:"material_count"`
+}
+
+// CheckPhoto describes the photo of an inspection. The image itself is
+// served by GET /api/photos/{id}.
+type CheckPhoto struct {
+	ID          int       `json:"id"`
+	CheckID     int       `json:"check_id"`
+	ContentType string    `json:"content_type"`
+	SizeBytes   int       `json:"size_bytes"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+// --- instance admin area ---------------------------------------------------
+
+// Admin levels as /me reports them in "admin_level".
+const (
+	AdminLevelNone  = ""
+	AdminLevelUsers = "users" // is_user_manager
+	AdminLevelFull  = "full"  // is_instance_admin
+)
+
+// AdminUser is a user as the admin area lists them.
+type AdminUser struct {
+	ID                     int        `json:"id"`
+	Email                  string     `json:"email"`
+	Name                   string     `json:"name"`
+	CreatedAt              time.Time  `json:"created_at"`
+	LastLoginAt            *time.Time `json:"last_login_at,omitempty"`
+	DisabledAt             *time.Time `json:"disabled_at,omitempty"`
+	IsInstanceAdmin        bool       `json:"is_instance_admin"`
+	IsUserManager          bool       `json:"is_user_manager"`
+	CanCreateOrganizations bool       `json:"can_create_organizations"`
+	// MaxOrganizations limits the organizations the user owns. Nil for no limit.
+	MaxOrganizations   *int `json:"max_organizations"`
+	Organizations      int  `json:"organizations"`
+	OwnedOrganizations int  `json:"owned_organizations"`
+	// HighestRole is the user's highest role in any organization, or empty.
+	HighestRole string `json:"highest_role"`
+}
+
+// UserRights are the instance-wide rights of a user, set as a whole.
+type UserRights struct {
+	IsInstanceAdmin        bool `json:"is_instance_admin"`
+	IsUserManager          bool `json:"is_user_manager"`
+	CanCreateOrganizations bool `json:"can_create_organizations"`
+	MaxOrganizations       *int `json:"max_organizations"`
+}
+
+// PlatformInvitation lets one person register without joining an organization.
+type PlatformInvitation struct {
+	ID                     int        `json:"id"`
+	CanCreateOrganizations bool       `json:"can_create_organizations"`
+	Email                  string     `json:"email"`
+	Note                   string     `json:"note"`
+	CreatedByName          string     `json:"created_by_name"`
+	CreatedAt              time.Time  `json:"created_at"`
+	ExpiresAt              time.Time  `json:"expires_at"`
+	RedeemedByName         string     `json:"redeemed_by_name"`
+	RedeemedAt             *time.Time `json:"redeemed_at,omitempty"`
+	RevokedAt              *time.Time `json:"revoked_at,omitempty"`
+	// Status is "open", "redeemed", "revoked" or "expired".
+	Status string `json:"status"`
+	// Token is only set in the response that creates the invitation.
+	Token string `json:"token,omitempty"`
+}
+
+// PlatformInvitationInfo is what the public lookup of a platform invitation tells.
+type PlatformInvitationInfo struct {
+	Email                  string    `json:"email"`
+	CanCreateOrganizations bool      `json:"can_create_organizations"`
+	ExpiresAt              time.Time `json:"expires_at"`
+}
+
+// PasswordLink is a one-time link to set a new password.
+type PasswordLink struct {
+	Token     string    `json:"token"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// PasswordResetInfo is what the public lookup of a password link tells.
+type PasswordResetInfo struct {
+	Email string `json:"email"`
+	Name  string `json:"name"`
+}
+
+// AdminOrganization is an organization as the admin area lists it: key
+// numbers only, never gear or inspections.
+type AdminOrganization struct {
+	ID         int        `json:"id"`
+	Name       string     `json:"name"`
+	Color      string     `json:"color"`
+	CreatedAt  time.Time  `json:"created_at"`
+	OwnerNames []string   `json:"owner_names"`
+	Members    int        `json:"members"`
+	ActiveGear int        `json:"active_gear"`
+	Overdue    int        `json:"overdue"`
+	LastCheck  *time.Time `json:"last_check_at,omitempty"`
+}
+
+// AdminEvent is one entry of the admin log. Action is one of the
+// AdminAction constants.
+type AdminEvent struct {
+	ID                   int            `json:"id"`
+	CreatedAt            time.Time      `json:"created_at"`
+	ActorID              *int           `json:"actor_id,omitempty"`
+	ActorName            string         `json:"actor_name"`
+	Action               string         `json:"action"`
+	TargetUserID         *int           `json:"target_user_id,omitempty"`
+	TargetOrganizationID *int           `json:"target_organization_id,omitempty"`
+	TargetName           string         `json:"target_name"`
+	Details              map[string]any `json:"details"`
+}
+
+// Actions in the admin log.
+const (
+	AdminActionUserRights         = "user.rights"
+	AdminActionUserDisable        = "user.disable"
+	AdminActionUserEnable         = "user.enable"
+	AdminActionUserDelete         = "user.delete"
+	AdminActionUserLogout         = "user.logout"
+	AdminActionUserPasswordLink   = "user.password_link"
+	AdminActionInvitationCreate   = "platform_invitation.create"
+	AdminActionInvitationRevoke   = "platform_invitation.revoke"
+	AdminActionInvitationRedeem   = "platform_invitation.redeem"
+	AdminActionOrganizationDelete = "organization.delete"
+	AdminActionOrganizationOwner  = "organization.owner"
+	AdminActionSettingsUpdate     = "settings.update"
+)
+
+// Who may create organizations, see InstanceSettings.OrganizationCreation.
+const (
+	OrganizationCreationEveryone  = "everyone"
+	OrganizationCreationPermitted = "permitted"
+	OrganizationCreationAdmins    = "admins"
+)
+
+// InstanceSettings can be changed at runtime in the admin area.
+type InstanceSettings struct {
+	RegistrationOpen bool `json:"registration_open"`
+	// RegistrationLockedByEnv is true when ALLOW_REGISTRATION is set in the
+	// environment. It then decides registration_open, which cannot be changed.
+	RegistrationLockedByEnv bool `json:"registration_locked_by_env"`
+	// OrganizationCreation is "everyone", "permitted" (users with
+	// can_create_organizations) or "admins" (instance admins only).
+	OrganizationCreation          string `json:"organization_creation"`
+	DefaultCanCreateOrganizations bool   `json:"default_can_create_organizations"`
+	DefaultMaxOrganizations       *int   `json:"default_max_organizations"`
+	// Notice is shown to every signed-in user as a banner. Empty for none.
+	Notice string `json:"notice"`
+}
+
+// InstanceCounts are totals across the installation.
+type InstanceCounts struct {
+	Users         int `json:"users"`
+	Organizations int `json:"organizations"`
+	Gear          int `json:"gear"`
+	Checks        int `json:"checks"`
+}
+
+// WeekCount is the number of inspections in the week starting on Week (a Monday, "YYYY-MM-DD").
+type WeekCount struct {
+	Week  string `json:"week"`
+	Count int    `json:"count"`
+}
+
+// NamedOrganization is an organization in a list of the overview.
+type NamedOrganization struct {
+	ID        int        `json:"id"`
+	Name      string     `json:"name"`
+	Checks30d int        `json:"checks_30d,omitempty"`
+	LastCheck *time.Time `json:"last_check_at,omitempty"`
+}
+
+// NamedUser is a user in a list of the overview.
+type NamedUser struct {
+	ID    int    `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+// InstanceSystem describes the running server.
+type InstanceSystem struct {
+	Version       string     `json:"version"`
+	DatabaseBytes int64      `json:"database_bytes"`
+	LastBackupAt  *time.Time `json:"last_backup_at,omitempty"`
+}
+
+// InstanceOverview is the start page of the admin area.
+type InstanceOverview struct {
+	Totals        InstanceCounts `json:"totals"`
+	Last30Days    InstanceCounts `json:"last_30_days"`
+	ChecksPerWeek []WeekCount    `json:"checks_per_week"`
+	// MostActive are the organizations with the most inspections in 30 days.
+	MostActive               []NamedOrganization `json:"most_active"`
+	WithoutOwner             []NamedOrganization `json:"without_owner"`
+	Inactive                 []NamedOrganization `json:"inactive"`
+	UsersWithoutOrganization []NamedUser         `json:"users_without_organization"`
+	OpenInvitations          int                 `json:"open_invitations"`
+	System                   InstanceSystem      `json:"system"`
 }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { searchMaterials, type MaterialSearch } from '../../api'
 import { signal } from '../../feedback'
 import { materialName } from '../../format'
-import { useDebounced, useMaterialTypes } from '../../hooks'
+import { useCollections, useDebounced, useMaterialTypes } from '../../hooks'
 import { link, navigate, useRouteQuery } from '../../route'
 import { searchText } from '../../searchText'
 import { ScanDialog } from '../../scan/ScanDialog'
@@ -128,6 +128,7 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const { can, path, organization } = useSession()
   const canEdit = can('inspector')
   const types = useMaterialTypes()
+  const collections = useCollections()
   const query = useRouteQuery()
   const snackbar = useSnackbar()
   const withNfc = nfcSupported()
@@ -184,8 +185,9 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const debounced = useDebounced(trimmed, 300)
   const q = instant === trimmed ? trimmed : debounced
   const search = useMemo<MaterialSearch>(() => {
-    const { status, typeId, due } = filters
+    const { status, typeId, due, collection } = filters
     return {
+      collection: collection ?? undefined,
       q: q || undefined,
       // Overdue and due soon only exist for gear in use.
       active: due !== null ? true : status === 'all' ? undefined : status === 'active',
@@ -385,9 +387,19 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const items = sorted
   const searching = result?.key !== key && !failed
   const filtered =
-    Boolean(q) || filters.status !== 'active' || filters.typeId !== null || filters.due !== null
+    Boolean(q) ||
+    filters.status !== 'active' ||
+    filters.typeId !== null ||
+    filters.due !== null ||
+    filters.collection !== null
   const dueDays = typeof filters.due === 'number' ? filters.due : DUE_SOON_DAYS
   const typeName = filters.typeId !== null ? typeById.get(filters.typeId)?.name : undefined
+  const collectionName =
+    filters.collection === 'none'
+      ? 'Ohne Sammlung'
+      : filters.collection !== null
+        ? (collections?.find((c) => c.id === filters.collection)?.name ?? 'Sammlung')
+        : undefined
   const count = items && !searching ? `${result?.more ? '> ' : ''}${items.length}` : null
 
   return (
@@ -543,6 +555,39 @@ export function GearList({ selectedId, split = false }: GearListProps) {
               <MenuChip {...props} label={typeName ?? 'Alle Typen'} selected={filters.typeId !== null} prefix="Materialtyp" />
             )}
           />
+          {(collections?.length || filters.collection !== null) && (
+            <Menu
+              label="Sammlung"
+              items={[
+                {
+                  key: 'all',
+                  label: 'Alle Sammlungen',
+                  selected: filters.collection === null,
+                  onSelect: () => update({ collection: null }),
+                },
+                ...(collections ?? []).map((c) => ({
+                  key: String(c.id),
+                  label: c.name,
+                  selected: filters.collection === c.id,
+                  onSelect: () => update({ collection: c.id }),
+                })),
+                {
+                  key: 'none',
+                  label: 'Ohne Sammlung',
+                  selected: filters.collection === 'none',
+                  onSelect: () => update({ collection: 'none' }),
+                },
+              ]}
+              trigger={(props) => (
+                <MenuChip
+                  {...props}
+                  label={collectionName ?? 'Alle Sammlungen'}
+                  selected={filters.collection !== null}
+                  prefix="Sammlung"
+                />
+              )}
+            />
+          )}
           {filtered && (
             <Chip variant="assist" label="Zurücksetzen" icon="close" onClick={() => setFilters(defaultFilters)} />
           )}
@@ -627,6 +672,7 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           types={types}
           material={null}
           initialTag={creating}
+          initialCollectionId={typeof filters.collection === 'number' ? filters.collection : undefined}
           sound
           onClose={() => setCreating(null)}
           onSaved={(material) => {
@@ -674,7 +720,7 @@ interface GearRowProps {
   selected: boolean
 }
 
-/** One piece of gear: status icon, name, and status word · type · tag · last inspection. */
+/** One piece of gear: status icon, name, and status word · type · collection · tag · last inspection. */
 function GearRow({ material, type, href, selected }: GearRowProps) {
   const status = gearStatus(material, type)
   return (
@@ -688,6 +734,7 @@ function GearRow({ material, type, href, selected }: GearRowProps) {
           {statusWord(status, Boolean(material.last_check_date))}
         </StateWord>,
         material.material_type_name,
+        material.collection_name,
         material.alt_name && material.tag_id && <span className="gear-mono">{material.tag_id}</span>,
         material.last_check_date && formatDay(material.last_check_date),
       )}
@@ -751,7 +798,7 @@ function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHr
     )
   }
 
-  if (filters.due !== null && !query && filters.typeId === null) {
+  if (filters.due !== null && !query && filters.typeId === null && filters.collection === null) {
     return (
       <EmptyState
         icon="task-alt"

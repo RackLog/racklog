@@ -18,7 +18,9 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=${TRAEFIK_NETWORK:-proxy}"
-      - "traefik.http.routers.racklog.rule=Host(`${RACKLOG_DOMAIN:?set RACKLOG_DOMAIN in .env}`)"
+      # RACKLOG_DOMAIN_ALIAS keeps a second domain serving the same RackLog,
+      # for example the old one after a move. Unset, both are the same.
+      - "traefik.http.routers.racklog.rule=Host(`${RACKLOG_DOMAIN:?set RACKLOG_DOMAIN in .env}`) || Host(`${RACKLOG_DOMAIN_ALIAS:-${RACKLOG_DOMAIN}}`)"
       - "traefik.http.routers.racklog.entrypoints=websecure"
       - "traefik.http.routers.racklog.tls=true"
       - "traefik.http.routers.racklog.tls.certresolver=${TRAEFIK_CERTRESOLVER:-myresolver}"
