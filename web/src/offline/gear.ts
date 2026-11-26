@@ -2,6 +2,7 @@
 // server. Without a connection, searches and scans are answered from it.
 
 import { nextCheckDate } from '../format'
+import { matchesSearch, searchWords } from '../searchText'
 import type { MaterialDetail, MaterialSummary, MaterialType } from '../types'
 import { GEAR, read, write } from './db'
 
@@ -40,14 +41,14 @@ export function searchLocally(
   search: LocalSearch,
   types: MaterialType[] | undefined,
 ): MaterialSummary[] {
-  const q = search.q?.trim().toLowerCase()
+  const words = searchWords(search.q ?? '')
   const tag = search.tagId?.trim().toLowerCase()
   const typeById = new Map(types?.map((t) => [t.id, t]))
   const now = Date.now()
 
   const found = items.filter((m) => {
     if (tag && m.tag_id.toLowerCase() !== tag) return false
-    if (q && !m.tag_id.toLowerCase().includes(q) && !m.alt_name.toLowerCase().includes(q)) return false
+    if (!matchesSearch(words, m.tag_id, m.alt_name)) return false
     if (search.active !== undefined && m.active !== search.active) return false
     if (search.materialTypeId !== undefined && m.material_type_id !== search.materialTypeId) return false
     if (search.overdue && !(m.active && m.is_overdue)) return false

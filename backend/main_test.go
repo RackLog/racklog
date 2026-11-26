@@ -18,7 +18,9 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -625,6 +627,48 @@ func TestMaterialsWithoutTag(t *testing.T) {
 	wantStatus(t, "bulk update", http.StatusOK, call(t, http.MethodPost, "/materials/bulk-update", bulk, &result))
 	if result["updated_count"] != float64(2) {
 		t.Errorf("want 2 updated materials, got %v", result["updated_count"])
+	}
+}
+
+func TestSearchIgnoresCaseSeparatorsAndWordOrder(t *testing.T) {
+	mt := createType(t, "Search type", 365)
+	create := func(tagID, name string) int {
+		t.Helper()
+		var created models.MaterialDetail
+		body := map[string]any{"tag_id": tagID, "alt_name": name, "material_type_id": mt.ID}
+		wantStatus(t, "create "+name, http.StatusCreated, call(t, http.MethodPost, "/materials", body, &created))
+		return created.ID
+	}
+	rope := create("SRCH-04:A2:3B", "Kletterseil 12 rot")
+	sling := create("SRCH-99_ZZ", "Bandschlinge 120cm")
+
+	tests := []struct {
+		q    string
+		want []int
+	}{
+		{"kletterseil12", []int{rope}},
+		{"KLETTER SEIL", []int{rope}},
+		{"rot 12 seil", []int{rope}},
+		{"srch04a23b", []int{rope}},
+		{"srch 04-a2", []int{rope}},
+		{"SRCH99ZZ", []int{sling}},
+		{"band-schlinge", []int{sling}},
+		{"srch 12", []int{sling, rope}},
+		{"srch", []int{sling, rope}},
+		{"seil blau", []int{}},
+		{"100%", []int{}},
+	}
+	for _, tt := range tests {
+		var found []models.MaterialSummary
+		path := "/materials?material_type_id=" + strconv.Itoa(mt.ID) + "&q=" + url.QueryEscape(tt.q)
+		wantStatus(t, "search "+tt.q, http.StatusOK, call(t, http.MethodGet, path, nil, &found))
+		got := make([]int, 0, len(found))
+		for _, m := range found {
+			got = append(got, m.ID)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("search %q: want gear %v, got %v", tt.q, tt.want, got)
+		}
 	}
 }
 

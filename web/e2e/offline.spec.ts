@@ -50,6 +50,12 @@ test('opens without a connection and lists the stored gear', async ({ context, p
     await expect(page.getByText(opened.tag)).toHaveCount(0)
   })
 
+  await test.step('the search ignores case and separators, like the server', async () => {
+    await page.getByLabel('Material suchen').fill(opened.tag.toLowerCase().replaceAll('-', '').slice(-9))
+    await expect(page.getByText(opened.tag).first()).toBeVisible()
+    await expect(page.getByText(unopened.tag)).toHaveCount(0)
+  })
+
   await test.step('the overdue filter works on the device', async () => {
     await page.goto(`${gearList(account)}?ueberfaellig=1`)
     await expect(page.getByRole('button', { name: 'Überfällig' })).toHaveAttribute('aria-pressed', 'true')

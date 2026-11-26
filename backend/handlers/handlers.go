@@ -24,6 +24,41 @@ import (
 	"github.com/jung-kurt/gofpdf"
 )
 
+// searchSeparators are dropped from both sides of a search, with all
+// whitespace: "AB-12", "ab 12" and "04:A2" are found as "ab12" and "04a2".
+// The offline search of the web app (web/src/searchText.ts) follows the same rule.
+const searchSeparators = "-_.:/"
+
+// The most words of one search that are looked for; more only cost time.
+const maxSearchWords = 8
+
+// searchWords splits a search text at whitespace and drops the separators
+// from each word. Words that are only separators are left out.
+func searchWords(text string) []string {
+	words := make([]string, 0)
+	for _, field := range strings.Fields(text) {
+		word := strings.Map(func(r rune) rune {
+			if strings.ContainsRune(searchSeparators, r) {
+				return -1
+			}
+			return r
+		}, field)
+		if word == "" {
+			continue
+		}
+		words = append(words, word)
+		if len(words) == maxSearchWords {
+			break
+		}
+	}
+	return words
+}
+
+// searchTextSQL is the column in lower case without whitespace and separators.
+func searchTextSQL(column string) string {
+	return fmt.Sprintf(`regexp_replace(LOWER(COALESCE(%s, '')), '[\s_.:/-]+', '', 'g')`, column)
+}
+
 func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
@@ -53,11 +88,13 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
-		if search := strings.TrimSpace(queryParams.Get("q")); search != "" {
-			like := "%" + strings.ToLower(search) + "%"
-			conditions = append(conditions, fmt.Sprintf("(LOWER(COALESCE(m.tag_id, '')) LIKE $%d OR LOWER(COALESCE(m.alt_name, '')) LIKE $%d)", argCount, argCount+1))
-			args = append(args, like, like)
-			argCount += 2
+		// Every word has to occur in the tag ID or in the name, in any order
+		// and whatever the case or the separators: "seil12" finds "Seil 12".
+		for _, word := range searchWords(queryParams.Get("q")) {
+			conditions = append(conditions, fmt.Sprintf("(strpos(%s, LOWER($%d)) > 0 OR strpos(%s, LOWER($%d)) > 0)",
+				searchTextSQL("m.tag_id"), argCount, searchTextSQL("m.alt_name"), argCount))
+			args = append(args, word)
+			argCount++
 		}
 
 		if activeParam := strings.TrimSpace(queryParams.Get("active")); activeParam != "" {

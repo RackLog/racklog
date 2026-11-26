@@ -5,6 +5,7 @@ import { signal } from '../../feedback'
 import { materialName } from '../../format'
 import { useDebounced, useMaterialTypes } from '../../hooks'
 import { link, navigate, useRouteQuery } from '../../route'
+import { searchText } from '../../searchText'
 import { ScanDialog } from '../../scan/ScanDialog'
 import { nfcSupported, watchNfcTags } from '../../scanner'
 import { useSession } from '../../session'
@@ -219,7 +220,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
         if (cancelled) return
         setResult({ key, ...page })
         setFailed(false)
-        // A scan or a typed tag ID that names exactly one piece opens it.
+        // A scan or a typed tag ID that names exactly one piece opens it;
+        // like the search, whatever the case or the separators.
         const asked = wanted.current
         const only = page.items.length === 1 ? page.items[0] : null
         if (
@@ -228,7 +230,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           only &&
           asked.toLowerCase() === q.toLowerCase() &&
           typed.current.toLowerCase() === q.toLowerCase() &&
-          only.tag_id.toLowerCase() === q.toLowerCase()
+          searchText(q) !== '' &&
+          searchText(only.tag_id) === searchText(q)
         ) {
           wanted.current = null
           openPiece(only.id)
