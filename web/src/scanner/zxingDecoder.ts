@@ -1,3 +1,4 @@
+import { rememberedCodes } from './codes'
 import type { Decoded, Decoder } from './types'
 import type { DecodeRequest, DecodeResponse } from './zxing.worker'
 
@@ -11,6 +12,7 @@ export function createZxingDecoder(): Decoder {
   const worker = new Worker(new URL('./zxing.worker.ts', import.meta.url), { type: 'module' })
   const pending = new Map<number, Pending>()
   let nextId = 1
+  let codes = rememberedCodes()
 
   function failAll(error: Error) {
     for (const request of pending.values()) request.reject(error)
@@ -32,10 +34,13 @@ export function createZxingDecoder(): Decoder {
       return new Promise((resolve, reject) => {
         const id = nextId++
         pending.set(id, { resolve, reject })
-        const request: DecodeRequest = { id, image, effort }
+        const request: DecodeRequest = { id, image, effort, codes }
         // Hand the pixels over instead of copying them.
         worker.postMessage(request, [image.data.buffer])
       })
+    },
+    setCodes(next) {
+      codes = next
     },
     dispose() {
       worker.terminate()

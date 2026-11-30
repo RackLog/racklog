@@ -1,3 +1,5 @@
+import type { CodeSet } from './codes'
+
 /** A point in an image, as fractions of its width and height (0 to 1). */
 export interface Point {
   x: number
@@ -38,6 +40,8 @@ export type Effort = { kind: 'photo' } | { kind: 'frame'; attempt: number }
  */
 export interface Decoder {
   decode(image: ImageData, effort?: Effort): Promise<Decoded>
+  /** The kinds of code to look for from the next image on. */
+  setCodes(codes: CodeSet): void
   /** Frees workers and other resources. */
   dispose(): void
 }

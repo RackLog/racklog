@@ -4,13 +4,16 @@ import {
   createDecoder,
   decodePhoto,
   openCamera,
+  rememberCodes,
+  rememberedCodes,
   SCAN_AREA,
   startScanning,
   type Camera,
   type CameraErrorKind,
+  type CodeSet,
   type Decoder,
 } from '../scanner'
-import { Button, buttonClass, Icon, IconButton, LoadingIndicator, Notice } from '../ui'
+import { Button, buttonClass, Chip, Icon, IconButton, LoadingIndicator, Notice } from '../ui'
 import { useCameraSwitch } from './cameraChoice'
 import { ScanSurface } from './ScanSurface'
 import { sightText, useSight } from './sight'
@@ -31,8 +34,9 @@ export interface ScanDialogProps {
 }
 
 /**
- * Reads a QR or Data Matrix code with the camera, full screen on phones.
- * Where the live camera is not available, a photo of the code works too.
+ * Reads a QR or Data Matrix code with the camera, full screen on phones, and
+ * linear barcodes too when switched on. Where the live camera is not
+ * available, a photo of the code works too.
  */
 export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -49,6 +53,7 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
   const [torch, setTorch] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoError, setPhotoError] = useState(false)
+  const [codes, setCodes] = useState<CodeSet>(rememberedCodes)
   const { sight, onSight, clear: clearSight } = useSight(videoRef)
 
   useEffect(() => {
@@ -132,6 +137,13 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
     void camera?.setTorch(on)
   }
 
+  function toggleLinear() {
+    const next: CodeSet = codes === '2d' ? '2d+1d' : '2d'
+    setCodes(next)
+    rememberCodes(next)
+    decoderRef.current?.setCodes(next)
+  }
+
   async function readPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     // Allow choosing the same photo again.
@@ -208,6 +220,15 @@ export function ScanDialog({ onResult, onClose, extra }: ScanDialogProps) {
               <IconButton icon="add" label="Mehr zoomen" onClick={() => changeZoom(zoom + zoomStep)} />
             </div>
           )}
+          <div className="scanner-codes">
+            <Chip
+              variant="filter"
+              icon="barcode"
+              label="Auch Strichcodes (1D)"
+              selected={codes === '2d+1d'}
+              onClick={toggleLinear}
+            />
+          </div>
           <div className="scanner-actions">
             {canSwitch && (
               <IconButton

@@ -5,6 +5,7 @@
 import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { grayImage, sharpen, thinAndSmooth, toGray } from './enhance'
+import type { CodeSet } from './codes'
 import type { Decoded, Effort, Point } from './types'
 
 // Serve the WebAssembly file from this app. The library's default is a CDN,
@@ -15,9 +16,25 @@ prepareZXingModule({
   },
 })
 
+type Formats = NonNullable<ReaderOptions['formats']>
+
+// The codes found on PPE. Fewer formats means faster and fewer misreads.
+const matrixFormats: Formats = ['QRCode', 'MicroQRCode', 'RMQRCode', 'DataMatrix']
+
+// The linear barcodes found on labels of shops and inventory systems. The
+// rarer ones (Telepen, PZN, film edges) are left out: they mostly misread.
+const linearFormats: Formats = [
+  'Code128',
+  'Code39',
+  'Code93',
+  'Codabar',
+  'ITF',
+  'EANUPC',
+  'DataBar',
+]
+
 const base: ReaderOptions = {
-  // The codes found on PPE. Fewer formats means faster and fewer misreads.
-  formats: ['QRCode', 'MicroQRCode', 'RMQRCode', 'DataMatrix'],
+  formats: matrixFormats,
   tryHarder: true,
   tryRotate: true,
   tryInvert: true,
@@ -31,13 +48,23 @@ const base: ReaderOptions = {
 // The two ways the reader separates light from dark. "histogram" uses one
 // threshold for the whole image and is what reads small or slightly blurred
 // codes; "local" adapts to its surroundings and copes with uneven lighting.
-const histogram: ReaderOptions = { ...base, binarizer: 'GlobalHistogram' }
-const local: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
+let histogram: ReaderOptions = { ...base, binarizer: 'GlobalHistogram' }
+let local: ReaderOptions = { ...base, binarizer: 'LocalAverage' }
+let currentCodes: CodeSet = '2d'
+
+function applyCodes(codes: CodeSet) {
+  if (codes === currentCodes) return
+  currentCodes = codes
+  const formats = codes === '2d+1d' ? [...matrixFormats, ...linearFormats] : matrixFormats
+  histogram = { ...histogram, formats }
+  local = { ...local, formats }
+}
 
 export interface DecodeRequest {
   id: number
   image: ImageData
   effort: Effort
+  codes: CodeSet
 }
 
 export interface DecodeResponse {
@@ -165,7 +192,8 @@ function decodePhoto(image: ImageData): Promise<Decoded> {
 }
 
 self.addEventListener('message', (event: MessageEvent<DecodeRequest>) => {
-  const { id, image, effort } = event.data
+  const { id, image, effort, codes } = event.data
+  applyCodes(codes)
   const reply = (response: DecodeResponse) => self.postMessage(response)
 
   const work = effort.kind === 'frame' ? decodeFrame(image) : decodePhoto(image)

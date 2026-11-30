@@ -1,6 +1,6 @@
-// Tag scanning: camera codes (QR, Data Matrix) and NFC. This folder has no
-// dependency on React or the rest of the app, so it can become its own
-// package later.
+// Tag scanning: camera codes (QR, Data Matrix, optionally linear barcodes)
+// and NFC. This folder has no dependency on React or the rest of the app, so
+// it can become its own package later.
 
 export {
   CameraError,
@@ -14,6 +14,7 @@ export {
   type OpenCameraOptions,
   type ZoomRange,
 } from './camera'
+export { rememberCodes, rememberedCodes, type CodeSet } from './codes'
 export { createDecoder } from './decoder'
 export { decodePhoto, SCAN_AREA } from './frame'
 export { nfcSupported, normalizeSerialNumber, readNfcTag, watchNfcTags } from './nfc'
