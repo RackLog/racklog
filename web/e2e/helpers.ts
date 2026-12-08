@@ -19,8 +19,11 @@ export interface Gear {
 
 let counter = 0
 
-/** A string no earlier test or run has used. */
-export const unique = (prefix: string): string => `${prefix}-${Date.now()}-${++counter}`
+/**
+ * A string no earlier test or run has used. The process ID tells parallel
+ * workers apart, which may start counting in the same millisecond.
+ */
+export const unique = (prefix: string): string => `${prefix}-${Date.now()}-${process.pid}-${++counter}`
 
 async function call<T>(
   request: APIRequestContext,

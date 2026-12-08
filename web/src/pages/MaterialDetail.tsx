@@ -34,6 +34,7 @@ import { CheckSheet } from './gear/CheckSheet'
 import { CheckHistory, Fact, ProductFacts } from './gear/DetailParts'
 import { GearList } from './gear/GearList'
 import { GroupDialog } from './gear/GroupDialog'
+import { PartsSummary } from './gear/PartsSummary'
 import { loadGroupMates, recordChecks, targetOf, type GroupMate, type RecordOutcome, type RecordTarget } from './gear/groupCheck'
 import { complete, describeOutcome, recorded } from './gear/groupText'
 import { invalidateGearList } from './gear/listStore'
@@ -384,6 +385,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         )}
         {(!material.history_missing || checks.length > 0) && <CheckHistory checks={checks} />}
       </section>
+
+      {(!material.history_missing || checks.length > 0) && <PartsSummary type={type} checks={checks} />}
 
       {linked.length > 0 && (
         <section className="gear-section" aria-labelledby="gear-group-title">

@@ -8,11 +8,12 @@ import { PhotoThumb, PhotoViewer } from '../../photos/PhotoView'
 import { shrinkPhoto } from '../../photos/shrink'
 import { useSession } from '../../session'
 import type { CheckResult, MaterialDetail } from '../../types'
-import { Button, buttonClass, Icon, IconButton, Modal, Notice, Skeleton, TextField, type IconName } from '../../ui'
+import { Button, buttonClass, Chip, Icon, IconButton, Modal, Notice, Skeleton, TextField, type IconName } from '../../ui'
 import { loadGroupMates, recordChecks, targetOf } from './groupCheck'
 import { complete, describeOutcome, recorded, type GroupMate, type RecordOutcome, type RecordTarget } from './groupText'
 import { GroupDialog } from './GroupDialog'
 import { pieces } from './util'
+import './checkParts.css'
 
 /** What the inspector can record: one of the two results, or a repair, which is stored as a pass. */
 type Outcome = CheckResult | 'Repair'
@@ -78,8 +79,9 @@ const merge = (a: RecordOutcome, b: RecordOutcome): RecordOutcome => ({
  * a dialog that lists them and asks whether the result is for this piece
  * only or for the whole group. That question has no default either.
  *
- * Every inspection can carry a note. A repair needs one and is always for
- * this piece alone.
+ * Every inspection can carry a note. A repair needs one, unless it names
+ * the spare parts of the type that were replaced, and is always for this
+ * piece alone.
  *
  * Every inspection can also carry one photo, e.g. of the damage or the new
  * part. It belongs to the inspection of this piece only, also when the whole
@@ -92,11 +94,14 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
   const resultLabel = useId()
   const name = nameOf(material)
   const noteId = useId()
+  const partsLabel = useId()
   const [choice, setChoice] = useState<Outcome | null>(repairOnly ? 'Repair' : null)
   const repair = choice === 'Repair'
   const result: CheckResult | null = choice === null ? null : choice === 'Discarded' ? 'Discarded' : 'Passed'
   const [note, setNote] = useState('')
   const [missingNote, setMissingNote] = useState(false)
+  // IDs of the replaced parts. Kept when the choice changes, but only sent with a repair.
+  const [picked, setPicked] = useState<number[]>([])
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const [date, setDate] = useState(today())
   const [editDate, setEditDate] = useState(false)
@@ -135,6 +140,11 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // The type's spare parts in its order; copies stored by an older version have none.
+  const typeParts = types?.find((t) => t.id === material.material_type_id)?.parts ?? []
+  const replaced = repair ? typeParts.filter((p) => picked.includes(p.id)) : []
+  const offersParts = repair && typeParts.length > 0
+
   const mates = group?.mates ?? []
   const asksScope = mates.length > 0
 
@@ -145,7 +155,7 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
       choiceRefs.current[0]?.focus()
       return
     }
-    if (repair && !note.trim()) {
+    if (repair && !note.trim() && replaced.length === 0) {
       setMissingNote(true)
       noteRef.current?.focus()
       return
@@ -209,6 +219,7 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
         inspector: { id: me.user.id, name: me.user.name },
         note: note.trim() || undefined,
         repair,
+        parts: replaced.length > 0 ? replaced : undefined,
         onProgress: wholeGroup
           ? (done, all) => setProgress(`Speichere ${Math.min(done + 1, all)} von ${all} …`)
           : undefined,
@@ -370,12 +381,45 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
             </Button>
           </div>
         )}
+        {offersParts && (
+          <div className="field">
+            <span id={partsLabel} className="field-label">
+              Was wurde getauscht?
+            </span>
+            <div
+              className="check-parts"
+              role="group"
+              aria-labelledby={partsLabel}
+              aria-describedby={missingNote ? `${noteId}-note` : undefined}
+            >
+              {typeParts.map((part) => (
+                <Chip
+                  key={part.id}
+                  variant="filter"
+                  label={part.name}
+                  selected={picked.includes(part.id)}
+                  disabled={locked}
+                  onClick={() => {
+                    setPicked((now) =>
+                      now.includes(part.id) ? now.filter((id) => id !== part.id) : [...now, part.id],
+                    )
+                    setMissingNote(false)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {/* Only once a result is chosen: a field that is there when the sheet
             opens would take the focus and bring up the keyboard. */}
         {choice !== null && (
           <div className="field gear-sheet-note">
             <label htmlFor={noteId} className="field-label">
-              {repair ? 'Was wurde gemacht?' : discard ? 'Grund (optional)' : 'Notiz (optional)'}
+              {repair && replaced.length === 0
+                ? 'Was wurde gemacht?'
+                : discard
+                  ? 'Grund (optional)'
+                  : 'Notiz (optional)'}
             </label>
             <textarea
               ref={noteRef}
@@ -389,13 +433,15 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
                 setMissingNote(false)
               }}
               disabled={locked}
-              aria-required={repair}
+              aria-required={repair && replaced.length === 0}
               aria-invalid={missingNote ? true : undefined}
               aria-describedby={missingNote ? `${noteId}-note` : undefined}
             />
             {missingNote && (
               <p id={`${noteId}-note`} className="field-note field-error" role="alert">
-                Kurz festhalten, was instand gesetzt wurde
+                {offersParts
+                  ? 'Getauschtes Teil wählen oder kurz festhalten, was instand gesetzt wurde'
+                  : 'Kurz festhalten, was instand gesetzt wurde'}
               </p>
             )}
           </div>

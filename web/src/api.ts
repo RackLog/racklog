@@ -550,6 +550,10 @@ export async function addCheck(
     result: input.result,
     ...(input.note ? { note: input.note } : {}),
     ...(input.repair ? { repair: true } : {}),
+    // Parts only go with a repair; the server turns them down otherwise.
+    ...(input.repair && input.parts?.length
+      ? { parts: input.parts.map(({ id, name }) => ({ id, name })) }
+      : {}),
     // The moment of the inspection, not the moment it reaches the server.
     date: input.date ?? new Date().toISOString(),
     checked_by_name: context.inspector.name,
@@ -648,6 +652,9 @@ export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Prom
     result: check.result,
     note: check.note,
     repair: check.repair,
+    parts: check.parts?.map((p) => p.id),
+    // The names keep a part the type no longer has while this waited.
+    part_names: check.parts?.map((p) => p.name),
     date: check.date,
     client_id: check.client_id,
     sent_at: new Date().toISOString(),
@@ -723,7 +730,13 @@ export const mergeMaterialGroups = (sourceGroupId: number, targetGroupId: number
 export async function getStatistics(startDate: string, endDate: string): Promise<Statistics> {
   const params = new URLSearchParams({ start_date: startDate, end_date: endDate })
   const data = await api<{ [K in keyof Statistics]: Statistics[K] | null }>(`/statistics?${params}`)
-  return { summary: data.summary ?? [], detailed: data.detailed ?? [], open: data.open ?? [] }
+  return {
+    summary: data.summary ?? [],
+    detailed: data.detailed ?? [],
+    open: data.open ?? [],
+    repairs: data.repairs ?? [],
+    first_check_date: data.first_check_date ?? null,
+  }
 }
 
 /** What the PDF report contains. */
@@ -736,6 +749,8 @@ export interface PdfOptions {
   checked: boolean
   /** The gear in use that was not inspected in the range. */
   open: boolean
+  /** The gear repaired in the range, with how often and which parts. */
+  repairs?: boolean
 }
 
 /** Downloads the inspection report for the date range as a PDF. */
@@ -743,7 +758,7 @@ export async function exportPdf(startDate: string, endDate: string, title: strin
   const params = new URLSearchParams({ start_date: startDate, end_date: endDate, title })
   if (options.typeIds.length > 0) params.set('types', options.typeIds.join(','))
   if (options.collectionIds?.length) params.set('collections', options.collectionIds.join(','))
-  const sections = [options.checked && 'checked', options.open && 'open'].filter(Boolean)
+  const sections = [options.checked && 'checked', options.open && 'open', options.repairs && 'repairs'].filter(Boolean)
   params.set('sections', sections.join(',') || 'checked')
   return (await request(`/export/pdf?${params}`)).blob()
 }

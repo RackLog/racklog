@@ -77,6 +77,17 @@ type MaterialTypeRequest struct {
 	ProductURL        string   `json:"product_url" validate:"omitempty,url,max=500"`
 	// CatalogKey names the catalog entry this type was copied from.
 	CatalogKey string `json:"catalog_key" validate:"max=200"`
+	// Parts replaces the spare parts of the type. Absent (nil): the parts
+	// stay as they are. An empty list removes them all.
+	Parts []MaterialTypePartRequest `json:"parts" validate:"omitempty,max=50,dive"`
+}
+
+// MaterialTypePartRequest is one spare part in MaterialTypeRequest.Parts, in
+// the order the parts are listed.
+type MaterialTypePartRequest struct {
+	// ID of a part the type already has, to keep or rename it; 0 for a new one.
+	ID   int    `json:"id" validate:"min=0"`
+	Name string `json:"name" validate:"required,max=100"`
 }
 
 type CreateMaterialRequest struct {
@@ -116,11 +127,21 @@ type ToggleMaterialActiveRequest struct {
 type AddCheckRequest struct {
 	Date   string `json:"date"` // Flexible format
 	Result string `json:"result" validate:"required,oneof=Passed Discarded"`
-	// Note is what the inspector wrote down. A repair needs one.
+	// Note is what the inspector wrote down. A repair needs one, unless it
+	// names at least one replaced part.
 	Note string `json:"note"`
 	// Repair records a repair: a passed inspection that also brings gear
 	// that was discarded or deactivated back into use.
 	Repair bool `json:"repair"`
+	// Parts are the IDs of the spare parts of the gear's type replaced in a
+	// repair. Only with Repair. A repair with at least one part needs no note.
+	Parts []int `json:"parts"`
+	// PartNames are the names of Parts, index by index, as the client knew
+	// them. A part that no longer belongs to the gear's type, because it was
+	// removed or the gear changed its type while the inspection waited on a
+	// device, is then kept by its name. Optional; without it such a part is
+	// refused as before.
+	PartNames []string `json:"part_names"`
 	// ClientID makes the request safe to repeat: a second request with the
 	// same ID answers with the inspection the first one created.
 	ClientID string `json:"client_id" validate:"omitempty,uuid"`

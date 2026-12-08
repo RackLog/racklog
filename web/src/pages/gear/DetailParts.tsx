@@ -191,7 +191,9 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
                 </time>,
                 check.checked_by_name || 'Prüfer unbekannt',
               )}
-              note={check.note}
+              note={[check.repair && check.parts?.length ? `Getauscht: ${check.parts.join(', ')}` : '', check.note]
+                .filter(Boolean)
+                .join('\n')}
               action={
                 source && (
                   <PhotoThumb source={source} label={label} onOpen={() => setOpen({ source, label, photo })} />

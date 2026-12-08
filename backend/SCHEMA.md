@@ -135,6 +135,30 @@ at least two members; the API deletes a group that falls below that.
   CASCADE, `group_id` → `material_groups(id)` ON DELETE CASCADE, `joined_at`,
   UNIQUE `(material_id, group_id, organization_id)`
 
+### `material_type_parts`
+The spare parts of a material type, e.g. the parts of a SMART BELAY that can
+be replaced. Saved together with the type: `PUT /material-types/{id}` with a
+`parts` list replaces them, without it they stay.
+
+- `id` SERIAL PRIMARY KEY
+- `material_type_id` → `material_type(id)` ON DELETE CASCADE
+- `name` TEXT NOT NULL, unique per type with case ignored (checked by the API)
+- `position` INTEGER, the order of the list
+
+### `check_parts`
+The spare parts replaced in a repair (`checks.repair`). A repair that names at
+least one part needs no note.
+
+- `check_id` → `checks(id)` ON DELETE CASCADE
+- `part_id` → `material_type_parts(id)` ON DELETE SET NULL
+- `part_name` TEXT NOT NULL, copied, so the history still reads after the
+  part was renamed or removed
+- `position` INTEGER, the order of the type's list
+- PRIMARY KEY `(check_id, part_name)`
+
+Both tables also have `organization_id` → `organizations(id)` ON DELETE
+CASCADE.
+
 ## Upgrading from older versions
 
 Organizations used to be called "mandates". On startup the `mandates` table

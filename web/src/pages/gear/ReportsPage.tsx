@@ -21,6 +21,7 @@ import {
 } from '../../ui'
 import { GearLine, LoadFailed, StateWord } from './bits'
 import { joinParts } from './joinParts'
+import { ReportRepairs } from './ReportRepairs'
 import { formatDateTime } from './util'
 import './gear.css'
 
@@ -87,6 +88,21 @@ const presets: { key: PresetKey; label: string }[] = [
   { key: 'twelve-months', label: 'Letzte 12 Monate' },
 ]
 
+/**
+ * From the organization's first inspection until today, or null before that
+ * is known. The first day is a UTC day; it never lies after today here.
+ */
+function wholeRange(firstCheck: string | null | undefined): Range | null {
+  if (!firstCheck) return null
+  const end = today()
+  return { start: firstCheck < end ? firstCheck : end, end }
+}
+
+/** Names the parts as German lists them: "a, b und c". */
+function listing(parts: string[]): string {
+  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}`
+}
+
 const SHOWN_ROWS = 30
 
 /** The parts of the page, and of the PDF, that can be switched off. */
@@ -95,20 +111,28 @@ interface Shown {
   types: boolean
   /** The gear that was not inspected in the range. */
   open: boolean
+  /** The gear repaired in the range. */
+  repairs: boolean
   /** The single inspections. */
   checks: boolean
 }
 
 const SHOWN_KEY = 'racklog.report.shown'
-const everything: Shown = { types: true, open: true, checks: true }
+const everything: Shown = { types: true, open: true, repairs: true, checks: true }
 
 // Remembered on this device; the page works without it.
 function storedShown(): Shown {
   try {
     const stored = JSON.parse(localStorage.getItem(SHOWN_KEY) ?? 'null') as Partial<Shown> | null
     if (!stored) return everything
-    const shown = { types: stored.types !== false, open: stored.open !== false, checks: stored.checks !== false }
-    return shown.types || shown.open || shown.checks ? shown : everything
+    // A part the stored choice does not know yet is on.
+    const shown = {
+      types: stored.types !== false,
+      open: stored.open !== false,
+      repairs: stored.repairs !== false,
+      checks: stored.checks !== false,
+    }
+    return shown.types || shown.open || shown.repairs || shown.checks ? shown : everything
   } catch {
     return everything
   }
@@ -117,6 +141,7 @@ function storedShown(): Shown {
 const shownLabels: { key: keyof Shown; label: string }[] = [
   { key: 'types', label: 'Nach Typ' },
   { key: 'open', label: 'Offene Teile' },
+  { key: 'repairs', label: 'Instandsetzungen' },
   { key: 'checks', label: 'Prüfungen' },
 ]
 
@@ -160,10 +185,13 @@ export function Reports() {
   const settled = useDebounced(range, 400)
   const valid = Boolean(settled.start && settled.end && settled.start <= settled.end)
   const key = `${settled.start}|${settled.end}`
+  // Known from the last statistics loaded, whatever their range.
+  const whole = wholeRange(stats?.data.first_check_date)
   const preset = presets.find((p) => {
     const r = presetRange(p.key)
     return r.start === range.start && r.end === range.end
   })?.key
+  const isWhole = whole !== null && whole.start === range.start && whole.end === range.end
 
   useEffect(() => {
     if (!valid) return
@@ -183,7 +211,7 @@ export function Reports() {
   function toggleShown(part: keyof Shown) {
     const next = { ...shown, [part]: !shown[part] }
     // An empty page helps nobody: the last part stays on.
-    if (!next.types && !next.open && !next.checks) return
+    if (!next.types && !next.open && !next.repairs && !next.checks) return
     setShown(next)
     try {
       localStorage.setItem(SHOWN_KEY, JSON.stringify(next))
@@ -235,6 +263,10 @@ export function Reports() {
     () => (data?.open ?? []).filter((m) => !wanted || wanted.has(m.material_type_id)),
     [data, wanted],
   )
+  const repairs = useMemo(
+    () => (data?.repairs ?? []).filter((r) => !wanted || wanted.has(r.material_type_id)),
+    [data, wanted],
+  )
   const shownChecks = allChecks ? checks : checks.slice(0, SHOWN_ROWS)
   const shownOpen = allOpen ? open : open.slice(0, SHOWN_ROWS)
   const rangeLabel = `${formatDate(range.start)} bis ${formatDate(range.end)}`
@@ -246,9 +278,14 @@ export function Reports() {
         : `${typeIds.length} Typen`
 
   // The PDF holds the lists that are shown; the table by type is not in it.
-  const pdfChecked = shown.checks || !shown.open
   const pdfOpen = shown.open
-  const pdfContent = [pdfChecked && 'Prüfungen', pdfOpen && 'offene Teile'].filter(Boolean).join(' und ')
+  const pdfRepairs = shown.repairs
+  const pdfChecked = shown.checks || (!pdfOpen && !pdfRepairs)
+  const pdfContent = listing(
+    [pdfChecked && 'Prüfungen', pdfOpen && 'offene Teile', pdfRepairs && 'Instandsetzungen'].filter(
+      (part): part is string => Boolean(part),
+    ),
+  )
 
   async function pdf(event: FormEvent) {
     event.preventDefault()
@@ -261,6 +298,7 @@ export function Reports() {
         collectionIds: collectionId !== null ? [collectionId] : undefined,
         checked: pdfChecked,
         open: pdfOpen,
+        repairs: pdfRepairs,
       })
       download(blob, `${name.replaceAll(/\s+/g, '-')}.pdf`)
       snackbar.show('PDF-Bericht heruntergeladen.')
@@ -291,6 +329,14 @@ export function Reports() {
               onClick={() => setRange(presetRange(p.key))}
             />
           ))}
+          {/* Over the years, a piece repaired again and again stands out. */}
+          <Chip
+            variant="filter"
+            label="Gesamt"
+            selected={isWhole}
+            disabled={whole === null}
+            onClick={() => whole && setRange(whole)}
+          />
         </div>
         <div className="gear-pair">
           <TextField
@@ -587,6 +633,8 @@ export function Reports() {
                 </section>
               )}
 
+              {shown.repairs && <ReportRepairs repairs={repairs} rows={allRows} />}
+
               {shown.checks && (
                 <section className="gear-section" aria-labelledby="report-checks-title">
                   <h2 id="report-checks-title" className="gear-section-title">
@@ -628,7 +676,9 @@ export function Reports() {
                               </span>
                             ) : null,
                           )}
-                          note={check.note}
+                          note={[check.repair && check.parts?.length ? `Getauscht: ${check.parts.join(', ')}` : '', check.note]
+                            .filter(Boolean)
+                            .join('\n')}
                         />
                       )
                     })}

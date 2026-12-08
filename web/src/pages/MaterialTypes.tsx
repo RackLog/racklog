@@ -194,6 +194,11 @@ export function MaterialTypes() {
           <dl className="gear-facts">
             <ProductFacts type={editor.type} />
             {editor.type.catalog_key && <Fact label="Quelle">Katalog</Fact>}
+            {(editor.type.parts?.length ?? 0) > 0 && (
+              <Fact label="Ersatzteile" wide>
+                {editor.type.parts?.map((p) => p.name).join(', ')}
+              </Fact>
+            )}
           </dl>
         </Modal>
       )}
@@ -241,6 +246,13 @@ export function MaterialTypes() {
   )
 }
 
+/** "3 Ersatzteile" for a type that has parts, else nothing. */
+function partCount(type: MaterialType): string {
+  const count = type.parts?.length ?? 0
+  if (count === 0) return ''
+  return count === 1 ? '1 Ersatzteil' : `${count} Ersatzteile`
+}
+
 interface TypeRowProps {
   type: MaterialType
   gearHref: string
@@ -271,6 +283,7 @@ function TypeRow({ type, gearHref, onOpen, onEdit, onDelete }: TypeRowProps) {
         </span>,
         productLine,
         type.category && !productLine ? categoryLabel[type.category] : '',
+        partCount(type),
       )}
       action={
         <span className="gear-line-buttons">

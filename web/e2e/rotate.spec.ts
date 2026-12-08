@@ -58,13 +58,26 @@ test('marking text past the edge of a dialog does not close it, a click beside i
 test('buttons beside a field are as tall as the field and level with it', async ({ page }) => {
   await page.goto(`${gearList(account)}?neu=NEUES-TEIL-0001`)
   const form = page.getByRole('dialog')
+  // Measured again until the dialog has come in: while it scales or slides
+  // in, the boxes taken one after the other do not match.
   const level = async (field: string, button: string) => {
-    const a = (await form.locator(field).boundingBox())!
-    const b = (await form.getByRole('button', { name: button }).boundingBox())!
-    expect(Math.abs(a.y - b.y), `${button}: top`).toBeLessThanOrEqual(1)
-    expect(Math.abs(a.height - b.height), `${button}: height`).toBeLessThanOrEqual(1)
+    const offset = async (key: 'y' | 'height') => {
+      const a = (await form.locator(field).boundingBox())!
+      const b = (await form.getByRole('button', { name: button }).boundingBox())!
+      return Math.abs(a[key] - b[key])
+    }
+    await expect.poll(() => offset('y'), { message: `${button}: top` }).toBeLessThanOrEqual(1)
+    await expect.poll(() => offset('height'), { message: `${button}: height` }).toBeLessThanOrEqual(1)
   }
   await expect(form.locator('.tag-field input')).toBeVisible()
+  await form.evaluate((dialog) =>
+    Promise.all(
+      dialog
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
   await level('.tag-field input', 'Code scannen')
   await level('.gear-field-with-action select', 'Typ anlegen')
 })

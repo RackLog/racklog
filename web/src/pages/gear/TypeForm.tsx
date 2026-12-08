@@ -14,6 +14,8 @@ import {
 } from '../../ui'
 import { fromCatalog } from './catalogPreset'
 import { useDiscardGuard } from './discardGuard'
+import { TypeParts } from './TypeParts'
+import { partProblems, partRows, partsInput, partsSnapshot, type PartRow } from './TypePartsRows'
 
 const CatalogPicker = lazy(() => import('./CatalogPicker').then((m) => ({ default: m.CatalogPicker })))
 
@@ -76,16 +78,24 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
   const [manualUrl, setManualUrl] = useState(start?.manual_url ?? '')
   const [productUrl, setProductUrl] = useState(start?.product_url ?? '')
   const [catalogKey, setCatalogKey] = useState(start?.catalog_key ?? '')
+  // A catalog preset brings no parts; only a stored type has them.
+  const [parts, setParts] = useState<PartRow[]>(() => partRows(type?.parts))
+  const [partsAttempt, setPartsAttempt] = useState(0)
   const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl, catalogKey]
+  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl, catalogKey, partsSnapshot(parts)]
   const [initial] = useState(() => JSON.stringify(values))
   const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(!busy && JSON.stringify(values) !== initial, onClose)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
+    if (partProblems(parts).size > 0) {
+      setPartsAttempt((n) => n + 1)
+      return
+    }
+    const parted = partsInput(parts)
     const input: MaterialTypeInput = {
       name: name.trim(),
       check_interval_days: optionalNumber(days),
@@ -102,6 +112,8 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
       manual_url: manualUrl.trim(),
       product_url: productUrl.trim(),
       catalog_key: catalogKey,
+      // Editing always sends the whole list, so removing the last part sticks.
+      parts: type || parted.length > 0 ? parted : undefined,
     }
 
     setBusy(true)
@@ -298,6 +310,14 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
             />
           </div>
         </details>
+        <TypeParts
+          rows={parts}
+          onChange={setParts}
+          problems={partsAttempt > 0 ? partProblems(parts) : new Map()}
+          attempt={partsAttempt}
+          editing={type !== null}
+          disabled={busy}
+        />
         {error && <Notice variant="error">{error}</Notice>}
       </form>
       {discardPrompt}

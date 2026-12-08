@@ -169,11 +169,28 @@ export interface MaterialType extends ProductData {
   /** Days between inspections. Missing means no inspection interval. */
   check_interval_days?: number
   organization_id: number
+  /**
+   * The spare parts of the type, in the order they are listed. The server
+   * always sends the list; copies stored by an older version lack it.
+   */
+  parts?: MaterialTypePart[]
+}
+
+/** A spare part that can be replaced on gear of a type. */
+export interface MaterialTypePart {
+  id: number
+  name: string
 }
 
 export interface MaterialTypeInput extends Partial<ProductData> {
   name: string
   check_interval_days?: number
+  /**
+   * Replaces the type's spare parts, in this order: `id` keeps or renames a
+   * part the type has, a part without `id` is new, a part left out is
+   * removed. Leave the whole list out to keep the parts as they are.
+   */
+  parts?: { id?: number; name: string }[]
 }
 
 /** A product in the public catalog, as described by its manufacturer. */
@@ -214,16 +231,20 @@ export interface Check {
   pending?: boolean
   /** The ID the client chose for the inspection, if it chose one. */
   client_id?: string
+  /** Names of the spare parts replaced in a repair, as they were called then. */
+  parts?: string[]
 }
 
 export interface CheckInput {
   /** Leave out to use the current time. */
   date?: string
   result: CheckResult
-  /** At most CHECK_NOTE_MAX characters. A repair needs one. */
+  /** At most CHECK_NOTE_MAX characters. A repair needs one, unless it names parts. */
   note?: string
   /** Records a repair: a passed inspection that also puts the gear back into use. */
   repair?: boolean
+  /** Spare parts of the gear's type replaced in this repair. Only with `repair`. */
+  parts?: MaterialTypePart[]
   /** A UUID that makes the request safe to repeat, see addCheck in api.ts. */
   client_id?: string
 }
@@ -329,6 +350,8 @@ export interface Statistics {
     check_result: CheckResult
     note?: string
     repair?: boolean
+    /** The parts replaced in this inspection; only for a repair. */
+    parts?: string[]
   }[]
   /** Gear in use without an inspection in the range: what is still to do. */
   open: {
@@ -340,6 +363,32 @@ export interface Statistics {
     /** The latest inspection at any time; null if there is none. */
     last_check_date: string | null
   }[]
+  /** The gear repaired in the range, each with how often and which parts. */
+  repairs: RepairCount[]
+  /**
+   * The day (YYYY-MM-DD, UTC) of the organization's first inspection at any
+   * time; as start_date it takes in every inspection. Null without any.
+   */
+  first_check_date: string | null
+}
+
+/** How often one piece of gear was repaired in a range (#4). */
+export interface RepairCount {
+  material_id: number
+  material_type_id: number
+  material_type: string
+  /** Empty for gear without a tag. */
+  tag_id: string
+  /** Empty for gear without a name. */
+  alt_name: string
+  /** False for gear that has been discarded since. */
+  active: boolean
+  /** The repairs in the range, at least 1. */
+  count: number
+  /** The newest repair in the range. */
+  last_date: string
+  /** The parts replaced in the range, most often replaced first, then by name. */
+  parts: { name: string; count: number }[]
 }
 
 export interface ImportResult {

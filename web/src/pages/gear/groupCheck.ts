@@ -8,7 +8,7 @@ import { addCheck, getMaterial, OfflineError } from '../../api'
 import { materialName } from '../../format'
 import { loadGear } from '../../offline/gear'
 import { pendingChecks, withPending } from '../../offline/outbox'
-import type { CheckResult, MaterialSummary } from '../../types'
+import type { CheckResult, MaterialSummary, MaterialTypePart } from '../../types'
 import { activeMates, type GroupMate, type RecordOutcome, type RecordTarget } from './groupText'
 
 export type { GroupMate, RecordOutcome, RecordTarget } from './groupText'
@@ -81,6 +81,8 @@ export interface RecordContext {
   note?: string
   /** Records a repair, see CheckInput. */
   repair?: boolean
+  /** Spare parts replaced in the repair, see CheckInput. */
+  parts?: MaterialTypePart[]
   /** Called before each piece with how many are done and how many there are. */
   onProgress?: (done: number, total: number) => void
 }
@@ -108,6 +110,7 @@ export async function recordChecks(
           date,
           note: context.note,
           repair: context.repair,
+          parts: context.parts,
           client_id: index === 0 ? context.firstClientId : undefined,
         },
         { materialName: target.name, inspector: context.inspector },

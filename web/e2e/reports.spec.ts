@@ -74,7 +74,7 @@ test('open gear by type, a choice of types and parts, and the PDF for it', async
     await page.getByRole('button', { name: 'PDF' }).click()
     const url = new URL((await asked).url())
     expect(url.searchParams.get('types')).toBe(String(slingType))
-    expect(url.searchParams.get('sections')).toBe('checked,open')
+    expect(url.searchParams.get('sections')).toBe('checked,open,repairs')
     expect((await download).suggestedFilename()).toBe('PSA-Prüfbericht.pdf')
   })
 
@@ -91,7 +91,7 @@ test('open gear by type, a choice of types and parts, and the PDF for it', async
   await test.step('a part that is switched off stays off after a reload', async () => {
     await page.getByRole('button', { name: 'Prüfungen', exact: true }).click()
     await expect(checkList).toHaveCount(0)
-    await expect(page.getByText('Im PDF: offene Teile, alle Typen.')).toBeVisible()
+    await expect(page.getByText('Im PDF: offene Teile und Instandsetzungen, alle Typen.')).toBeVisible()
     await page.reload()
     await expect(openList.getByRole('listitem')).toHaveCount(2)
     await expect(checkList).toHaveCount(0)

@@ -1,16 +1,20 @@
 package handlers
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/RackLog/racklog/backend/catalog"
 	"github.com/RackLog/racklog/backend/models"
 	"github.com/RackLog/racklog/backend/validation"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/lib/pq"
 )
 
 const materialTypeColumns = `id, name, check_interval_days, organization_id,
@@ -75,7 +79,121 @@ func decodeMaterialType(w http.ResponseWriter, r *http.Request) (validation.Mate
 			return req, false
 		}
 	}
+	if msg := normalizeParts(req.Parts); msg != "" {
+		http.Error(w, msg, http.StatusBadRequest)
+		return req, false
+	}
 	return req, true
+}
+
+// normalizeParts trims the names of the parts in place and checks that each
+// name and each ID is there only once. Names are compared with case ignored.
+// It returns what is wrong, or "".
+func normalizeParts(parts []validation.MaterialTypePartRequest) string {
+	names := make(map[string]bool, len(parts))
+	ids := make(map[int]bool, len(parts))
+	for i := range parts {
+		name := strings.TrimSpace(parts[i].Name)
+		if name == "" {
+			return "a part needs a name"
+		}
+		key := strings.ToLower(name)
+		if names[key] {
+			return "two parts are named " + name
+		}
+		names[key] = true
+		parts[i].Name = name
+		if id := parts[i].ID; id != 0 {
+			if ids[id] {
+				return "a part is listed twice"
+			}
+			ids[id] = true
+		}
+	}
+	return ""
+}
+
+// partsOfTypes returns the spare parts of all types of the organization by
+// type, each in the order of its list.
+func partsOfTypes(ctx context.Context, db *sql.DB, organizationID int) (map[int][]models.MaterialTypePart, error) {
+	rows, err := db.QueryContext(ctx, `SELECT id, material_type_id, name FROM material_type_parts
+		WHERE organization_id = $1 ORDER BY material_type_id, position, id`, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	parts := make(map[int][]models.MaterialTypePart)
+	for rows.Next() {
+		var part models.MaterialTypePart
+		var typeID int
+		if err := rows.Scan(&part.ID, &typeID, &part.Name); err != nil {
+			return nil, err
+		}
+		parts[typeID] = append(parts[typeID], part)
+	}
+	return parts, rows.Err()
+}
+
+// errForeignPart is returned by replacePartsTx for a part ID that is not one
+// of the type's parts.
+var errForeignPart = errors.New("unknown part")
+
+// replacePartsTx makes parts the spare parts of the type: listed IDs are
+// renamed and moved, parts that are not listed any more are deleted, and
+// entries without an ID are added. The type must belong to the organization.
+// Inspections keep the names of deleted parts. It returns the parts as stored.
+func replacePartsTx(ctx context.Context, tx *sql.Tx, typeID, organizationID int, parts []validation.MaterialTypePartRequest) ([]models.MaterialTypePart, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM material_type_parts
+		WHERE material_type_id = $1 AND organization_id = $2 FOR UPDATE`, typeID, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	existing := make(map[int]bool)
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		existing[id] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	keep := []int{}
+	for _, part := range parts {
+		if part.ID == 0 {
+			continue
+		}
+		if !existing[part.ID] {
+			return nil, errForeignPart
+		}
+		keep = append(keep, part.ID)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM material_type_parts
+		WHERE material_type_id = $1 AND organization_id = $2 AND NOT (id = ANY($3))`,
+		typeID, organizationID, pq.Array(keep)); err != nil {
+		return nil, err
+	}
+
+	stored := make([]models.MaterialTypePart, 0, len(parts))
+	for position, part := range parts {
+		id := part.ID
+		if id == 0 {
+			err = tx.QueryRowContext(ctx, `INSERT INTO material_type_parts (organization_id, material_type_id, name, position)
+				VALUES ($1, $2, $3, $4) RETURNING id`, organizationID, typeID, part.Name, position).Scan(&id)
+		} else {
+			_, err = tx.ExecContext(ctx, `UPDATE material_type_parts SET name = $1, position = $2
+				WHERE id = $3 AND material_type_id = $4 AND organization_id = $5`, part.Name, position, id, typeID, organizationID)
+		}
+		if err != nil {
+			return nil, err
+		}
+		stored = append(stored, models.MaterialTypePart{ID: id, Name: part.Name})
+	}
+	return stored, nil
 }
 
 // GetCatalog returns the public product catalog. It is the same for every
@@ -115,6 +233,23 @@ func GetMaterialTypes(getDB func() *sql.DB) http.HandlerFunc {
 			}
 			types = append(types, mt)
 		}
+		if err := rows.Err(); err != nil {
+			serverError(w, r, err)
+			return
+		}
+		rows.Close()
+
+		parts, err := partsOfTypes(r.Context(), db, organizationID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		for i := range types {
+			types[i].Parts = parts[types[i].ID]
+			if types[i].Parts == nil {
+				types[i].Parts = []models.MaterialTypePart{}
+			}
+		}
 		json.NewEncoder(w).Encode(types)
 	}
 }
@@ -131,8 +266,21 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 		if !ok {
 			return
 		}
+		for _, part := range req.Parts {
+			if part.ID != 0 {
+				http.Error(w, "a new type has no parts yet", http.StatusBadRequest)
+				return
+			}
+		}
 
-		mt, err := scanMaterialType(db.QueryRow(`
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		defer tx.Rollback()
+
+		mt, err := scanMaterialType(tx.QueryRowContext(r.Context(), `
 			INSERT INTO material_type (organization_id, name, check_interval_days,
 				manufacturer, model, part_number, category, standards, material,
 				lifespan_years, weight_g, strength_kn, max_load_kg, manual_url, product_url, catalog_key)
@@ -140,6 +288,14 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			RETURNING `+materialTypeColumns,
 			append([]any{organizationID}, materialTypeArgs(req)...)...))
 		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if mt.Parts, err = replacePartsTx(r.Context(), tx, mt.ID, organizationID, req.Parts); err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if err := tx.Commit(); err != nil {
 			serverError(w, r, err)
 			return
 		}
@@ -161,7 +317,16 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		_, err := db.Exec(`
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		defer tx.Rollback()
+
+		// Updating the type first also locks it, so two saves of its parts
+		// cannot interleave.
+		result, err := tx.ExecContext(r.Context(), `
 			UPDATE material_type SET name = $3, check_interval_days = $4,
 				manufacturer = $5, model = $6, part_number = $7, category = $8, standards = $9, material = $10,
 				lifespan_years = $11, weight_g = $12, strength_kn = $13, max_load_kg = $14,
@@ -169,6 +334,29 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			WHERE id = $1 AND organization_id = $2`,
 			append([]any{id, organizationID}, materialTypeArgs(req)...)...)
 		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		if n, err := result.RowsAffected(); err != nil {
+			serverError(w, r, err)
+			return
+		} else if n == 0 {
+			http.Error(w, "material type not found", http.StatusNotFound)
+			return
+		}
+
+		// Without a list the parts stay as they are.
+		if req.Parts != nil {
+			if _, err := replacePartsTx(r.Context(), tx, id, organizationID, req.Parts); err != nil {
+				if errors.Is(err, errForeignPart) {
+					http.Error(w, "a part does not belong to this type", http.StatusBadRequest)
+					return
+				}
+				serverError(w, r, err)
+				return
+			}
+		}
+		if err := tx.Commit(); err != nil {
 			serverError(w, r, err)
 			return
 		}

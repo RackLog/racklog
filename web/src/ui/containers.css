@@ -295,6 +295,9 @@
   max-height: calc(100dvh - 48px);
   padding: 16px 20px 20px;
   overflow: hidden;
+  /* clip, unlike hidden, is no scroll container: focusing a field that was
+     just added cannot shift the panel and hide its header and footer. */
+  overflow: clip;
   background: var(--md-surface-container-high);
   border-radius: var(--md-shape-xl);
   box-shadow: var(--md-elevation-3);

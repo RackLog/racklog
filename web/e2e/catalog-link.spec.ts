@@ -53,6 +53,6 @@ test('a catalog product is put behind an existing type', async ({ page, request 
   await page.getByRole('button', { name: 'Ascension bearbeiten' }).click()
   await page.getByRole('button', { name: 'Lösen' }).click()
   await page.getByRole('button', { name: 'Speichern' }).click()
-  await expect(page.getByText('„Ascension“ gespeichert.')).toBeVisible()
-  expect((await types(request))[0]).toMatchObject({ manufacturer: 'Petzl', catalog_key: '' })
+  // The message of the first save may still be shown, so wait for the server.
+  await expect.poll(async () => (await types(request))[0]).toMatchObject({ manufacturer: 'Petzl', catalog_key: '' })
 })

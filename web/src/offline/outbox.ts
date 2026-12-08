@@ -3,7 +3,7 @@
 // inspector sees their own work.
 
 import { useSyncExternalStore } from 'react'
-import type { Check, CheckResult, MaterialDetail, MaterialSummary } from '../types'
+import type { Check, CheckResult, MaterialDetail, MaterialSummary, MaterialTypePart } from '../types'
 import { OUTBOX, readAll, remove, write } from './db'
 
 export interface PendingCheck {
@@ -19,6 +19,11 @@ export interface PendingCheck {
   note?: string
   /** A passed inspection that documents a repair and puts the gear back into use. */
   repair?: boolean
+  /**
+   * Spare parts replaced in the repair, with their names for the history
+   * until the server confirms it. Missing in inspections stored before parts.
+   */
+  parts?: MaterialTypePart[]
   /** When the inspection took place: an ISO timestamp, or "YYYY-MM-DD". */
   date: string
   /** The inspector's name, for the history until the server confirms it. */
@@ -151,6 +156,7 @@ export function detailWithPending(material: MaterialDetail, organizationId: numb
       checked_by_name: p.checked_by_name,
       note: p.note,
       repair: p.repair,
+      ...(p.parts?.length ? { parts: p.parts.map((part) => part.name) } : {}),
       pending: true,
       client_id: p.client_id,
     }

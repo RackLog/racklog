@@ -1,0 +1,39 @@
+/* Spare parts in the type form: a field per part with its buttons beside it. */
+
+.type-parts {
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.type-parts-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type-parts-row {
+  display: flex;
+  align-items: start;
+  gap: 4px;
+}
+
+.type-parts-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.type-parts-buttons {
+  display: flex;
+  flex: none;
+  min-height: 48px;
+  align-items: center;
+}
+
+.type-parts-note {
+  margin: 0;
+  padding-inline: 4px;
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}

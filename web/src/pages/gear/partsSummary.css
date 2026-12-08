@@ -1,0 +1,4 @@
+/* Long part names wrap, so the "nicht mehr in der Liste" flag stays visible. */
+.parts-summary .gear-line-title {
+  white-space: normal;
+}

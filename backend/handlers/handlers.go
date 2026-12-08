@@ -22,6 +22,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jung-kurt/gofpdf"
+	"github.com/lib/pq"
 )
 
 // searchSeparators are dropped from both sides of a search, with all
@@ -614,8 +615,21 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "note is too long", http.StatusBadRequest)
 			return
 		}
-		if req.Repair && (checkResult != "Passed" || note == "") {
-			http.Error(w, "a repair is a passed inspection with a note", http.StatusBadRequest)
+		if len(req.PartNames) > 0 && len(req.PartNames) != len(req.Parts) {
+			http.Error(w, "part_names must name each of parts", http.StatusBadRequest)
+			return
+		}
+		partIDs, partNames := uniquePartRefs(req.Parts, req.PartNames)
+		if len(partIDs) > 0 && !req.Repair {
+			http.Error(w, "parts are only replaced in a repair", http.StatusBadRequest)
+			return
+		}
+		if len(partIDs) > maxTypeParts {
+			http.Error(w, "too many parts", http.StatusBadRequest)
+			return
+		}
+		if req.Repair && (checkResult != "Passed" || (note == "" && len(partIDs) == 0)) {
+			http.Error(w, "a repair is a passed inspection with a note or a replaced part", http.StatusBadRequest)
 			return
 		}
 
@@ -660,6 +674,17 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			}
 		}
 
+		known, err := partsOfMaterialTx(r.Context(), tx, id, organizationID, partIDs)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		parts, ok := withPartsByName(known, partIDs, partNames)
+		if !ok {
+			http.Error(w, "a part does not belong to the type of this gear", http.StatusBadRequest)
+			return
+		}
+
 		checkID, err := insertCheck(r.Context(), tx, checkDate, checkResult, id, organizationID, clientID, note, req.Repair)
 		if err != nil {
 			if clientID != "" && isUniqueConstraint(err) {
@@ -670,6 +695,14 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			log.Printf("AddCheck: failed to insert check: %v", err)
 			serverError(w, r, err)
 			return
+		}
+
+		for _, part := range parts {
+			if _, err := tx.ExecContext(r.Context(), `INSERT INTO check_parts (check_id, organization_id, part_id, part_name, position) VALUES ($1, $2, $3, $4, $5)`,
+				checkID, organizationID, part.partID(), part.name, part.position); err != nil {
+				serverError(w, r, err)
+				return
+			}
 		}
 
 		if checkResult == "Discarded" {
@@ -703,6 +736,156 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(map[string]int{"id": checkID})
 	}
+}
+
+// maxTypeParts is the most spare parts a material type has, as in
+// validation.MaterialTypeRequest.
+const maxTypeParts = 50
+
+// uniqueIDs returns ids without repeats, in their first order.
+func uniqueIDs(ids []int) []int {
+	unique := make([]int, 0, len(ids))
+	for _, id := range ids {
+		if !slices.Contains(unique, id) {
+			unique = append(unique, id)
+		}
+	}
+	return unique
+}
+
+// uniquePartRefs is uniqueIDs for the parts of a repair, carrying each ID's
+// name from names (index by index) along. Without names it returns nil names.
+func uniquePartRefs(ids []int, names []string) ([]int, []string) {
+	if len(names) == 0 || len(names) != len(ids) {
+		return uniqueIDs(ids), nil
+	}
+	unique := make([]int, 0, len(ids))
+	uniqueNames := make([]string, 0, len(ids))
+	for i, id := range ids {
+		if !slices.Contains(unique, id) {
+			unique = append(unique, id)
+			uniqueNames = append(uniqueNames, names[i])
+		}
+	}
+	return unique, uniqueNames
+}
+
+// maxPartName is the longest name of a part kept by its name, in characters.
+const maxPartName = 100
+
+// withPartsByName completes the parts found on the gear's type (known) with
+// the requested ones that are not on it, by the name the client sent: an
+// inspection saved offline may name a part that was removed from the type
+// since, or the gear changed its type. Those come after the known parts, in
+// the order of the request, without a part ID. A name counts once, whatever
+// its case, so check_parts' key holds. It reports false if a part is missing
+// and has no usable name.
+func withPartsByName(known []checkPart, ids []int, names []string) ([]checkPart, bool) {
+	found := make(map[int]bool, len(known))
+	taken := make(map[string]bool, len(ids))
+	next := 0
+	parts := make([]checkPart, 0, len(ids))
+	for _, p := range known {
+		found[p.id] = true
+		next = max(next, p.position+1)
+		key := strings.ToLower(p.name)
+		if !taken[key] {
+			taken[key] = true
+			parts = append(parts, p)
+		}
+	}
+	for i, id := range ids {
+		if found[id] {
+			continue
+		}
+		if names == nil {
+			return nil, false
+		}
+		name := strings.TrimSpace(names[i])
+		if name == "" || utf8.RuneCountInString(name) > maxPartName {
+			return nil, false
+		}
+		key := strings.ToLower(name)
+		if !taken[key] {
+			taken[key] = true
+			parts = append(parts, checkPart{name: name, position: next})
+			next++
+		}
+	}
+	return parts, true
+}
+
+// checkPart is a spare part as copied into a repair. An id of 0 is a part
+// kept by its name only.
+type checkPart struct {
+	id       int
+	name     string
+	position int
+}
+
+// partID is the part's ID for check_parts.part_id, NULL for a part kept by
+// its name only.
+func (p checkPart) partID() any {
+	if p.id == 0 {
+		return nil
+	}
+	return p.id
+}
+
+// partsOfMaterialTx returns those of the given parts that belong to the
+// current type of the material, in the order of the type's list. They are
+// locked until the transaction ends, so they cannot be renamed meanwhile.
+func partsOfMaterialTx(ctx context.Context, tx *sql.Tx, materialID, organizationID int, partIDs []int) ([]checkPart, error) {
+	if len(partIDs) == 0 {
+		return nil, nil
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT p.id, p.name, p.position
+		FROM material_type_parts p
+		JOIN material m ON m.material_type_id = p.material_type_id AND m.organization_id = p.organization_id
+		WHERE m.id = $1 AND m.organization_id = $2 AND p.id = ANY($3)
+		ORDER BY p.position, p.id
+		FOR SHARE OF p`, materialID, organizationID, pq.Array(partIDs))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var parts []checkPart
+	for rows.Next() {
+		var part checkPart
+		if err := rows.Scan(&part.id, &part.name, &part.position); err != nil {
+			return nil, err
+		}
+		parts = append(parts, part)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return parts, rows.Close()
+}
+
+// partsOfChecks returns the names of the parts replaced in the given
+// inspections of the organization, by inspection.
+func partsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs []int) (map[int][]string, error) {
+	parts := make(map[int][]string)
+	if len(checkIDs) == 0 {
+		return parts, nil
+	}
+	rows, err := db.QueryContext(ctx, `SELECT check_id, part_name FROM check_parts
+		WHERE organization_id = $1 AND check_id = ANY($2)
+		ORDER BY check_id, position, part_name`, organizationID, pq.Array(checkIDs))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var checkID int
+		var name string
+		if err := rows.Scan(&checkID, &name); err != nil {
+			return nil, err
+		}
+		parts[checkID] = append(parts[checkID], name)
+	}
+	return parts, rows.Err()
 }
 
 // leaveGroupsTx takes a discarded material out of its group and removes a
@@ -1036,11 +1219,25 @@ func GetStatistics(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		repairs, err := getRepairCounts(db, startDate, endDate, organizationID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		firstCheckDate, err := getFirstCheckDate(r.Context(), db, organizationID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"summary":  stats,
-			"detailed": detailed,
-			"open":     open,
+			"summary":          stats,
+			"detailed":         detailed,
+			"open":             open,
+			"repairs":          repairs,
+			"first_check_date": firstCheckDate,
 		})
 	}
 }
@@ -1054,6 +1251,8 @@ type reportOptions struct {
 	open bool
 	// noChecked leaves out the gear that was inspected.
 	noChecked bool
+	// repairs adds the gear repaired in the range, with how often.
+	repairs bool
 	// collections limits the report to the gear in these collections;
 	// empty means all gear, in a collection or not.
 	collections map[int]bool
@@ -1081,7 +1280,7 @@ func collectionOf(id sql.NullInt32) *int {
 }
 
 // parseReportOptions reads "types" (comma-separated material type IDs) and
-// "sections" (comma-separated: "checked", "open") from the query. Without
+// "sections" (comma-separated: "checked", "open", "repairs") from the query. Without
 // "sections" the report shows the inspected gear.
 func parseReportOptions(r *http.Request) reportOptions {
 	var opts reportOptions
@@ -1109,6 +1308,8 @@ func parseReportOptions(r *http.Request) reportOptions {
 				opts.noChecked = false
 			case "open":
 				opts.open = true
+			case "repairs":
+				opts.repairs = true
 			}
 		}
 	}
@@ -1501,6 +1702,19 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	if err := checksRows.Err(); err != nil {
 		return detail, err
 	}
+	checksRows.Close()
+
+	checkIDs := make([]int, len(detail.Checks))
+	for i, check := range detail.Checks {
+		checkIDs[i] = check.ID
+	}
+	parts, err := partsOfChecks(ctx, db, organizationID, checkIDs)
+	if err != nil {
+		return detail, err
+	}
+	for i := range detail.Checks {
+		detail.Checks[i].Parts = parts[detail.Checks[i].ID]
+	}
 
 	// The checks are sorted newest first. Same overdue rule as overdueSQL in stats.go.
 	if len(detail.Checks) > 0 && !detail.Checks[0].Date.IsZero() {
@@ -1857,6 +2071,8 @@ type detailedCheck struct {
 	// Note and Repair as in models.Check.
 	Note   string `json:"note,omitempty"`
 	Repair bool   `json:"repair,omitempty"`
+	// Parts are the names of the parts replaced in the inspection.
+	Parts []string `json:"parts,omitempty"`
 }
 
 // openMaterial is a piece of gear in use that was not inspected in a range.
@@ -1922,9 +2138,11 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
             latest_checks.date AS check_date,
             latest_checks.result AS check_result,
             latest_checks.note,
-            latest_checks.repair
+            latest_checks.repair,
+            latest_checks.id
         FROM (
             SELECT DISTINCT ON (c.id_material)
+                c.id,
                 c.id_material,
                 c.date,
                 c.result,
@@ -1946,19 +2164,31 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 	defer rows.Close()
 
 	var checks []detailedCheck
+	var checkIDs []int
 	for rows.Next() {
 		var check detailedCheck
 		var checkDate sql.NullTime
-		if err := rows.Scan(&check.MaterialID, &check.MaterialTypeID, &check.MaterialType, &check.TagID, &check.AltName, &checkDate, &check.CheckResult, &check.Note, &check.Repair); err != nil {
+		var checkID int
+		if err := rows.Scan(&check.MaterialID, &check.MaterialTypeID, &check.MaterialType, &check.TagID, &check.AltName, &checkDate, &check.CheckResult, &check.Note, &check.Repair, &checkID); err != nil {
 			return nil, fmt.Errorf("scanning detailed check row failed: %w", err)
 		}
 		if checkDate.Valid {
 			check.CheckDate = checkDate.Time
 		}
 		checks = append(checks, check)
+		checkIDs = append(checkIDs, checkID)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("error iterating over detailed checks: %w", err)
+	}
+	rows.Close()
+
+	parts, err := partsOfChecks(context.Background(), db, organizationID, checkIDs)
+	if err != nil {
+		return nil, fmt.Errorf("querying parts of detailed checks failed: %w", err)
+	}
+	for i, id := range checkIDs {
+		checks[i].Parts = parts[id]
 	}
 
 	return checks, nil
@@ -2027,7 +2257,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 	var notes []string
 	if !opts.noChecked {
 		query := `
-    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair, m.collection_id
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair, m.collection_id, c.id
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
@@ -2046,13 +2276,15 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		}
 		defer rows.Close()
 
+		// The repairs among the rows, for the parts they replaced.
+		repairRows := make(map[int]int) // check ID -> index in data
 		for rows.Next() {
 			var tagID, altName, materialType, result, note string
-			var materialTypeID int
+			var materialTypeID, checkID int
 			var repair bool
 			var checkDate sql.NullTime
 			var collectionID sql.NullInt32
-			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair, &collectionID); err != nil {
+			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair, &collectionID, &checkID); err != nil {
 				return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
 			}
 			if !opts.wants(materialTypeID) || !opts.wantsCollection(collectionOf(collectionID)) {
@@ -2077,6 +2309,9 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 				altName = ""
 			}
 
+			if repair {
+				repairRows[checkID] = len(data)
+			}
 			data = append(data, []string{tagID, altName, materialType, formattedDate, result})
 			if note = strings.Join(strings.Fields(note), " "); note != "" {
 				if repair {
@@ -2089,6 +2324,25 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		}
 		if err := rows.Err(); err != nil {
 			return nil, fmt.Errorf("error iterating over rows for PDF export: %w", err)
+		}
+		rows.Close()
+
+		// A repair names the replaced parts first, before its note.
+		repairIDs := make([]int, 0, len(repairRows))
+		for checkID := range repairRows {
+			repairIDs = append(repairIDs, checkID)
+		}
+		parts, err := partsOfChecks(context.Background(), db, organizationID, repairIDs)
+		if err != nil {
+			return nil, fmt.Errorf("querying replaced parts for PDF export failed: %w", err)
+		}
+		for checkID, names := range parts {
+			n := repairRows[checkID]
+			line := "Getauscht: " + strings.Join(names, ", ")
+			if notes[n] != "" {
+				line += " · " + notes[n]
+			}
+			notes[n] = line
 		}
 	}
 
@@ -2110,7 +2364,17 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		}
 	}
 
-	if len(data) == 0 && len(openData) == 0 {
+	var repairData [][]string
+	var repairNotes []string
+	if opts.repairs {
+		repairs, err := getRepairCounts(db, startDate, endDate, organizationID)
+		if err != nil {
+			return nil, err
+		}
+		repairData, repairNotes = repairReportRows(repairs, opts)
+	}
+
+	if len(data) == 0 && len(openData) == 0 && len(repairData) == 0 {
 		return nil, nil
 	}
 
@@ -2229,12 +2493,12 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		}
 	}
 
-	// The headings tell the two tables apart; the report with the inspected
-	// gear alone needs none.
+	// The headings tell the tables apart; the report with the inspected gear
+	// alone needs none.
 	period := fmt.Sprintf("%s bis %s", startDate.Format("02.01.2006"), endDate.Format("02.01.2006"))
 	if len(data) > 0 {
 		heading := ""
-		if opts.open {
+		if opts.open || len(repairData) > 0 {
 			heading = fmt.Sprintf("Geprüft, %s: %d", period, len(data))
 		}
 		drawTable(heading, []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}, data, notes)
@@ -2242,6 +2506,10 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 	if len(openData) > 0 {
 		drawTable(fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData)),
 			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData, nil)
+	}
+	if len(repairData) > 0 {
+		drawTable(fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData)),
+			[]string{"Tag-ID", "Name", "Material Variante", "Anzahl", "Zuletzt"}, repairData, repairNotes)
 	}
 
 	// Add signature section

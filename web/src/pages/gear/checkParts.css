@@ -1,0 +1,26 @@
+/* The spare parts replaced in a repair, in the inspection sheet. Chips wrap
+   onto further rows instead of scrolling, so every part stays in view. */
+
+.check-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Long part names wrap inside the chip rather than overflow a phone screen. */
+.check-parts .chip {
+  min-height: 40px;
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+  white-space: normal;
+  text-align: start;
+}
+
+/* Grows the 40 px chip to a 48 px touch target without covering the row above
+   (the general rule centers a fixed 48 px target with a transform). */
+.check-parts .chip::before {
+  inset: -4px 0;
+  height: auto;
+  transform: none;
+}

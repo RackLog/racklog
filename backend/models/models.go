@@ -120,6 +120,15 @@ type MaterialType struct {
 	ProductURL string   `json:"product_url"`
 	// CatalogKey names the public catalog entry this type was copied from.
 	CatalogKey string `json:"catalog_key"`
+	// Parts are the spare parts of the type, in the order they are listed.
+	// Never nil in responses: an empty list for a type without parts.
+	Parts []MaterialTypePart `json:"parts"`
+}
+
+// MaterialTypePart is a spare part that can be replaced on gear of a type.
+type MaterialTypePart struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 type Material struct {
@@ -150,6 +159,9 @@ type Check struct {
 	// ClientID is the ID the client chose for the inspection, if any. It
 	// ties a photo that waited on the device to its inspection.
 	ClientID string `json:"client_id,omitempty"`
+	// Parts names the spare parts replaced in a repair, as they were called
+	// when it was recorded, in the order of the type's list. Empty otherwise.
+	Parts []string `json:"parts,omitempty"`
 }
 
 type MaterialSummary struct {

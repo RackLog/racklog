@@ -449,6 +449,29 @@ func Migrate(db *sql.DB) error {
 			details JSONB NOT NULL DEFAULT '{}'
 		);`,
 		`CREATE INDEX IF NOT EXISTS admin_events_created_idx ON admin_events (created_at DESC);`,
+
+		// Spare parts of a material type, e.g. the parts of a SMART BELAY
+		// that can be replaced. Names are unique per type, case ignored;
+		// the API checks that, so that parts can swap names in one save.
+		`CREATE TABLE IF NOT EXISTS material_type_parts (
+			id SERIAL PRIMARY KEY,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			material_type_id INTEGER NOT NULL REFERENCES material_type(id) ON DELETE CASCADE,
+			name TEXT NOT NULL,
+			position INTEGER NOT NULL DEFAULT 0
+		);`,
+		`CREATE INDEX IF NOT EXISTS material_type_parts_type_idx ON material_type_parts (material_type_id);`,
+		// The parts replaced in a repair. The name is copied, so the history
+		// still reads after the part was renamed or removed from its type.
+		`CREATE TABLE IF NOT EXISTS check_parts (
+			check_id INTEGER NOT NULL REFERENCES checks(id) ON DELETE CASCADE,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			part_id INTEGER REFERENCES material_type_parts(id) ON DELETE SET NULL,
+			part_name TEXT NOT NULL,
+			position INTEGER NOT NULL DEFAULT 0,
+			PRIMARY KEY (check_id, part_name)
+		);`,
+		`CREATE INDEX IF NOT EXISTS check_parts_part_idx ON check_parts (part_id);`,
 	}
 
 	// Execute each migration step individually for better error handling

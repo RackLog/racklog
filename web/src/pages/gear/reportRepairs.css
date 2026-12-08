@@ -1,0 +1,29 @@
+/* One material type in the repairs of the Auswertung. */
+.report-repairs-group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The type name over how much of it was repaired; long names wrap. */
+.report-repairs-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  margin: 0;
+  padding: 4px 4px 0;
+  font: var(--md-label-large);
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.report-repairs-sum {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+/* "3-mal" stays on one line; the hyphen would otherwise break it. */
+.report-repairs-times {
+  white-space: nowrap;
+}
