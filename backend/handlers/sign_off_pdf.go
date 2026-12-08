@@ -235,15 +235,10 @@ func signOffCells(covering []int, signOffs int) []string {
 	return cells
 }
 
-// drawReportSignatures ends a report with its signature: the sign-offs of
-// its inspections, numbered when there are several or when uncovered
-// inspections are not signed off, and empty fields to sign when there is no
-// sign-off or uncovered is not 0.
-func drawReportSignatures(pdf *gofpdf.Fpdf, tr func(string) string, signOffs []reportSignOff, uncovered int) {
-	if len(signOffs) == 0 {
-		drawEmptySignature(pdf, tr, "")
-		return
-	}
+// drawReportSignOffs prints the sign-offs of a report's inspections below
+// their table: numbered when there are several or when uncovered inspections
+// are not signed off, and for those empty fields to sign.
+func drawReportSignOffs(pdf *gofpdf.Fpdf, tr func(string) string, signOffs []reportSignOff, uncovered int) {
 	if len(signOffs) == 1 && uncovered == 0 {
 		drawSignOffSignature(pdf, tr, signOffs[0].signedSignOff, "Abgenommen von")
 		return

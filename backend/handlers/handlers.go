@@ -2522,6 +2522,12 @@ func generatePDFBytes(ctx context.Context, db *sql.DB, startDate, endDate time.T
 		}
 		headers, rows := checked.pick(opts)
 		drawReportTable(pdf, tr, []string{heading}, headers, rows, notes)
+		// The sign-offs belong to these inspections, not to the tables of
+		// open or repaired gear below.
+		if len(signOffs) > 0 {
+			uncovered := len(slices.DeleteFunc(slices.Clone(covering), func(n int) bool { return n > 0 }))
+			drawReportSignOffs(pdf, tr, signOffs, uncovered)
+		}
 	}
 	if len(openData) > 0 {
 		headers, rows := reportTable{
@@ -2540,12 +2546,9 @@ func generatePDFBytes(ctx context.Context, db *sql.DB, startDate, endDate time.T
 		drawReportTable(pdf, tr, []string{fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData))}, headers, rows, repairNotes)
 	}
 
-	if !opts.noSignature {
-		uncovered := len(data)
-		if covering != nil {
-			uncovered = len(slices.DeleteFunc(slices.Clone(covering), func(n int) bool { return n > 0 }))
-		}
-		drawReportSignatures(pdf, tr, signOffs, uncovered)
+	// Without a sign-off, fields to sign by hand end the report, as always.
+	if !opts.noSignature && len(signOffs) == 0 {
+		drawEmptySignature(pdf, tr, "")
 	}
 
 	return reportPDFBytes(pdf)
@@ -2651,14 +2654,12 @@ func drawReportTable(pdf *gofpdf.Fpdf, tr func(string) string, heading []string,
 				maxWidth = cellWidth
 			}
 		}
-		if header == "Material Variante" && maxWidth > 50 {
-			maxWidth = 50
-		}
 		colWidths = append(colWidths, maxWidth)
 	}
 
 	// Many or long columns are narrowed to fit the page; their text is cut.
-	colWidths = fitColumnWidths(colWidths, maxTableWidth)
+	// The tag ID, which tells the pieces apart, is cut last.
+	colWidths = fitColumnWidths(colWidths, maxTableWidth, slices.Index(headers, "Tag-ID"))
 	tableWidth := 0.0
 	for _, w := range colWidths {
 		tableWidth += w

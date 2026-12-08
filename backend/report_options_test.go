@@ -320,3 +320,48 @@ func TestOrganizationLogo(t *testing.T) {
 		t.Error("the report should be without the logo again")
 	}
 }
+
+func TestReportSignOffsStayWithTheInspections(t *testing.T) {
+	as, token, organization := reportPDFOrganization(t, "pdf-sign-off-pages")
+	var mt models.MaterialType
+	wantStatus(t, "type", http.StatusOK, as(http.MethodPost, "/material-types", map[string]any{"name": "Seitentyp"}, &mt))
+	// Enough rows that the sign-offs need a page of their own.
+	var first models.MaterialDetail
+	var checks []models.Check
+	for i := range 42 {
+		m, check := reportGear(t, as, mt.ID, fmt.Sprintf("PDFPAGE-%04d", i+1))
+		if i == 0 {
+			first = m
+		}
+		checks = append(checks, check)
+	}
+	// Not inspected in March: in the table of open gear.
+	wantStatus(t, "open gear", http.StatusCreated, as(http.MethodPost, "/materials",
+		map[string]any{"tag_id": "PDFPAGE-OPEN", "material_type_id": mt.ID, "initial_check_date": "2024-01-10"}, nil))
+	// Gear created after the range is not open in it.
+	if _, err := testDB.Exec(`UPDATE material SET created_at = '2024-01-10' WHERE organization_id = $1`, organization); err != nil {
+		t.Fatal(err)
+	}
+	const sections = "sections=checked,open,repairs"
+	openHeading := pdfCell("Nicht geprüft, 01.03.2024 bis 31.03.2024: 1")
+
+	// Without a sign-off the fields to sign end the report, as always.
+	text := reportPDF(t, token, organization, sections)
+	if !strings.Contains(text, openHeading) {
+		t.Fatal("want the table of open gear")
+	}
+	if strings.Index(text, pdfCell("Materialprüfer/in")) < strings.Index(text, openHeading) {
+		t.Error("without a sign-off, the fields to sign should come after the open gear")
+	}
+
+	signedAt := time.Date(2024, 4, 2, 10, 0, 0, 0, time.UTC)
+	insertSignOff(t, signedFixture(organization, signedAt, first, checks[:30]...))
+	insertSignOff(t, signedFixture(organization, signedAt.Add(time.Hour), first, checks[30:]...))
+	text = reportPDF(t, token, organization, sections)
+	wantInPDF(t, "two sign-offs", text, "Abnahme 1, 30 Prüfungen", "Abnahme 2, 12 Prüfungen")
+	wantNotInPDF(t, "two sign-offs", text, "Materialprüfer/in")
+	// They sign for the inspections, not for the gear nobody inspected.
+	if second := strings.Index(text, pdfCell("Abnahme 2, 12 Prüfungen")); second < 0 || second > strings.Index(text, openHeading) {
+		t.Error("the sign-offs should come right after the inspections, before the open gear")
+	}
+}

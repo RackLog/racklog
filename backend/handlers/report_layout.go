@@ -80,9 +80,15 @@ func (t reportTable) pick(opts reportOptions) ([]string, [][]string) {
 // maxTableWidth is the width of an A4 page less its margins, in mm.
 const maxTableWidth = 180.0
 
+// minFittedWidth is the narrowest, in mm, that fitColumnWidths makes the
+// other columns to spare the one it keeps.
+const minFittedWidth = 15.0
+
 // fitColumnWidths narrows the widest columns, all to the same width, until
 // the table is no wider than max. Columns already narrower stay as they are.
-func fitColumnWidths(widths []float64, max float64) []float64 {
+// The column at index keep, if not -1, is narrowed only when the others
+// would get narrower than minFittedWidth.
+func fitColumnWidths(widths []float64, max float64, keep int) []float64 {
 	total := 0.0
 	for _, w := range widths {
 		total += w
@@ -90,6 +96,21 @@ func fitColumnWidths(widths []float64, max float64) []float64 {
 	if total <= max {
 		return widths
 	}
+	if keep >= 0 && keep < len(widths) && len(widths) > 1 {
+		others := slices.Delete(slices.Clone(widths), keep, keep+1)
+		// The narrowed columns all get the widest of the fitted widths.
+		if rest := max - widths[keep]; rest > 0 {
+			if fitted := waterFill(others, rest); slices.Max(fitted) >= minFittedWidth {
+				return slices.Insert(fitted, keep, widths[keep])
+			}
+		}
+	}
+	return waterFill(widths, max)
+}
+
+// waterFill narrows the widest of the widths to one limit so that they add
+// up to max; they must add up to more.
+func waterFill(widths []float64, max float64) []float64 {
 	sorted := slices.Clone(widths)
 	slices.Sort(sorted)
 	rest := max

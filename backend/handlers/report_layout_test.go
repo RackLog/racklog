@@ -83,11 +83,11 @@ func TestFitColumnWidths(t *testing.T) {
 		return total
 	}
 
-	if got := fitColumnWidths([]float64{40, 30, 50}, 180); !slices.Equal(got, []float64{40, 30, 50}) {
+	if got := fitColumnWidths([]float64{40, 30, 50}, 180, -1); !slices.Equal(got, []float64{40, 30, 50}) {
 		t.Errorf("a table that fits stays: got %v", got)
 	}
 
-	got := fitColumnWidths([]float64{20, 90, 30, 80}, 180)
+	got := fitColumnWidths([]float64{20, 90, 30, 80}, 180, -1)
 	// 20 and 30 stay; the two wide ones share the rest.
 	if !near(got[0], 20) || !near(got[2], 30) || !near(got[1], 65) || !near(got[3], 65) {
 		t.Errorf("want [20 65 30 65], got %v", got)
@@ -96,9 +96,24 @@ func TestFitColumnWidths(t *testing.T) {
 		t.Errorf("want 180 in all, got %v", sum(got))
 	}
 
-	got = fitColumnWidths([]float64{100, 100, 100}, 180)
+	got = fitColumnWidths([]float64{100, 100, 100}, 180, -1)
 	if !near(got[0], 60) || !near(got[1], 60) || !near(got[2], 60) {
 		t.Errorf("equal columns share equally: got %v", got)
+	}
+
+	// The kept column stays while the others can give way.
+	got = fitColumnWidths([]float64{45, 20, 140, 25, 20, 45}, 180, 0)
+	if !near(got[0], 45) || !near(got[1], 20) || !near(got[2], 35) || !near(got[3], 25) || !near(got[4], 20) || !near(got[5], 35) {
+		t.Errorf("want [45 20 35 25 20 35], got %v", got)
+	}
+	// Not when they would get too narrow: then all give way.
+	got = fitColumnWidths([]float64{160, 100, 100}, 180, 0)
+	if !near(got[0], 60) || !near(got[1], 60) || !near(got[2], 60) {
+		t.Errorf("a kept column too wide gives way too: got %v", got)
+	}
+	got = fitColumnWidths([]float64{200}, 180, 0)
+	if len(got) != 1 || !near(got[0], 180) {
+		t.Errorf("a single column: got %v", got)
 	}
 }
 
