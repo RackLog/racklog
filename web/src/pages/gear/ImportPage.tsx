@@ -56,10 +56,12 @@ const createdAtOf = (day: string): string =>
   day === today() ? new Date().toISOString() : new Date(`${day}T00:00:00`).toISOString()
 
 /**
- * Imports gear from a semicolon-separated CSV file: type, day of recording,
- * file. Every row becomes a piece of gear with a passed inspection at the
- * date from the file; rows with a known tag ID are skipped. A Scannable
- * export is recognized and handed to ScannableImport.
+ * Imports gear from a CSV file, which is chosen first. A Scannable export is
+ * recognized and handed to ScannableImport, which needs nothing else. An own
+ * list (semicolon-separated, "tag_id" and "date") then asks for the type, the
+ * day of recording and the collection: every row becomes a piece of gear with
+ * a passed inspection at the date from the file; rows with a known tag ID are
+ * skipped.
  */
 export function Import() {
   const { path, can } = useSession()
@@ -138,7 +140,8 @@ export function Import() {
 
   const failures = result?.errors ?? []
   const type = types?.find((t) => t.id === typeId)
-  const header = <PageHeader title="CSV-Import" back={{ href: link(path('/material')), label: 'Material' }} />
+  const header = <PageHeader title="Importieren" back={{ href: link(path('/material')), label: 'Material' }} />
+  const clear = () => void choose(null)
 
   if (file && scannable) {
     return (
@@ -146,68 +149,31 @@ export function Import() {
         {header}
         <ScannableImport
           file={file}
-          fileRow={<ChosenFile file={file} meta={size(file.size)} onClear={() => void choose(null)} />}
+          fileRow={<ChosenFile file={file} meta={`Scannable-Export · ${size(file.size)}`} onClear={clear} />}
         />
       </>
     )
   }
+
+  // An own list with the columns it needs; only then do type and date matter.
+  const ownList = preview !== null && preview.missing.length === 0
 
   return (
     <>
       {header}
 
       <form className="gear-panel stack gear-tight" onSubmit={submit}>
-        {types?.length === 0 ? (
-          // A Scannable export brings its own types; a CSV file needs one.
-          <EmptyState
-            icon="category"
-            title="Für eine CSV-Datei erst einen Materialtyp anlegen"
-            action={
-              can('admin') && (
-                <Button icon="library-add" href={link(path('/typen'))}>
-                  Zu den Materialtypen
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <div className="gear-pair">
-            <SelectField
-              label="Materialtyp"
-              placeholder={types ? 'Bitte wählen' : 'Lädt …'}
-              options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
-              value={typeId}
-              onChange={setTypeId}
-              required
-            />
-            <TextField
-              label="Erfassungsdatum"
-              type="date"
-              max={today()}
-              value={recorded}
-              onChange={setRecorded}
-              required
-            />
-          </div>
-        )}
-        {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
-        {(collections?.length ?? 0) > 0 && (
-          <SelectField
-            label="Sammlung"
-            options={[
-              { value: 0, label: 'Keine Sammlung' },
-              ...(collections ?? []).map((c) => ({ value: c.id, label: c.name })),
-            ]}
-            value={collectionId}
-            onChange={setCollectionId}
-          />
-        )}
-
         {file ? (
           <ChosenFile
             file={file}
-            meta={size(file.size) + (preview ? ` · ${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}` : '')}
-            onClear={() => void choose(null)}
+            meta={[
+              ownList && 'Eigene Liste',
+              preview && `${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}`,
+              size(file.size),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            onClear={clear}
           />
         ) : (
           <label
@@ -219,8 +185,9 @@ export function Import() {
             onDragLeave={() => setDragging(false)}
             onDrop={drop}
           >
-            <Icon name="upload-file" size={24} />
+            <Icon name="upload-file" size={32} className="import-drop-icon" />
             <span className="import-drop-title">CSV-Datei wählen</span>
+            <span className="import-drop-text">Inventar-Export aus Scannable oder eigene Liste</span>
             <input
               type="file"
               accept=".csv,text/csv"
@@ -229,29 +196,98 @@ export function Import() {
             />
           </label>
         )}
-        {!file && (
-          <p className="field-note">
-            Auch ein Inventar-Export aus Scannable: Er wird erkannt und mit Typen, Sammlungen und letzter Prüfung
-            übernommen.
-          </p>
-        )}
 
-        <details className="disclosure import-format">
-          <summary>
-            <span>Format</span>
-            <Icon name="expand-more" className="disclosure-chevron" />
-          </summary>
-          <pre className="example">
-            {'tag_id;alt_name;date\n04A1B2C3D4E5F6;HMS 1;17.03.2025\n04A1B2C3D4E5F7;HMS 2;17.03.2025'}
-          </pre>
-        </details>
+        {!file && (
+          <ul className="import-kinds" aria-label="Was erkannt wird">
+            <li className="import-kind">
+              <Icon name="inventory" size={20} className="import-kind-icon" />
+              <span>
+                <strong>Scannable:</strong> Typen, Sammlungen, Seriennummern und letzte Prüfung kommen mit. Kein Typ
+                und kein Datum nötig.
+              </span>
+            </li>
+            <li className="import-kind">
+              <Icon name="description" size={20} className="import-kind-icon" />
+              <span>
+                <strong>Eigene Liste:</strong> Tag-IDs mit Datum, alle vom selben Typ. Den Typ wählst du nach der
+                Datei.
+              </span>
+            </li>
+          </ul>
+        )}
 
         {preview && preview.missing.length > 0 && (
           <Notice variant="warning">
-            Es fehlt {preview.missing.map((m) => `„${m}“`).join(' und ')}. Gefunden: {preview.columns.join(', ') || 'nichts'}.
+            Kein Scannable-Export und keine eigene Liste: Es fehlt {preview.missing.map((m) => `„${m}“`).join(' und ')}.
+            Gefunden: {preview.columns.join(', ') || 'nichts'}.
           </Notice>
         )}
-        {preview && preview.missing.length === 0 && preview.rows.length > 0 && (
+
+        {ownList &&
+          (types?.length === 0 ? (
+            <EmptyState
+              icon="category"
+              title="Für eine eigene Liste erst einen Materialtyp anlegen"
+              action={
+                can('admin') && (
+                  <Button icon="library-add" href={link(path('/typen'))}>
+                    Zu den Materialtypen
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <>
+              <div className="gear-pair">
+                <SelectField
+                  label="Materialtyp"
+                  placeholder={types ? 'Bitte wählen' : 'Lädt …'}
+                  options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
+                  value={typeId}
+                  onChange={setTypeId}
+                  required
+                />
+                <TextField
+                  label="Erfassungsdatum"
+                  type="date"
+                  max={today()}
+                  value={recorded}
+                  onChange={setRecorded}
+                  required
+                />
+              </div>
+              {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
+              {(collections?.length ?? 0) > 0 && (
+                <SelectField
+                  label="Sammlung"
+                  options={[
+                    { value: 0, label: 'Keine Sammlung' },
+                    ...(collections ?? []).map((c) => ({ value: c.id, label: c.name })),
+                  ]}
+                  value={collectionId}
+                  onChange={setCollectionId}
+                />
+              )}
+            </>
+          ))}
+
+        {(!file || (preview && preview.missing.length > 0)) && (
+          <details className="disclosure import-format">
+            <summary>
+              <span>Format der eigenen Liste</span>
+              <Icon name="expand-more" className="disclosure-chevron" />
+            </summary>
+            <p className="field-note">
+              Semikolon als Trenner, Spalten „tag_id“ und „date“, „alt_name“ für die Bezeichnung. Jede Zeile wird ein
+              Teil mit einer bestandenen Prüfung an ihrem Datum.
+            </p>
+            <pre className="example">
+              {'tag_id;alt_name;date\n04A1B2C3D4E5F6;HMS 1;17.03.2025\n04A1B2C3D4E5F7;HMS 2;17.03.2025'}
+            </pre>
+          </details>
+        )}
+
+        {ownList && preview.rows.length > 0 && (
           <div className="report-table-wrap import-preview">
             <table className="report-table">
               <caption className="visually-hidden">Die ersten Zeilen der Datei</caption>
@@ -277,15 +313,11 @@ export function Import() {
           </div>
         )}
         {error && <Notice variant="error">{error}</Notice>}
-        <Button
-          type="submit"
-          size="lg"
-          busy={busy}
-          icon="upload"
-          disabled={!file || typeId === null || !recorded || (preview !== null && preview.missing.length > 0)}
-        >
-          {preview ? `${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'} importieren` : 'Importieren'}
-        </Button>
+        {ownList && types?.length !== 0 && (
+          <Button type="submit" size="lg" busy={busy} icon="upload" disabled={typeId === null || !recorded || preview.count === 0}>
+            {`${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'} importieren`}
+          </Button>
+        )}
       </form>
 
       {result && (

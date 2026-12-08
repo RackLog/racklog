@@ -25,8 +25,22 @@ export interface GearLineProps {
   href?: string
   onClick?: () => void
   selected?: boolean
+  /**
+   * Makes a row with onClick a checkbox, ticked or not, e.g. while picking
+   * gear in the list. Absent for an ordinary row.
+   */
+  checked?: boolean
   /** One trailing control, e.g. an icon button. */
   action?: ReactNode
+}
+
+/** The tick box in the icon column of a row that can be ticked. */
+export function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <span className={checked ? 'gear-check is-checked' : 'gear-check'} aria-hidden="true">
+      {checked && <Icon name="check" size={16} />}
+    </span>
+  )
 }
 
 /**
@@ -34,7 +48,7 @@ export interface GearLineProps {
  * line of details, and a trailing column for an action. Put it in a
  * `<ul className="gear-lines">`.
  */
-export function GearLine({ mark, title, sub, note, href, onClick, selected = false, action }: GearLineProps) {
+export function GearLine({ mark, title, sub, note, href, onClick, selected = false, checked, action }: GearLineProps) {
   const body = (
     <>
       <span className="gear-line-mark">{mark}</span>
@@ -44,13 +58,19 @@ export function GearLine({ mark, title, sub, note, href, onClick, selected = fal
     </>
   )
   return (
-    <li className={selected ? 'gear-line is-selected' : 'gear-line'}>
+    <li className={['gear-line', selected && 'is-selected', checked && 'is-checked'].filter(Boolean).join(' ')}>
       {href ? (
         <a className="gear-line-main is-link" href={href} aria-current={selected ? 'page' : undefined}>
           {body}
         </a>
       ) : onClick ? (
-        <button type="button" className="gear-line-main is-link" onClick={onClick}>
+        <button
+          type="button"
+          className="gear-line-main is-link"
+          onClick={onClick}
+          role={checked !== undefined ? 'checkbox' : undefined}
+          aria-checked={checked}
+        >
           {body}
         </button>
       ) : (

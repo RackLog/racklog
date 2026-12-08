@@ -126,7 +126,7 @@ function QuickActions() {
     },
     { label: 'Material', icon: 'inventory', href: link(path('/material')) },
     { label: 'Auswertung', icon: 'description', href: link(path('/auswertung')) },
-    can('inspector') && { label: 'CSV-Import', icon: 'upload-file', href: link(path('/import')) },
+    can('inspector') && { label: 'Importieren', icon: 'upload-file', href: link(path('/import')) },
     { label: 'Materialtypen', icon: 'category', href: link(path('/typen')) },
     can('admin')
       ? { label: 'Einladen', icon: 'person-add', href: link(`${path('/team')}?einladen=1`) }
@@ -240,6 +240,11 @@ function FirstSteps({ detail, typeCount, collectionCount }: FirstStepsProps) {
         !hasTypes && can('admin')
           ? { label: 'Materialtyp anlegen', href: link(path('/typen')), icon: 'category' }
           : undefined,
+      // A Scannable export brings its own types; importing it is for admins.
+      alternative:
+        !hasTypes && can('admin')
+          ? { label: 'Aus Scannable importieren', href: link(path('/import')), icon: 'upload-file' }
+          : undefined,
     },
     {
       title: 'Material erfassen',
@@ -250,7 +255,7 @@ function FirstSteps({ detail, typeCount, collectionCount }: FirstStepsProps) {
           : undefined,
       alternative:
         hasTypes && can('inspector')
-          ? { label: 'CSV-Import', href: link(path('/import')), icon: 'upload-file' }
+          ? { label: 'Importieren', href: link(path('/import')), icon: 'upload-file' }
           : undefined,
     },
     {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { searchMaterials, type MaterialSearch } from '../../api'
+import { bulkUpdateMaterials, searchMaterials, type MaterialSearch } from '../../api'
 import { signal } from '../../feedback'
 import { materialName } from '../../format'
 import { useCollections, useDebounced, useMaterialTypes } from '../../hooks'
@@ -14,6 +14,7 @@ import type { MaterialSummary, MaterialType } from '../../types'
 import {
   Button,
   Chip,
+  ConfirmDialog,
   EmptyState,
   Icon,
   IconButton,
@@ -27,12 +28,14 @@ import {
   type MenuTriggerProps,
 } from '../../ui'
 import { MaterialForm } from '../MaterialForm'
-import { GearLine, StateMark, StateWord } from './bits'
+import { CheckMark, GearLine, StateMark, StateWord } from './bits'
+import { handToBulkEdit } from './bulkHandoff'
 import { joinParts } from './joinParts'
 import {
   clearScanOpened,
   defaultFilters,
   filtersFromQuery,
+  invalidateGearList,
   LIST_PARAMS,
   markScanOpened,
   nfcSearchWanted,
@@ -49,7 +52,7 @@ import {
   type StatusFilter,
 } from './listStore'
 import { DUE_SOON_DAYS, gearStatus, stateLook, statusWord } from './status'
-import { dialogOpen, formatDay, looksLikeTag, typingInField } from './util'
+import { dialogOpen, formatDay, looksLikeTag, pieces, typingInField } from './util'
 
 const PAGE_SIZE = 50
 /**
@@ -160,6 +163,14 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   const [nfcFailed, setNfcFailed] = useState(false)
   // A search to run now instead of after the debounce (Enter, a scan).
   const [instant, setInstant] = useState<string | null>(null)
+  // The gear ticked while picking, by ID; null while not picking. It stays
+  // across searches and filters, so several searches can add to it.
+  const [picked, setPicked] = useState<Map<number, MaterialSummary> | null>(null)
+  const [pickingAll, setPickingAll] = useState(false)
+  // The collection the picked gear is about to go into; id 0 takes it out.
+  const [moveTo, setMoveTo] = useState<{ id: number; name: string } | null>(null)
+  const [moving, setMoving] = useState(false)
+  const [moveError, setMoveError] = useState<string | null>(null)
 
   const paneRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -168,6 +179,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   // What the user asked for by typing or scanning; only such a search may open a piece.
   const wanted = useRef<string | null>(null)
   const typed = useRef(filters.search.trim())
+  // While picking, a scan ticks the piece it names instead of opening it.
+  const pickScanned = useRef<((material: MaterialSummary) => void) | null>(null)
 
   // Deep-link parameters are applied once and then dropped from the URL, so
   // the back button returns to the list as the user left it.
@@ -203,6 +216,15 @@ export function GearList({ selectedId, split = false }: GearListProps) {
   useEffect(() => {
     resultRef.current = result
     typed.current = trimmed
+    pickScanned.current = picked
+      ? (material) => {
+          setPicked((current) => current && new Map(current).set(material.id, material))
+          // Empty again for the next scan, as after opening a piece.
+          setFilters((f) => ({ ...f, search: '' }))
+          signal('success')
+          snackbar.show(`„${materialName(material)}“ ausgewählt.`)
+        }
+      : null
   })
 
   const openPiece = useCallback(
@@ -241,7 +263,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
             (serialInCode !== '' && only.serial_number?.toLowerCase() === serialInCode))
         ) {
           wanted.current = null
-          openPiece(only.id)
+          if (pickScanned.current) pickScanned.current(only)
+          else openPiece(only.id)
         }
       })
       .catch(() => !cancelled && setFailed(true))
@@ -358,6 +381,85 @@ export function GearList({ selectedId, split = false }: GearListProps) {
     }
   }
 
+  // Escape ends picking, unless a field, a dialog or a menu takes it: in the
+  // search it only empties the search.
+  const picking = picked !== null
+  useEffect(() => {
+    if (!picking) return
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || dialogOpen()) return
+      if (typingInField(event.target)) return
+      if (document.querySelector('[role="menu"]')) return
+      setPicked(null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [picking])
+
+  function toggle(material: MaterialSummary) {
+    setPicked((current) => {
+      if (!current) return current
+      const next = new Map(current)
+      if (!next.delete(material.id)) next.set(material.id, material)
+      return next
+    })
+  }
+
+  /** Ticks everything the search finds, also what is not loaded yet. */
+  async function pickAll() {
+    if (!result) return
+    let rows = result.items
+    if (result.more) {
+      setPickingAll(true)
+      try {
+        rows = await searchMaterials({ ...search, limit: WHOLE_LIST_LIMIT })
+      } catch {
+        snackbar.show('Nicht alle geladen.')
+        return
+      } finally {
+        setPickingAll(false)
+      }
+    }
+    setPicked((current) => current && new Map([...current, ...rows.map((m) => [m.id, m] as const)]))
+  }
+
+  function unpickShown() {
+    setPicked((current) => {
+      if (!current) return current
+      const next = new Map(current)
+      for (const m of result?.items ?? []) next.delete(m.id)
+      return next
+    })
+  }
+
+  async function move() {
+    if (!picked || !moveTo) return
+    setMoving(true)
+    setMoveError(null)
+    try {
+      const count = await bulkUpdateMaterials({
+        uuids: [...picked.values()].map((m) => m.uuid),
+        collection_id: moveTo.id,
+      })
+      snackbar.show(
+        moveTo.id === 0 ? `${pieces(count)} aus der Sammlung genommen.` : `${pieces(count)} in „${moveTo.name}“.`,
+      )
+      invalidateGearList()
+      setMoveTo(null)
+      setPicked(null)
+    } catch {
+      setMoveError('Nicht gespeichert.')
+    } finally {
+      setMoving(false)
+    }
+  }
+
+  function editPicked() {
+    if (!picked) return
+    handToBulkEdit([...picked.values()])
+    navigate(path('/material/aendern'))
+  }
+
   const update = (change: Partial<GearFilters>) => setFilters((f) => ({ ...f, ...change }))
   const toggleDue = (due: GearFilters['due']) =>
     update({ due: filters.due === due ? null : due, status: 'active' })
@@ -406,6 +508,13 @@ export function GearList({ selectedId, split = false }: GearListProps) {
         ? (collections?.find((c) => c.id === filters.collection)?.name ?? 'Sammlung')
         : undefined
   const count = items && !searching ? `${result?.more ? '> ' : ''}${items.length}` : null
+  const allShownPicked =
+    picked !== null && !result?.more && (items?.length ?? 0) > 0 && (items ?? []).every((m) => picked.has(m.id))
+  const pickedList = picked ? [...picked.values()] : []
+  // A piece is in one collection at most, so moving takes it out of another.
+  const elsewhere = moveTo
+    ? pickedList.filter((m) => m.collection_id !== undefined && m.collection_id !== moveTo.id).length
+    : 0
 
   return (
     <div
@@ -420,9 +529,23 @@ export function GearList({ selectedId, split = false }: GearListProps) {
       }
     >
       <PageHeader
-        title={count !== null ? `Material · ${count}` : 'Material'}
+        title={
+          picked ? (picked.size > 0 ? `${picked.size} ausgewählt` : 'Auswählen') : count !== null ? `Material · ${count}` : 'Material'
+        }
         actions={
-          canEdit && (
+          picked ? (
+            <Button
+              variant="text"
+              icon={allShownPicked ? 'close' : 'checklist'}
+              busy={pickingAll}
+              // Only once the list shows what the search asks for.
+              disabled={!items?.length || searching || trimmed !== q}
+              onClick={allShownPicked ? unpickShown : () => void pickAll()}
+            >
+              {allShownPicked ? 'Alle abwählen' : 'Alle auswählen'}
+            </Button>
+          ) : (
+            canEdit && (
             <>
               <Button variant="tonal" icon="bolt" href={link(path('/multi'))} className="gear-head-action">
                 Multimodus
@@ -434,12 +557,32 @@ export function GearList({ selectedId, split = false }: GearListProps) {
                 label="Weitere Aktionen"
                 align="end"
                 items={[
-                  { key: 'bulk', label: 'Mehrere Teile ändern', icon: 'edit-note', href: link(path('/material/aendern')) },
-                  { key: 'import', label: 'CSV importieren', icon: 'upload-file', href: link(path('/import')) },
+                  {
+                    key: 'pick',
+                    label: 'Auswählen',
+                    supporting: 'In der Liste antippen, dann Sammlung oder ändern',
+                    icon: 'checklist',
+                    onSelect: () => setPicked(new Map()),
+                  },
+                  {
+                    key: 'bulk',
+                    label: 'Mehrere Teile ändern',
+                    supporting: 'Teile per Scan sammeln und gemeinsam ändern',
+                    icon: 'edit-note',
+                    href: link(path('/material/aendern')),
+                  },
+                  {
+                    key: 'import',
+                    label: 'Importieren',
+                    supporting: 'Scannable-Export oder eigene Liste',
+                    icon: 'upload-file',
+                    href: link(path('/import')),
+                  },
                 ]}
                 trigger={(props) => <IconButton icon="more-vert" label="Weitere Aktionen" {...props} />}
               />
             </>
+            )
           )
         }
       />
@@ -647,6 +790,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
               type={typeById.get(m.material_type_id)}
               href={link(path(`/material/${m.id}`))}
               selected={m.id === selectedId}
+              checked={picked ? picked.has(m.id) : undefined}
+              onToggle={() => toggle(m)}
             />
           ))}
         </ul>
@@ -659,6 +804,70 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           </Button>
         </div>
       )}
+
+      {picked && (
+        <div className="gear-pick-bar" role="toolbar" aria-label="Auswahl">
+          <IconButton icon="close" label="Auswahl beenden" onClick={() => setPicked(null)} />
+          <span className="gear-pick-count" aria-live="polite">
+            {picked.size}
+            <span className="visually-hidden"> ausgewählt</span>
+          </span>
+          {(collections?.length ?? 0) > 0 && (
+            <Menu
+              label="In Sammlung"
+              align="end"
+              items={[
+                { heading: 'In Sammlung' },
+                ...(collections ?? []).map((c) => ({
+                  key: String(c.id),
+                  label: c.name,
+                  onSelect: () => {
+                    setMoveError(null)
+                    setMoveTo({ id: c.id, name: c.name })
+                  },
+                })),
+                'divider' as const,
+                {
+                  key: 'none',
+                  label: 'Aus der Sammlung nehmen',
+                  onSelect: () => {
+                    setMoveError(null)
+                    setMoveTo({ id: 0, name: '' })
+                  },
+                },
+              ]}
+              trigger={(props) => (
+                <Button variant="tonal" icon="library-add" disabled={picked.size === 0} {...props}>
+                  Sammlung
+                </Button>
+              )}
+            />
+          )}
+          <Button icon="edit-note" disabled={picked.size === 0} onClick={editPicked}>
+            Ändern
+          </Button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={moveTo !== null}
+        title={
+          moveTo?.id === 0
+            ? `${pieces(pickedList.length)} aus der Sammlung nehmen?`
+            : `${pieces(pickedList.length)} in „${moveTo?.name ?? ''}“?`
+        }
+        confirmLabel={moveTo?.id === 0 ? 'Herausnehmen' : 'Zuordnen'}
+        busy={moving}
+        error={moveError}
+        onConfirm={() => void move()}
+        onCancel={() => setMoveTo(null)}
+      >
+        {moveTo?.id === 0
+          ? 'Die Teile bleiben erhalten, nur ohne Sammlung.'
+          : elsewhere > 0
+            ? `${elsewhere} davon ${elsewhere === 1 ? 'ist' : 'sind'} bisher in einer anderen Sammlung und ${elsewhere === 1 ? 'wechselt' : 'wechseln'}. Ein Teil ist immer nur in einer Sammlung.`
+            : `Sie kommen in die Sammlung „${moveTo?.name ?? ''}“.`}
+      </ConfirmDialog>
 
       {scanning &&
         createPortal(
@@ -723,16 +932,26 @@ interface GearRowProps {
   type: MaterialType | undefined
   href: string
   selected: boolean
+  /** While picking: whether the piece is ticked. Absent otherwise. */
+  checked?: boolean
+  onToggle: () => void
 }
 
-/** One piece of gear: status icon, name, and status word · type · collection · tag · last inspection. */
-function GearRow({ material, type, href, selected }: GearRowProps) {
+/**
+ * One piece of gear: status icon, name, and status word · type · collection
+ * · tag · last inspection. While picking, a tick box takes the place of the
+ * icon and a tap ticks the piece instead of opening it.
+ */
+function GearRow({ material, type, href, selected, checked, onToggle }: GearRowProps) {
   const status = gearStatus(material, type)
+  const picking = checked !== undefined
   return (
     <GearLine
-      href={href}
-      selected={selected}
-      mark={<StateMark state={status.state} />}
+      href={picking ? undefined : href}
+      onClick={picking ? onToggle : undefined}
+      checked={checked}
+      selected={!picking && selected}
+      mark={picking ? <CheckMark checked={checked} /> : <StateMark state={status.state} />}
       title={materialName(material)}
       sub={joinParts(
         <StateWord key="s" tone={stateLook[status.state].tone}>
@@ -794,7 +1013,7 @@ function NoGear({ filters, query, filtered, canEdit, onReset, onCreate, importHr
                 Neues Material
               </Button>
               <Button variant="text" icon="upload-file" href={importHref}>
-                CSV
+                Importieren
               </Button>
             </div>
           )

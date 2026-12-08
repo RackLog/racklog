@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { bulkUpdateMaterials, findMaterialByTag } from '../api'
 import { signal } from '../feedback'
 import { materialName, today } from '../format'
@@ -18,6 +18,7 @@ import {
   useSnackbar,
 } from '../ui'
 import { GearLine, StateMark } from './gear/bits'
+import { clearBulkHandoff, handedToBulkEdit } from './gear/bulkHandoff'
 import { joinParts } from './gear/joinParts'
 import { useLeaveGuard } from './gear/discardGuard'
 import { invalidateGearList } from './gear/listStore'
@@ -27,7 +28,8 @@ import { pieces, useAudioUnlock } from './gear/util'
 /**
  * Changes type, collection, production date or note of several pieces of gear at once.
  * The gear is collected by scanning or typing tag IDs; a scanned tag is
- * added right away, so a whole box can be scanned in one go. Leaving the
+ * added right away, so a whole box can be scanned in one go. Gear picked in
+ * the list arrives already collected. Leaving the
  * page with collected gear or a change asks first.
  */
 export function BulkEdit() {
@@ -35,7 +37,9 @@ export function BulkEdit() {
   const snackbar = useSnackbar()
   const types = useMaterialTypes()
   const collections = useCollections()
-  const [items, setItems] = useState<MaterialSummary[]>([])
+  // Gear picked in the list comes along; scanning adds more.
+  const [items, setItems] = useState<MaterialSummary[]>(handedToBulkEdit)
+  useEffect(clearBulkHandoff, [])
   const [tag, setTag] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)

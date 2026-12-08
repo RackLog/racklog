@@ -190,6 +190,71 @@
   place-items: center;
 }
 
+/* Picking gear in the list: a tick box in the icon column, ticked rows tinted. */
+.gear-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--md-on-primary);
+  border: 2px solid var(--md-on-surface-variant);
+  border-radius: 2px;
+  transition:
+    background-color var(--md-motion-effects-fast),
+    border-color var(--md-motion-effects-fast);
+}
+
+.gear-check.is-checked {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  border-radius: var(--md-shape-xs);
+}
+
+.gear-line.is-checked {
+  background: var(--md-secondary-container);
+}
+
+/* What to do with the picked gear, floating at the bottom of the list. */
+.gear-pick-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  background: var(--md-surface-container-high);
+  border-radius: var(--md-shape-full);
+  box-shadow: var(--md-elevation-3);
+}
+
+.gear-pick-count {
+  min-width: 2ch;
+  margin-inline-end: auto;
+  font: var(--md-title-medium-emphasized);
+  color: var(--md-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: above the navigation bar, where the scan button floats otherwise;
+   that button would open a piece, so it steps aside while picking. */
+.app-phone .gear-pick-bar {
+  position: fixed;
+  right: 16px;
+  bottom: calc(64px + 12px + env(safe-area-inset-bottom));
+  left: 16px;
+}
+
+body:has(.gear-pick-bar) .app-fab-slot {
+  display: none;
+}
+
+/* Snackbars float above the bar, not on it. */
+body:has(.app-phone .gear-pick-bar) {
+  --snackbar-offset: 152px;
+}
+
 .gear-line-title {
   grid-area: title;
   min-width: 0;
@@ -1116,12 +1181,10 @@
   position: relative;
   display: grid;
   justify-items: center;
-  grid-auto-flow: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 72px;
-  padding: 12px;
+  align-content: center;
+  gap: 4px;
+  min-height: 136px;
+  padding: 20px 16px;
   text-align: center;
   color: var(--md-on-surface-variant);
   background: var(--md-surface-container);
@@ -1158,9 +1221,45 @@
   cursor: pointer;
 }
 
+.import-drop-icon {
+  margin-bottom: 4px;
+  color: var(--md-primary);
+}
+
 .import-drop-title {
   font: var(--md-title-medium-emphasized);
   color: var(--md-on-surface);
+}
+
+.import-drop-text {
+  font: var(--md-body-medium);
+}
+
+/* What the page recognizes, before a file is chosen. */
+.import-kinds {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-kind {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.import-kind strong {
+  color: var(--md-on-surface);
+}
+
+.import-kind-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--md-on-surface-variant);
 }
 
 .import-file {

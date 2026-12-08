@@ -37,6 +37,9 @@ test('a Scannable export is previewed, imported and found by serial number', asy
   })
 
   await expect(page.getByText('Scannable-Export erkannt')).toBeVisible()
+  // Type and day of recording are for own lists only.
+  await expect(page.getByLabel('Materialtyp')).toHaveCount(0)
+  await expect(page.getByLabel('Erfassungsdatum')).toHaveCount(0)
   await expect(page.getByText('3 Teile werden importiert · 1 mit Seriennummer')).toBeVisible()
   await expect(page.getByText('neu: Probelager')).toBeVisible()
   await expect(page.getByText(/In Scannable abgelaufen/)).toBeVisible()

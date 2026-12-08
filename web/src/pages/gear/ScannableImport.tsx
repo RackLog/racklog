@@ -144,7 +144,8 @@ function ScannableSummary({ result }: { result: ScannableResult }) {
   const will = result.dry_run
   const join = (parts: (string | false)[]) => parts.filter(Boolean).join(' · ')
   const gear = join([
-    count(result.materials, 'Teil', 'Teile') + (will ? ' werden importiert' : ' importiert'),
+    count(result.materials, 'Teil', 'Teile') +
+      (!will ? ' importiert' : result.materials === 1 ? ' wird importiert' : ' werden importiert'),
     result.with_tag > 0 && `${result.with_tag} mit Tag`,
     result.with_serial > 0 && `${result.with_serial} mit Seriennummer`,
   ])

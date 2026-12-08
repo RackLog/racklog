@@ -285,6 +285,7 @@ interface TypesStepProps {
 }
 
 function TypesStep({ types, onAdded, onBack, onNext }: TypesStepProps) {
+  const { path } = useSession()
   const [creating, setCreating] = useState<'catalog' | 'own' | null>(null)
   return (
     <>
@@ -308,6 +309,10 @@ function TypesStep({ types, onAdded, onBack, onNext }: TypesStepProps) {
         </Button>
         <Button variant="outlined" icon="edit" onClick={() => setCreating('own')}>
           Eigener Typ
+        </Button>
+        {/* A Scannable export brings its types, collections and gear along. */}
+        <Button variant="text" icon="upload-file" href={link(path('/import'))}>
+          Aus Scannable importieren
         </Button>
       </div>
       <div className="start-actions">
@@ -360,7 +365,7 @@ function MaterialStep({ types, collection, onBack, onSaved }: MaterialStepProps)
           Erstes Teil erfassen
         </Button>
         <Button variant="text" icon="upload-file" href={link(path('/import'))}>
-          Viele Teile auf einmal: CSV-Import
+          Viele Teile auf einmal importieren
         </Button>
         <Button variant="text" icon="arrow-back" onClick={onBack}>
           Zurück

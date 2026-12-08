@@ -75,6 +75,15 @@ export async function createType(request: APIRequestContext, account: Account, n
   return type.id
 }
 
+export async function createCollection(
+  request: APIRequestContext,
+  account: Account,
+  name = unique('Sammlung'),
+): Promise<number> {
+  const collection = await call<{ id: number }>(request, 'POST', '/collections', account, { name })
+  return collection.id
+}
+
 /**
  * A piece of gear whose only inspection is long ago, so it is overdue; with
  * `inspectedNow` its only inspection is from this moment.
