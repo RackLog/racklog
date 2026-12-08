@@ -42,6 +42,7 @@ import { daysFromToday, gearStatus, lifespanEnd, relativeDays, stateLook, status
 import { dialogOpen, formatDateTime, SPLIT_QUERY, typingInField, useAudioUnlock, useMedia } from './gear/util'
 import { LinkMaterial } from './LinkMaterial'
 import { MaterialForm } from './MaterialForm'
+import './gear/signOffs.css'
 
 type Dialog = 'check' | 'repair' | 'edit' | 'tag' | 'link' | 'deactivate' | 'delete' | 'leave' | null
 
@@ -429,6 +430,11 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         </h2>
         <dl className="gear-facts">
           <Fact label="Tag-ID">{material.tag_id ? <span className="gear-mono">{material.tag_id}</span> : 'Kein Tag'}</Fact>
+          {material.serial_number && (
+            <Fact label="Seriennummer">
+              <span className="gear-mono">{material.serial_number}</span>
+            </Fact>
+          )}
           <Fact label="Typ">{material.material_type_name}</Fact>
           {material.collection_name && <Fact label="Sammlung">{material.collection_name}</Fact>}
           <Fact label="Hergestellt">{material.production_date ? formatMonth(material.production_date) : '–'}</Fact>
@@ -619,6 +625,16 @@ function StatusCard({ status, type, latest, productionDate, active, children }: 
           <dd>{next}</dd>
         </div>
       </dl>
+      {/* Missing in details stored offline before sign-offs existed. */}
+      {latest?.sign_off && (
+        <p className="signoff-status">
+          <Icon name="verified" size={18} filled />
+          <span>
+            Abgenommen von {latest.sign_off.signer_name} am {formatDate(latest.sign_off.signed_at)}
+            {latest.sign_off.signer_company && ` · ${latest.sign_off.signer_company}`}
+          </span>
+        </p>
+      )}
       {end && endDays !== null && endDays < 365 && (
         <p className="gear-status-warning">
           <Icon name="warning" size={18} filled />

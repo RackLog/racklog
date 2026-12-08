@@ -134,6 +134,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Get("/platform-invitations/lookup", handlers.LookupPlatformInvitation(getDB))
 			r.Get("/password-reset/lookup", handlers.LookupPasswordReset(getDB))
 			r.Post("/password-reset", handlers.ResetPasswordWithLink(getDB))
+			// A sign-off link, opened by an external inspector without an account.
+			r.Get("/sign-off-links/lookup", handlers.LookupSignOffLink(getDB))
+			r.Post("/sign-off-links/sign", handlers.SignSignOffLink(getDB))
 		})
 		r.Group(func(r chi.Router) {
 			// The web app asks for a new access token every few minutes.
@@ -208,6 +211,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 			r.Get("/photos/{id}", handlers.GetPhoto(getDB))
 			r.Get("/statistics", handlers.GetStatistics(getDB))
 			r.Get("/export/pdf", handlers.ExportPDF(getDB))
+			r.Get("/sign-offs", handlers.ListSignOffs(getDB))
+			r.Get("/sign-offs/{id}", handlers.GetSignOff(getDB))
+			r.Get("/sign-offs/{id}/pdf", handlers.SignOffPDF(getDB))
 			// Admins remove others; everyone may remove themselves (leave).
 			r.Delete("/members/{userID}", handlers.RemoveMember(getDB))
 
@@ -226,6 +232,10 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Post("/import/csv", handlers.ImportCSV(getDB))
 				r.Post("/checks/photo", handlers.UploadCheckPhoto(getDB))
 				r.Delete("/photos/{id}", handlers.DeletePhoto(getDB))
+
+				r.Post("/sign-offs", handlers.CreateSignOff(getDB))
+				r.Delete("/sign-offs/{id}", handlers.DeleteSignOff(getDB))
+				r.Post("/sign-offs/{id}/sign", handlers.SignSignOffAsMember(getDB))
 
 				r.Post("/material-groups", handlers.CreateMaterialGroup(getDB))
 				r.Delete("/material-groups/{group_id}", handlers.DeleteMaterialGroup(getDB))
@@ -246,6 +256,9 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Post("/collections/order", handlers.OrderCollections(getDB))
 				r.Put("/collections/{id}", handlers.UpdateCollection(getDB))
 				r.Delete("/collections/{id}", handlers.DeleteCollection(getDB))
+
+				// Creates material types and collections as it goes.
+				r.Post("/import/scannable", handlers.ImportScannable(getDB))
 
 				r.Patch("/organization", handlers.UpdateOrganization(getDB))
 				r.Get("/members", handlers.ListMembers(getDB))

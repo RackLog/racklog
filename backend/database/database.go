@@ -472,6 +472,63 @@ func Migrate(db *sql.DB) error {
 			PRIMARY KEY (check_id, part_name)
 		);`,
 		`CREATE INDEX IF NOT EXISTS check_parts_part_idx ON check_parts (part_id);`,
+
+		// A sign-off: someone confirms a set of inspections with name and a
+		// drawn signature, often an external inspector without an account
+		// who opens a one-time link. Only a hash of the link's token is
+		// stored. Unsigned until signed_at is set; the signer fields are
+		// empty until then. signer_user_id is set when a member signed with
+		// their account.
+		`CREATE TABLE IF NOT EXISTS sign_offs (
+			id SERIAL PRIMARY KEY,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			token_hash TEXT NOT NULL UNIQUE,
+			title TEXT NOT NULL,
+			start_date DATE NOT NULL,
+			end_date DATE NOT NULL,
+			type_names TEXT[] NOT NULL DEFAULT '{}',
+			collection_names TEXT[] NOT NULL DEFAULT '{}',
+			created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_by_name TEXT NOT NULL DEFAULT '',
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			expires_at TIMESTAMPTZ NOT NULL,
+			signed_at TIMESTAMPTZ,
+			signer_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			signer_name TEXT NOT NULL DEFAULT '',
+			signer_qualification TEXT NOT NULL DEFAULT '',
+			signer_company TEXT NOT NULL DEFAULT '',
+			signer_place TEXT NOT NULL DEFAULT '',
+			signature JSONB
+		);`,
+		`CREATE INDEX IF NOT EXISTS sign_offs_org_idx ON sign_offs (organization_id, created_at DESC);`,
+		// Whether a member signed with their account. Kept apart from
+		// signer_user_id, which becomes NULL when that account is deleted.
+		`ALTER TABLE sign_offs ADD COLUMN IF NOT EXISTS signed_by_member BOOLEAN NOT NULL DEFAULT FALSE;`,
+		// What a sign-off covers, copied when it is prepared, so that it still
+		// reads after the gear or the inspection was deleted.
+		`CREATE TABLE IF NOT EXISTS sign_off_items (
+			id SERIAL PRIMARY KEY,
+			sign_off_id INTEGER NOT NULL REFERENCES sign_offs(id) ON DELETE CASCADE,
+			organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+			check_id INTEGER REFERENCES checks(id) ON DELETE SET NULL,
+			material_id INTEGER REFERENCES material(id) ON DELETE SET NULL,
+			tag_id TEXT NOT NULL DEFAULT '',
+			alt_name TEXT NOT NULL DEFAULT '',
+			material_type TEXT NOT NULL DEFAULT '',
+			check_date TIMESTAMPTZ NOT NULL,
+			result TEXT NOT NULL,
+			repair BOOLEAN NOT NULL DEFAULT FALSE,
+			checked_by_name TEXT NOT NULL DEFAULT '',
+			position INTEGER NOT NULL DEFAULT 0
+		);`,
+		`CREATE INDEX IF NOT EXISTS sign_off_items_sign_off_idx ON sign_off_items (sign_off_id);`,
+		`CREATE INDEX IF NOT EXISTS sign_off_items_check_idx ON sign_off_items (check_id);`,
+
+		// The manufacturer's serial number of a piece of gear, next to its tag.
+		// Not unique: other makers may use the same numbers. A scan that
+		// matches no tag finds the one piece with this serial number.
+		`ALTER TABLE material ADD COLUMN IF NOT EXISTS serial_number TEXT NOT NULL DEFAULT '';`,
+		`CREATE INDEX IF NOT EXISTS material_serial_lookup_idx ON material (organization_id, LOWER(serial_number)) WHERE serial_number <> '';`,
 	}
 
 	// Execute each migration step individually for better error handling

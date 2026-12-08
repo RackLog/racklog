@@ -162,14 +162,109 @@ type Check struct {
 	// Parts names the spare parts replaced in a repair, as they were called
 	// when it was recorded, in the order of the type's list. Empty otherwise.
 	Parts []string `json:"parts,omitempty"`
+	// SignOff is the newest signed sign-off that covers this inspection;
+	// nil when none does. Unsigned sign-offs are not shown here.
+	SignOff *CheckSignOff `json:"sign_off,omitempty"`
+}
+
+// CheckSignOff tells who signed off an inspection, and when.
+type CheckSignOff struct {
+	ID                  int       `json:"id"`
+	SignedAt            time.Time `json:"signed_at"`
+	SignerName          string    `json:"signer_name"`
+	SignerQualification string    `json:"signer_qualification,omitempty"`
+	SignerCompany       string    `json:"signer_company,omitempty"`
+}
+
+// Signature is a signature drawn on a screen: strokes of points in a box
+// 1000 wide and 400 high, x to the right and y down. Each stroke is a flat
+// list x0, y0, x1, y1, … of integers. The API refuses a signature without
+// a stroke of at least two points, more than 200 strokes, more than 10000
+// points in all, an odd-length stroke or a point outside the box.
+type Signature struct {
+	Strokes [][]int `json:"strokes"`
+}
+
+// SignOff is a confirmation of a set of inspections: the latest inspection
+// of each piece of gear in a date range, optionally limited to some types
+// and collections, like the "Geprüft" table of the PDF report. The set is
+// copied when the sign-off is prepared (see SignOffItem).
+type SignOff struct {
+	ID    int    `json:"id"`
+	Title string `json:"title"`
+	// StartDate and EndDate are days, "2006-01-02"; both are included.
+	StartDate string `json:"start_date"`
+	EndDate   string `json:"end_date"`
+	// TypeNames and CollectionNames are the names of the chosen material
+	// types and collections when it was prepared; empty for all.
+	TypeNames       []string  `json:"type_names"`
+	CollectionNames []string  `json:"collection_names"`
+	ItemCount       int       `json:"item_count"`
+	CreatedByName   string    `json:"created_by_name"`
+	CreatedAt       time.Time `json:"created_at"`
+	// ExpiresAt is when the link stops working, if it was not used.
+	ExpiresAt time.Time `json:"expires_at"`
+	// SignedAt is nil until it is signed; the Signer fields are empty until then.
+	SignedAt            *time.Time `json:"signed_at,omitempty"`
+	SignerName          string     `json:"signer_name,omitempty"`
+	SignerQualification string     `json:"signer_qualification,omitempty"`
+	SignerCompany       string     `json:"signer_company,omitempty"`
+	SignerPlace         string     `json:"signer_place,omitempty"`
+	// SignedByMember is true when a member signed with their account,
+	// false for a signature through the link.
+	SignedByMember bool `json:"signed_by_member,omitempty"`
+	// Token is only set in the response that creates the sign-off. The
+	// link is "#/abnahme/<token>".
+	Token string `json:"token,omitempty"`
+}
+
+// SignOffItem is one inspection a sign-off covers, as it was when the
+// sign-off was prepared.
+type SignOffItem struct {
+	// CheckID and MaterialID are nil once the inspection or the gear was
+	// deleted, and always nil in the public lookup.
+	CheckID       *int      `json:"check_id,omitempty"`
+	MaterialID    *int      `json:"material_id,omitempty"`
+	TagID         string    `json:"tag_id"`
+	AltName       string    `json:"alt_name"`
+	MaterialType  string    `json:"material_type"`
+	CheckDate     time.Time `json:"check_date"`
+	Result        string    `json:"result"` // "Passed" or "Discarded"
+	Repair        bool      `json:"repair,omitempty"`
+	CheckedByName string    `json:"checked_by_name,omitempty"`
+}
+
+// SignOffDetail is a sign-off with what it covers and, once signed, the
+// signature.
+type SignOffDetail struct {
+	SignOff
+	Items     []SignOffItem `json:"items"`
+	Signature *Signature    `json:"signature,omitempty"`
+}
+
+// SignOffLookup is what the holder of a sign-off link sees before signing,
+// without signing in.
+type SignOffLookup struct {
+	OrganizationName string        `json:"organization_name"`
+	Title            string        `json:"title"`
+	StartDate        string        `json:"start_date"`
+	EndDate          string        `json:"end_date"`
+	TypeNames        []string      `json:"type_names"`
+	CollectionNames  []string      `json:"collection_names"`
+	CreatedByName    string        `json:"created_by_name"`
+	ExpiresAt        time.Time     `json:"expires_at"`
+	Items            []SignOffItem `json:"items"`
 }
 
 type MaterialSummary struct {
 	ID int `json:"id"`
 	// UUID identifies the gear for good. TagID is the tag currently on it
 	// and is empty for gear without a tag.
-	UUID             string     `json:"uuid"`
-	TagID            string     `json:"tag_id"`
+	UUID  string `json:"uuid"`
+	TagID string `json:"tag_id"`
+	// SerialNumber is the manufacturer's serial number, empty if unknown.
+	// A scan that matches no tag finds the one piece with this number.
+	SerialNumber     string     `json:"serial_number"`
 	AltName          string     `json:"alt_name"`
 	MaterialTypeID   int        `json:"material_type_id"`
 	MaterialTypeName string     `json:"material_type_name"`

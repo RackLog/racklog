@@ -1,0 +1,191 @@
+/* Sign-offs (Abnahmen): the signature field, a drawn signature, the
+   signer's form, the list of inspections, and the page behind the link.
+   The pieces also appear inside the app, so they rely on no page styles. */
+
+/* The signature field: 5:2, drawing never scrolls the page. */
+
+.signature-pad {
+  display: grid;
+  gap: 4px;
+}
+
+.signature-pad-area {
+  position: relative;
+  aspect-ratio: 5 / 2;
+  width: 100%;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-md, 12px);
+  overflow: hidden;
+}
+
+.signature-pad-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.signature-pad-baseline {
+  stroke: var(--md-outline-variant);
+  stroke-width: 3;
+  stroke-dasharray: 12 10;
+}
+
+.signature-pad-placeholder {
+  position: absolute;
+  inset: auto 0 calc(25% + 8px) 0;
+  text-align: center;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+.signature-pad.is-disabled .signature-pad-area {
+  opacity: 0.6;
+}
+
+.signature-pad.is-disabled .signature-pad-canvas {
+  cursor: default;
+}
+
+.signature-pad-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.signature-pad-note {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+@media (prefers-color-scheme: dark) {
+  .signature-pad-area {
+    background: var(--md-surface-container-highest);
+  }
+}
+
+/* A drawn signature. */
+
+.signature-view {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+}
+
+/* The signer's details. */
+
+.sign-off-form {
+  display: grid;
+  gap: 12px;
+}
+
+.sign-off-form-missing {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+/* The inspections. */
+
+.sign-off-items {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-md, 12px);
+}
+
+.sign-off-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+}
+
+.sign-off-item + .sign-off-item {
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.sign-off-item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sign-off-item-name {
+  font: var(--md-body-large-emphasized);
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.sign-off-item-name.is-tag {
+  font-family: var(--md-font-mono);
+}
+
+.sign-off-item-meta {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+/* The page behind the link: wider than the login form, for the list. */
+
+.sign-off-sheet.login-form {
+  width: min(100%, 560px);
+}
+
+.sign-off-org {
+  font: var(--md-label-large);
+  color: var(--md-primary);
+}
+
+.sign-off-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.sign-off-facts > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sign-off-facts dt {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.sign-off-facts dd {
+  margin: 0;
+  font: var(--md-body-medium-emphasized);
+}
+
+.sign-off-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.sign-off-section h2 {
+  font: var(--md-title-medium);
+}
+
+.sign-off-confirm {
+  font: var(--md-body-medium);
+}
+
+.sign-off-signature {
+  max-width: 360px;
+  justify-self: center;
+}

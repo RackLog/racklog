@@ -50,6 +50,7 @@ export function MaterialForm({
   const formId = useId()
   const [start] = useState(() => ({
     tag: material?.tag_id ?? initialTag ?? '',
+    serial: material?.serial_number ?? '',
     name: material?.alt_name ?? '',
     typeId:
       material?.material_type_id ??
@@ -65,6 +66,7 @@ export function MaterialForm({
     firstCheck: today(),
   }))
   const [tag, setTag] = useState(start.tag)
+  const [serial, setSerial] = useState(start.serial)
   const [name, setName] = useState(start.name)
   const [typeId, setTypeId] = useState<number | null>(start.typeId)
   const [collectionId, setCollectionId] = useState(start.collectionId)
@@ -76,6 +78,7 @@ export function MaterialForm({
 
   const dirty =
     tag.trim() !== start.tag.trim() ||
+    serial.trim() !== start.serial.trim() ||
     name.trim() !== start.name.trim() ||
     typeId !== start.typeId ||
     collectionId !== start.collectionId ||
@@ -94,6 +97,8 @@ export function MaterialForm({
     if (typeId === null) return
 
     const fields = {
+      // Sent only when it changed, so an edit never undoes a change made meanwhile.
+      serial_number: serial.trim() !== start.serial.trim() ? serial.trim() : undefined,
       alt_name: name.trim(),
       material_type_id: typeId,
       production_date: production,
@@ -198,6 +203,13 @@ export function MaterialForm({
           placeholder="z. B. HMS 3"
           value={name}
           onChange={setName}
+          maxLength={100}
+        />
+        <TextField
+          label="Seriennummer"
+          placeholder="vom Hersteller, optional"
+          value={serial}
+          onChange={setSerial}
           maxLength={100}
         />
         <div className="stack gear-tight">

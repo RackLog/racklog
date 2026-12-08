@@ -1,0 +1,189 @@
+/* Sign-offs (Abnahmen) in the report and on the gear page. */
+
+.signoff-hint {
+  margin: 0;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.signoff-summary {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.signoff-summary > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 8px;
+}
+
+.signoff-summary dt {
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+}
+
+.signoff-summary dd {
+  margin: 0;
+  font: var(--md-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.signoff-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.signoff-choices > .btn {
+  flex: 1 1 auto;
+}
+
+.signoff-qr {
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: 12px;
+  background: #fff;
+  border-radius: var(--md-shape-md);
+}
+
+.signoff-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.signoff-url {
+  padding: 8px;
+  font-size: 13px;
+  word-break: break-all;
+  background: var(--md-surface-container-high);
+  border-radius: var(--md-shape-sm);
+}
+
+.signoff-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: var(--md-title-medium);
+}
+
+.signoff-subtitle {
+  margin: 8px 0 0;
+  font: var(--md-title-small);
+}
+
+.signoff-signature {
+  max-width: 400px;
+  background: #fff;
+  border-radius: var(--md-shape-sm);
+}
+
+.signoff-items {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-lg);
+}
+
+.signoff-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.signoff-item + .signoff-item {
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.signoff-item-main {
+  display: grid;
+  flex: 1 1 220px;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.signoff-item-main:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+
+.signoff-item-main:focus-visible {
+  outline: var(--md-focus-ring);
+  outline-offset: -3px;
+}
+
+.signoff-item-mark {
+  grid-row: span 4;
+}
+
+.signoff-item-title {
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.signoff-item-sub {
+  grid-column: 2;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.signoff-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 8px 8px 40px;
+}
+
+.signoff-item.is-signed .signoff-item-actions {
+  padding: 0 8px;
+}
+
+/* The gear page: who signed off an inspection. */
+.signoff-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--md-on-surface-variant);
+}
+
+.signoff-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: var(--md-label-large);
+}
+
+/* The report's title field with "PDF" and "Abnahme": on phones "Abnahme"
+   wraps below so the field keeps its width. */
+.signoff-report-actions {
+  flex-wrap: wrap;
+}
+
+.signoff-report-actions > :first-child {
+  flex: 1 1 10rem;
+}
+
+.signoff-report-actions > .signoff-report-button {
+  margin-inline-start: auto;
+}

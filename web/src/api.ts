@@ -21,6 +21,7 @@ import type {
   PasswordResetInfo,
   PlatformInvitationInfo,
   ImportResult,
+  ScannableResult,
   Invitation,
   InvitationInfo,
   Me,
@@ -873,6 +874,27 @@ export function importCsvAt({ file, materialTypeId, collectionId, createdAt }: C
   if (collectionId) body.set('collection_id', String(collectionId))
   if (createdAt) body.set('created_at', createdAt)
   return api<ImportResult>('/import/csv', { method: 'POST', body })
+}
+
+/**
+ * Imports the inventory export of Scannable. New material types get
+ * `checkIntervalDays` (0 for none) unless the catalog has an interval for
+ * them. A dry run only tells what would happen. Admins only.
+ */
+export function importScannable({
+  file,
+  checkIntervalDays,
+  dryRun,
+}: {
+  file: File
+  checkIntervalDays: number
+  dryRun: boolean
+}): Promise<ScannableResult> {
+  const body = new FormData()
+  body.set('file', file)
+  body.set('check_interval_days', String(checkIntervalDays))
+  body.set('dry_run', String(dryRun))
+  return api<ScannableResult>('/import/scannable', { method: 'POST', body })
 }
 
 // Collections (#2)

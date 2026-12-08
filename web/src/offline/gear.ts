@@ -44,13 +44,14 @@ export function searchLocally(
   types: MaterialType[] | undefined,
 ): MaterialSummary[] {
   const words = searchWords(search.q ?? '')
-  const tag = search.tagId?.trim().toLowerCase()
+  const code = search.tagId?.trim().toLowerCase()
+  const named = code ? namedByCode(items, code) : null
   const typeById = new Map(types?.map((t) => [t.id, t]))
   const now = Date.now()
 
   const found = items.filter((m) => {
-    if (tag && m.tag_id.toLowerCase() !== tag) return false
-    if (!matchesSearch(words, m.tag_id, m.alt_name)) return false
+    if (named && !named.has(m)) return false
+    if (!matchesSearch(words, m.tag_id, m.alt_name, m.serial_number ?? '')) return false
     if (search.active !== undefined && m.active !== search.active) return false
     if (search.materialTypeId !== undefined && m.material_type_id !== search.materialTypeId) return false
     if (search.collection === 'none' && m.collection_id != null) return false
@@ -68,6 +69,18 @@ export function searchLocally(
   found.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
   const offset = search.offset ?? 0
   return found.slice(offset, offset + (search.limit ?? 50))
+}
+
+/**
+ * The gear a scanned code names, as the server's search finds it: the
+ * pieces with this tag, or else the one piece with this serial number.
+ * `code` is trimmed and in lower case.
+ */
+function namedByCode(items: MaterialSummary[], code: string): Set<MaterialSummary> {
+  const tagged = items.filter((m) => m.tag_id.toLowerCase() === code)
+  if (tagged.length > 0) return new Set(tagged)
+  const numbered = items.filter((m) => m.serial_number && m.serial_number.toLowerCase() === code)
+  return new Set(numbered.length === 1 ? numbered : [])
 }
 
 /**

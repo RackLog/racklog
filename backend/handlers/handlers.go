@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/csv"
@@ -60,6 +61,18 @@ func searchTextSQL(column string) string {
 	return fmt.Sprintf(`regexp_replace(LOWER(COALESCE(%s, '')), '[\s_.:/-]+', '', 'g')`, column)
 }
 
+// codeMatchSQL is the condition that the gear "m" is the piece a scanned
+// code names: the code is its tag ID, or no piece has that tag and "m" is
+// the only one with the code as its serial number. Case is ignored. arg is
+// the number of the parameter that holds the code, trimmed.
+func codeMatchSQL(arg int) string {
+	return fmt.Sprintf(`(LOWER(m.tag_id) = LOWER($%[1]d) OR (
+	m.serial_number <> '' AND LOWER(m.serial_number) = LOWER($%[1]d)
+	AND NOT EXISTS (SELECT 1 FROM material t WHERE t.organization_id = m.organization_id AND LOWER(t.tag_id) = LOWER($%[1]d))
+	AND NOT EXISTS (SELECT 1 FROM material s WHERE s.organization_id = m.organization_id AND s.id <> m.id
+		AND s.serial_number <> '' AND LOWER(s.serial_number) = LOWER(m.serial_number))))`, arg)
+}
+
 func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := getDB()
@@ -77,8 +90,10 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		args = append(args, organizationID)
 		argCount++
 
+		// tag_id is a scanned code: it finds the piece with this tag, or else
+		// the one piece with this serial number.
 		if tagID := strings.TrimSpace(queryParams.Get("tag_id")); tagID != "" {
-			conditions = append(conditions, fmt.Sprintf("LOWER(m.tag_id) = LOWER($%d)", argCount))
+			conditions = append(conditions, codeMatchSQL(argCount))
 			args = append(args, tagID)
 			argCount++
 		}
@@ -89,11 +104,12 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 			argCount++
 		}
 
-		// Every word has to occur in the tag ID or in the name, in any order
-		// and whatever the case or the separators: "seil12" finds "Seil 12".
+		// Every word has to occur in the tag ID, the name or the serial
+		// number, in any order and whatever the case or the separators:
+		// "seil12" finds "Seil 12".
 		for _, word := range searchWords(queryParams.Get("q")) {
-			conditions = append(conditions, fmt.Sprintf("(strpos(%s, LOWER($%d)) > 0 OR strpos(%s, LOWER($%d)) > 0)",
-				searchTextSQL("m.tag_id"), argCount, searchTextSQL("m.alt_name"), argCount))
+			conditions = append(conditions, fmt.Sprintf("(strpos(%[1]s, LOWER($%[4]d)) > 0 OR strpos(%[2]s, LOWER($%[4]d)) > 0 OR strpos(%[3]s, LOWER($%[4]d)) > 0)",
+				searchTextSQL("m.tag_id"), searchTextSQL("m.alt_name"), searchTextSQL("m.serial_number"), argCount))
 			args = append(args, word)
 			argCount++
 		}
@@ -182,7 +198,7 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		query := `
-SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.created_at, m.active, mt.name,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name,
        last_checks.last_check_date,
        m.info, m.production_date, mt.check_interval_days,
        EXISTS(
@@ -200,7 +216,7 @@ LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organizat
 			query += " WHERE " + strings.Join(conditions, " AND ")
 		}
 		query += fmt.Sprintf(`
-GROUP BY m.id, m.uuid, m.tag_id, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days, m.collection_id, col.name
+GROUP BY m.id, m.uuid, m.tag_id, m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days, m.collection_id, col.name
 ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 
 		args = append(args, limit, offset)
@@ -223,7 +239,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 			var checkIntervalDays sql.NullInt32
 			var groupID sql.NullInt32
 			var collectionID sql.NullInt32
-			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID, &collectionID, &summary.CollectionName); err != nil {
+			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &summary.SerialNumber, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID, &collectionID, &summary.CollectionName); err != nil {
 				serverError(w, r, err)
 				return
 			}
@@ -323,6 +339,11 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		req.SerialNumber = strings.TrimSpace(req.SerialNumber)
+		if len(req.SerialNumber) > 100 {
+			http.Error(w, "serial_number must be at most 100 characters", http.StatusBadRequest)
+			return
+		}
 		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
 			return
 		}
@@ -355,8 +376,8 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		var materialID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID, nullableCollection(req.CollectionID),
+			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id, serial_number) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID, nullableCollection(req.CollectionID), req.SerialNumber,
 		).Scan(&materialID)
 		if err != nil {
 			if isUniqueConstraint(err) {
@@ -451,6 +472,11 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		if req.CollectionID != nil {
 			query = strings.Replace(query, " WHERE id", fmt.Sprintf(", collection_id = $%d WHERE id", len(args)+1), 1)
 			args = append(args, nullableCollection(*req.CollectionID))
+		}
+		// Likewise an absent serial_number.
+		if req.SerialNumber != nil {
+			query = strings.Replace(query, " WHERE id", fmt.Sprintf(", serial_number = $%d WHERE id", len(args)+1), 1)
+			args = append(args, strings.TrimSpace(*req.SerialNumber))
 		}
 
 		res, err := tx.ExecContext(r.Context(), query, args...)
@@ -888,6 +914,35 @@ func partsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs
 	return parts, rows.Err()
 }
 
+// signOffsOfChecks returns, by inspection, the newest signed sign-off of the
+// organization that covers it. Inspections without one are missing.
+func signOffsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs []int) (map[int]*models.CheckSignOff, error) {
+	signOffs := make(map[int]*models.CheckSignOff)
+	if len(checkIDs) == 0 {
+		return signOffs, nil
+	}
+	rows, err := db.QueryContext(ctx, `SELECT DISTINCT ON (i.check_id)
+			i.check_id, s.id, s.signed_at, s.signer_name, s.signer_qualification, s.signer_company
+		FROM sign_off_items i
+		JOIN sign_offs s ON s.id = i.sign_off_id
+		WHERE i.organization_id = $1 AND s.organization_id = $1
+		  AND i.check_id = ANY($2) AND s.signed_at IS NOT NULL
+		ORDER BY i.check_id, s.signed_at DESC, s.id DESC`, organizationID, pq.Array(checkIDs))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var checkID int
+		var s models.CheckSignOff
+		if err := rows.Scan(&checkID, &s.ID, &s.SignedAt, &s.SignerName, &s.SignerQualification, &s.SignerCompany); err != nil {
+			return nil, err
+		}
+		signOffs[checkID] = &s
+	}
+	return signOffs, rows.Err()
+}
+
 // leaveGroupsTx takes a discarded material out of its group and removes a
 // group that is left with fewer than two members.
 func leaveGroupsTx(ctx context.Context, tx *sql.Tx, materialID, organizationID int) error {
@@ -980,7 +1035,7 @@ func ScanCheck(getDB func() *sql.DB) http.HandlerFunc {
 
 		var id int
 		err = db.QueryRowContext(r.Context(),
-			`SELECT id FROM material WHERE LOWER(tag_id) = LOWER($1) AND organization_id = $2 ORDER BY created_at DESC LIMIT 1`,
+			`SELECT m.id FROM material m WHERE m.organization_id = $2 AND `+codeMatchSQL(1)+` ORDER BY m.created_at DESC LIMIT 1`,
 			tagID, organizationID).Scan(&id)
 		if err == sql.ErrNoRows {
 			answer(scanCheckResponse{Status: "missing"})
@@ -1633,7 +1688,7 @@ func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.Materi
 		return models.MaterialDetail{}, fmt.Errorf("organization_id not found in context")
 	}
 	query := `
-SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
        mgm.group_id, mt.check_interval_days, m.collection_id, COALESCE(col.name, '')
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
@@ -1652,7 +1707,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	var groupID sql.NullInt32
 	var checkIntervalDays sql.NullInt32
 	var collectionID sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays, &collectionID, &detail.CollectionName); err != nil {
+	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &detail.SerialNumber, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays, &collectionID, &detail.CollectionName); err != nil {
 		return detail, err
 	}
 	if collectionID.Valid {
@@ -1712,8 +1767,13 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	if err != nil {
 		return detail, err
 	}
+	signOffs, err := signOffsOfChecks(ctx, db, organizationID, checkIDs)
+	if err != nil {
+		return detail, err
+	}
 	for i := range detail.Checks {
 		detail.Checks[i].Parts = parts[detail.Checks[i].ID]
+		detail.Checks[i].SignOff = signOffs[detail.Checks[i].ID]
 	}
 
 	// The checks are sorted newest first. Same overdue rule as overdueSQL in stats.go.
@@ -2291,28 +2351,10 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 				continue
 			}
 
-			formattedDate := ""
-			if checkDate.Valid {
-				formattedDate = checkDate.Time.Format("02.01.2006 15:04")
-			}
-
-			if repair {
-				result = "Instand gesetzt"
-			} else if result == "Passed" {
-				result = "Bestanden"
-			} else if result == "Discarded" {
-				result = "Durchgefallen"
-			}
-
-			tagID = clip(tagID, 30)
-			if len(altName) > 14 {
-				altName = ""
-			}
-
 			if repair {
 				repairRows[checkID] = len(data)
 			}
-			data = append(data, []string{tagID, altName, materialType, formattedDate, result})
+			data = append(data, checkedRow(tagID, altName, materialType, checkDate.Time, result, repair))
 			if note = strings.Join(strings.Fields(note), " "); note != "" {
 				if repair {
 					note = "Instandsetzung: " + note
@@ -2378,120 +2420,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		return nil, nil
 	}
 
-	// Resolve logo path if available
-	logoPath := ""
-	candidateLogos := []string{
-		"/app/frontend/media/logo-transparent.png",
-		"./frontend/media/logo-transparent.png",
-		"frontend/media/logo-transparent.png",
-		"./media/logo-transparent.png",
-		"/app/frontend/media/logo-192.png",
-		"./frontend/media/logo-192.png",
-		"frontend/media/logo-192.png",
-	}
-	for _, p := range candidateLogos {
-		if _, err := os.Stat(p); err == nil {
-			logoPath = p
-			break
-		}
-	}
-
-	// Create PDF
-	pdf := gofpdf.New("P", "mm", "A4", "")
-	tr := pdf.UnicodeTranslatorFromDescriptor("cp1252")
-	pdf.SetHeaderFunc(func() {
-		// Optional logo on the left
-		if logoPath != "" {
-			opts := gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}
-			pdf.ImageOptions(logoPath, 15, 8, 16, 0, false, opts, 0, "")
-		}
-		pdf.SetY(10)
-		pdf.SetFont("Arial", "B", 16)
-		pdf.CellFormat(0, 10, tr(title), "", 0, "C", false, 0, "")
-		pdf.Ln(12)
-	})
-	pdf.SetFooterFunc(func() {
-		pdf.SetY(-15)
-		pdf.SetFont("Arial", "I", 8)
-		pdf.CellFormat(0, 10, tr(fmt.Sprintf("Seite %d/{nb}", pdf.PageNo())), "", 0, "C", false, 0, "")
-	})
-	pdf.AliasNbPages("")
-	pdf.SetAutoPageBreak(true, 15)
-
-	tableFontSize := 8.0
-	rowHeight := 6.0
-
-	// drawTable starts a page and fills it with one table, repeating the
-	// column headers, and the heading if there is one, on every further page.
-	// A row with a note gets it in a line of its own below, as wide as the table.
-	drawTable := func(heading string, headers []string, rows [][]string, notes []string) {
-		pdf.SetFont("Arial", "", tableFontSize)
-		colWidths := []float64{}
-		extraMargin := 2.0
-		for i, header := range headers {
-			// The header is printed in bold, which is wider.
-			pdf.SetFont("Arial", "B", tableFontSize)
-			maxWidth := pdf.GetStringWidth(tr(header)) + extraMargin
-			pdf.SetFont("Arial", "", tableFontSize)
-			for _, row := range rows {
-				cellWidth := pdf.GetStringWidth(tr(row[i])) + extraMargin
-				if cellWidth > maxWidth {
-					maxWidth = cellWidth
-				}
-			}
-			if header == "Material Variante" && maxWidth > 50 {
-				maxWidth = 50
-			}
-			colWidths = append(colWidths, maxWidth)
-		}
-
-		tableWidth := 0.0
-		for _, w := range colWidths {
-			tableWidth += w
-		}
-		// A table of short cells would leave a note only a narrow column.
-		if hasNote := slices.ContainsFunc(notes, func(n string) bool { return n != "" }); hasNote && tableWidth < 150 {
-			colWidths[len(colWidths)-1] += 150 - tableWidth
-			tableWidth = 150
-		}
-		tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
-
-		printTableHeader := func() {
-			if heading != "" {
-				pdf.SetY(30)
-				pdf.SetFont("Arial", "B", 10)
-				pdf.CellFormat(0, 8, tr(heading), "", 0, "C", false, 0, "")
-			}
-			pdf.SetY(40)
-			pdf.SetFont("Arial", "B", tableFontSize)
-			pdf.SetX(tableX)
-			for i, header := range headers {
-				pdf.CellFormat(colWidths[i], rowHeight, tr(header), "1", 0, "C", false, 0, "")
-			}
-			pdf.Ln(rowHeight)
-			pdf.SetFont("Arial", "", tableFontSize)
-		}
-
-		pdf.AddPage()
-		printTableHeader()
-		for n, row := range rows {
-			pdf.SetX(tableX)
-			for i, datum := range row {
-				pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
-			}
-			pdf.Ln(rowHeight)
-			if n < len(notes) && notes[n] != "" {
-				pdf.SetX(tableX)
-				pdf.SetFont("Arial", "I", tableFontSize)
-				pdf.MultiCell(tableWidth, rowHeight-1.5, tr(notes[n]), "1", "L", false)
-				pdf.SetFont("Arial", "", tableFontSize)
-			}
-			if pdf.GetY() > (297-40) && n < len(rows)-1 { // A4 height is 297mm
-				pdf.AddPage()
-				printTableHeader()
-			}
-		}
-	}
+	pdf, tr := newReportPDF(title)
 
 	// The headings tell the tables apart; the report with the inspected gear
 	// alone needs none.
@@ -2501,14 +2430,14 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		if opts.open || len(repairData) > 0 {
 			heading = fmt.Sprintf("Geprüft, %s: %d", period, len(data))
 		}
-		drawTable(heading, []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}, data, notes)
+		drawReportTable(pdf, tr, []string{heading}, checkedHeaders, data, notes)
 	}
 	if len(openData) > 0 {
-		drawTable(fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData)),
+		drawReportTable(pdf, tr, []string{fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData))},
 			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData, nil)
 	}
 	if len(repairData) > 0 {
-		drawTable(fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData)),
+		drawReportTable(pdf, tr, []string{fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData))},
 			[]string{"Tag-ID", "Name", "Material Variante", "Anzahl", "Zuletzt"}, repairData, repairNotes)
 	}
 
@@ -2545,26 +2474,174 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		pdf.CellFormat(sigWidth, sigTextHeight, labels[i], "", 0, "C", false, 0, "")
 	}
 
-	// Return PDF as bytes using temp file
-	tempFile, err := os.CreateTemp("", "export-*.pdf")
-	if err != nil {
-		return nil, fmt.Errorf("failed to create temp file: %w", err)
-	}
-	tempFileName := tempFile.Name()
-	tempFile.Close()
-	defer os.Remove(tempFileName)
+	return reportPDFBytes(pdf)
+}
 
-	err = pdf.OutputFileAndClose(tempFileName)
-	if err != nil {
+// checkedHeaders are the columns of the "Geprüft" table; checkedRow fills them.
+var checkedHeaders = []string{"Tag-ID", "Alter Name", "Material Variante", "Zeitpunkt der Kontrolle", "Ergebnis"}
+
+// checkedRow is a row of the "Geprüft" table. A zero date stays empty.
+func checkedRow(tagID, altName, materialType string, date time.Time, result string, repair bool) []string {
+	formattedDate := ""
+	if !date.IsZero() {
+		formattedDate = date.Format("02.01.2006 15:04")
+	}
+	if repair {
+		result = "Instand gesetzt"
+	} else if result == "Passed" {
+		result = "Bestanden"
+	} else if result == "Discarded" {
+		result = "Durchgefallen"
+	}
+	if len(altName) > 14 {
+		altName = ""
+	}
+	return []string{clip(tagID, 30), altName, materialType, formattedDate, result}
+}
+
+// newReportPDF starts an A4 PDF with the header and footer of the reports:
+// the logo, if there is one, the title and the page numbers. tr turns text
+// into the encoding of the PDF fonts.
+func newReportPDF(title string) (*gofpdf.Fpdf, func(string) string) {
+	// Resolve logo path if available
+	logoPath := ""
+	candidateLogos := []string{
+		"/app/frontend/media/logo-transparent.png",
+		"./frontend/media/logo-transparent.png",
+		"frontend/media/logo-transparent.png",
+		"./media/logo-transparent.png",
+		"/app/frontend/media/logo-192.png",
+		"./frontend/media/logo-192.png",
+		"frontend/media/logo-192.png",
+	}
+	for _, p := range candidateLogos {
+		if _, err := os.Stat(p); err == nil {
+			logoPath = p
+			break
+		}
+	}
+
+	pdf := gofpdf.New("P", "mm", "A4", "")
+	tr := pdf.UnicodeTranslatorFromDescriptor("cp1252")
+	pdf.SetHeaderFunc(func() {
+		// Optional logo on the left
+		if logoPath != "" {
+			opts := gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}
+			pdf.ImageOptions(logoPath, 15, 8, 16, 0, false, opts, 0, "")
+		}
+		pdf.SetY(10)
+		pdf.SetFont("Arial", "B", 16)
+		pdf.CellFormat(0, 10, tr(title), "", 0, "C", false, 0, "")
+		pdf.Ln(12)
+	})
+	pdf.SetFooterFunc(func() {
+		pdf.SetY(-15)
+		pdf.SetFont("Arial", "I", 8)
+		pdf.CellFormat(0, 10, tr(fmt.Sprintf("Seite %d/{nb}", pdf.PageNo())), "", 0, "C", false, 0, "")
+	})
+	pdf.AliasNbPages("")
+	pdf.SetAutoPageBreak(true, 15)
+	return pdf, tr
+}
+
+// drawReportTable starts a page and fills it with one table, repeating the
+// column headers, and the heading if there is one, on every further page.
+// The first heading line is bold; further lines are smaller and push the
+// table down. A row with a note gets it in a line of its own below, as wide
+// as the table.
+func drawReportTable(pdf *gofpdf.Fpdf, tr func(string) string, heading []string, headers []string, rows [][]string, notes []string) {
+	const tableFontSize = 8.0
+	const rowHeight = 6.0
+	const extraLineHeight = 5.0
+
+	pdf.SetFont("Arial", "", tableFontSize)
+	colWidths := []float64{}
+	extraMargin := 2.0
+	for i, header := range headers {
+		// The header is printed in bold, which is wider.
+		pdf.SetFont("Arial", "B", tableFontSize)
+		maxWidth := pdf.GetStringWidth(tr(header)) + extraMargin
+		pdf.SetFont("Arial", "", tableFontSize)
+		for _, row := range rows {
+			cellWidth := pdf.GetStringWidth(tr(row[i])) + extraMargin
+			if cellWidth > maxWidth {
+				maxWidth = cellWidth
+			}
+		}
+		if header == "Material Variante" && maxWidth > 50 {
+			maxWidth = 50
+		}
+		colWidths = append(colWidths, maxWidth)
+	}
+
+	tableWidth := 0.0
+	for _, w := range colWidths {
+		tableWidth += w
+	}
+	// A table of short cells would leave a note only a narrow column.
+	if hasNote := slices.ContainsFunc(notes, func(n string) bool { return n != "" }); hasNote && tableWidth < 150 {
+		colWidths[len(colWidths)-1] += 150 - tableWidth
+		tableWidth = 150
+	}
+	tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
+
+	tableY := 40.0
+	if len(heading) > 1 {
+		tableY += float64(len(heading)-1) * extraLineHeight
+	}
+	printTableHeader := func() {
+		for i, line := range heading {
+			if line == "" {
+				continue
+			}
+			if i == 0 {
+				pdf.SetY(30)
+				pdf.SetFont("Arial", "B", 10)
+				pdf.CellFormat(0, 8, tr(line), "", 0, "C", false, 0, "")
+			} else {
+				pdf.SetY(38 + float64(i-1)*extraLineHeight)
+				pdf.SetFont("Arial", "", 9)
+				pdf.CellFormat(0, extraLineHeight, tr(line), "", 0, "C", false, 0, "")
+			}
+		}
+		pdf.SetY(tableY)
+		pdf.SetFont("Arial", "B", tableFontSize)
+		pdf.SetX(tableX)
+		for i, header := range headers {
+			pdf.CellFormat(colWidths[i], rowHeight, tr(header), "1", 0, "C", false, 0, "")
+		}
+		pdf.Ln(rowHeight)
+		pdf.SetFont("Arial", "", tableFontSize)
+	}
+
+	pdf.AddPage()
+	printTableHeader()
+	for n, row := range rows {
+		pdf.SetX(tableX)
+		for i, datum := range row {
+			pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
+		}
+		pdf.Ln(rowHeight)
+		if n < len(notes) && notes[n] != "" {
+			pdf.SetX(tableX)
+			pdf.SetFont("Arial", "I", tableFontSize)
+			pdf.MultiCell(tableWidth, rowHeight-1.5, tr(notes[n]), "1", "L", false)
+			pdf.SetFont("Arial", "", tableFontSize)
+		}
+		if pdf.GetY() > (297-40) && n < len(rows)-1 { // A4 height is 297mm
+			pdf.AddPage()
+			printTableHeader()
+		}
+	}
+}
+
+// reportPDFBytes renders the PDF.
+func reportPDFBytes(pdf *gofpdf.Fpdf) ([]byte, error) {
+	var buf bytes.Buffer
+	if err := pdf.Output(&buf); err != nil {
 		return nil, fmt.Errorf("failed to create PDF: %w", err)
 	}
-
-	buf, err := os.ReadFile(tempFileName)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read PDF: %w", err)
-	}
-
-	return buf, nil
+	return buf.Bytes(), nil
 }
 
 // Material Links API Endpoints

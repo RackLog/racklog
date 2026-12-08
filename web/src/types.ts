@@ -233,6 +233,118 @@ export interface Check {
   client_id?: string
   /** Names of the spare parts replaced in a repair, as they were called then. */
   parts?: string[]
+  /** The newest signed sign-off that covers this inspection. Missing when none does, and in details stored before sign-offs existed. */
+  sign_off?: CheckSignOff
+}
+
+/** Who signed off an inspection, and when. */
+export interface CheckSignOff {
+  id: number
+  /** ISO timestamp */
+  signed_at: string
+  signer_name: string
+  signer_qualification?: string
+  signer_company?: string
+}
+
+/**
+ * A signature drawn on a screen: strokes of points in a box 1000 wide and
+ * 400 high (5:2), x to the right and y down. Each stroke is a flat list
+ * x0, y0, x1, y1, … of integers. The server refuses one without a stroke of
+ * at least two points, more than 200 strokes, more than 10000 points in all,
+ * or a point outside the box.
+ */
+export interface Signature {
+  strokes: number[][]
+}
+
+/**
+ * A confirmation of a set of inspections: the latest inspection of each
+ * piece in a date range, optionally limited to some types and collections,
+ * like the "Geprüft" table of the PDF report. The set is copied when the
+ * sign-off is prepared.
+ */
+export interface SignOff {
+  id: number
+  title: string
+  /** Days, "YYYY-MM-DD"; both included. */
+  start_date: string
+  end_date: string
+  /** Names of the chosen types and collections when it was prepared; empty for all. */
+  type_names: string[]
+  collection_names: string[]
+  item_count: number
+  created_by_name: string
+  /** ISO timestamp */
+  created_at: string
+  /** When the link stops working, if it was not used. ISO timestamp. */
+  expires_at: string
+  /** Missing until signed; the signer fields are missing until then. */
+  signed_at?: string
+  signer_name?: string
+  signer_qualification?: string
+  signer_company?: string
+  signer_place?: string
+  /** A member signed with their account, not through the link. */
+  signed_by_member?: boolean
+  /** Only in the answer that creates it. The link is "#/abnahme/<token>", see signOffLinkUrl. */
+  token?: string
+}
+
+/** One inspection a sign-off covers, as it was when it was prepared. */
+export interface SignOffItem {
+  /** Missing once the inspection or the gear was deleted, and always in the public lookup. */
+  check_id?: number
+  material_id?: number
+  tag_id: string
+  alt_name: string
+  material_type: string
+  /** ISO timestamp */
+  check_date: string
+  result: CheckResult
+  repair?: boolean
+  checked_by_name?: string
+}
+
+export interface SignOffDetail extends SignOff {
+  items: SignOffItem[]
+  /** Set once it is signed. */
+  signature?: Signature
+}
+
+/** What the holder of a sign-off link sees before signing, without signing in. */
+export interface SignOffLookup {
+  organization_name: string
+  title: string
+  start_date: string
+  end_date: string
+  type_names: string[]
+  collection_names: string[]
+  created_by_name: string
+  /** ISO timestamp */
+  expires_at: string
+  items: SignOffItem[]
+}
+
+/** Prepares a sign-off; the same choice as the PDF report. */
+export interface SignOffInput {
+  /** Defaults to "PSA-Prüfbericht". At most 80 characters. */
+  title?: string
+  start_date: string
+  end_date: string
+  /** Empty or missing for all. */
+  type_ids?: number[]
+  collection_ids?: number[]
+}
+
+/** The signer's details. Each text at most 100 characters. */
+export interface SignOffSignInput {
+  /** Required through the link; a member may leave it empty for their account's name. */
+  name: string
+  qualification: string
+  company: string
+  place: string
+  signature: Signature
 }
 
 export interface CheckInput {
@@ -256,6 +368,12 @@ export interface MaterialSummary {
   uuid: string
   /** The tag ID read from NFC, QR code or Data Matrix. Empty for gear without a tag. */
   tag_id: string
+  /**
+   * The manufacturer's serial number, empty if unknown. A scan that matches
+   * no tag finds the one piece with this number. Absent in gear lists stored
+   * by older versions of the app.
+   */
+  serial_number?: string
   alt_name: string
   material_type_id: number
   material_type_name: string
@@ -302,6 +420,7 @@ export interface MaterialDetail extends MaterialSummary {
 export interface MaterialCreateInput {
   /** Left out or empty for gear without a tag. */
   tag_id?: string
+  serial_number?: string
   alt_name?: string
   material_type_id: number
   info?: string
@@ -315,6 +434,8 @@ export interface MaterialCreateInput {
 export interface MaterialUpdateInput {
   /** Left out keeps the tag, "" removes it, anything else swaps it. */
   tag_id?: string
+  /** Left out keeps the serial number, "" removes it. */
+  serial_number?: string
   alt_name?: string
   material_type_id: number
   info?: string
@@ -396,6 +517,40 @@ export interface ImportResult {
   failure_count: number
   /** One message per row that was not imported. */
   errors: string[] | null
+}
+
+/** Something the Scannable import tells about one item of the file. */
+export interface ScannableNote {
+  /** The line of the file the item starts on. */
+  line: number
+  /** Its alternative ID or product, and its serial number. */
+  item: string
+  /** The item was not imported. */
+  skipped?: boolean
+  text: string
+}
+
+/** What a Scannable import did, or would do in a dry run. */
+export interface ScannableResult {
+  dry_run: boolean
+  /** Items in the file. */
+  items: number
+  /** Gear imported. */
+  materials: number
+  skipped: number
+  with_tag: number
+  with_serial: number
+  checks: number
+  /** Inspections that discarded the gear, included in `checks`. */
+  discarded: number
+  without_check: number
+  /** New types, including those linked to the catalog. */
+  types_created: number
+  types_from_catalog: number
+  types_reused: number
+  collections_created: string[]
+  collections_reused: string[]
+  notes: ScannableNote[]
 }
 
 // Collections (#2)

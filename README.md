@@ -14,14 +14,15 @@ the inspection history of every item.
 
 ## What it does
 
-- Register gear by tag ID (NFC, QR code, Data Matrix) with type, production date and notes
+- Register gear by tag ID (NFC, QR code, Data Matrix) with type, serial number, production date and notes; a scanned serial number also finds the piece
 - Record inspections (passed / discarded) and track inspection intervals per gear type
 - List the spare parts of a gear type; a repair records which parts were replaced, and the statistics show which items needed the most repairs
 - Group and link items that belong together
-- Import gear lists from CSV, export inspection reports as PDF
+- Import gear lists from CSV or from a Scannable export, export inspection reports as PDF
 - Several organizations in one installation, each with its own gear and members
 - Four roles per organization: owner, admin, inspector, viewer
 - Every inspection records who carried it out
+- Sign off inspections: a member prepares a sign-off for a selection and passes on a one-time link or QR code, and an external inspector signs it on their phone without an account. Members can also sign with their own account. A signed sign-off has its own PDF, and the gear shows who signed off its inspections
 
 ## Repository layout
 

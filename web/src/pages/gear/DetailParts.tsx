@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError } from '../../api'
-import { categoryLabel, checkLabel, gearMaterialLabel } from '../../format'
+import { categoryLabel, checkLabel, formatDate, gearMaterialLabel } from '../../format'
 import { pendingClientId } from '../../offline/outbox'
 import { onSynced } from '../../offline/sync'
 import { deletePhoto, forgetPhoto, listMaterialPhotos } from '../../photos/api'
@@ -13,6 +13,7 @@ import { ExternalLink, GearLine, StateWord } from './bits'
 import { joinParts } from './joinParts'
 import { intervalLabel } from './status'
 import { formatDateTime, splitStandards } from './util'
+import './signOffs.css'
 
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 
@@ -190,6 +191,12 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
                   {when}
                 </time>,
                 check.checked_by_name || 'Prüfer unbekannt',
+                check.sign_off && (
+                  <span key="s" className="signoff-mark">
+                    <Icon name="verified" size={14} filled className="gear-ink-success" />
+                    Abgenommen von {check.sign_off.signer_name} am {formatDate(check.sign_off.signed_at)}
+                  </span>
+                ),
               )}
               note={[check.repair && check.parts?.length ? `Getauscht: ${check.parts.join(', ')}` : '', check.note]
                 .filter(Boolean)

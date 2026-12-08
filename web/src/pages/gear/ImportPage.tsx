@@ -10,7 +10,6 @@ import {
   Button,
   EmptyState,
   Icon,
-  IconButton,
   Notice,
   PageHeader,
   SelectField,
@@ -18,6 +17,8 @@ import {
   useSnackbar,
 } from '../../ui'
 import { invalidateGearList } from './listStore'
+import { isScannableExport } from './scannable'
+import { ChosenFile, ScannableImport } from './ScannableImport'
 import { intervalLabel } from './status'
 import './gear.css'
 
@@ -32,8 +33,7 @@ interface Preview {
 const REQUIRED = ['tag_id', 'date']
 
 /** A first look at the file, so a wrong separator shows up before the upload. */
-async function readPreview(file: File): Promise<Preview> {
-  const text = (await file.text()).replace(/^\uFEFF/, '')
+function readPreview(text: string): Preview {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '')
   const columns = (lines[0] ?? '').split(';').map((c) => c.trim())
   const lower = columns.map((c) => c.toLowerCase())
@@ -58,7 +58,8 @@ const createdAtOf = (day: string): string =>
 /**
  * Imports gear from a semicolon-separated CSV file: type, day of recording,
  * file. Every row becomes a piece of gear with a passed inspection at the
- * date from the file; rows with a known tag ID are skipped.
+ * date from the file; rows with a known tag ID are skipped. A Scannable
+ * export is recognized and handed to ScannableImport.
  */
 export function Import() {
   const { path, can } = useSession()
@@ -71,6 +72,7 @@ export function Import() {
   const [recorded, setRecorded] = useState(today())
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
+  const [scannable, setScannable] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -84,11 +86,14 @@ export function Import() {
   async function choose(next: File | null) {
     setFile(next)
     setPreview(null)
+    setScannable(false)
     setResult(null)
     setError(null)
     if (!next) return
     try {
-      setPreview(await readPreview(next))
+      const text = (await next.text()).replace(/^\uFEFF/, '')
+      if (isScannableExport(text.split(/\r?\n/, 1)[0])) setScannable(true)
+      else setPreview(readPreview(text))
     } catch {
       setError('Datei nicht lesbar.')
     }
@@ -135,20 +140,13 @@ export function Import() {
   const type = types?.find((t) => t.id === typeId)
   const header = <PageHeader title="CSV-Import" back={{ href: link(path('/material')), label: 'Material' }} />
 
-  if (types?.length === 0) {
+  if (file && scannable) {
     return (
       <>
         {header}
-        <EmptyState
-          icon="category"
-          title="Erst einen Materialtyp anlegen"
-          action={
-            can('admin') && (
-              <Button icon="library-add" href={link(path('/typen'))}>
-                Zu den Materialtypen
-              </Button>
-            )
-          }
+        <ScannableImport
+          file={file}
+          fileRow={<ChosenFile file={file} meta={size(file.size)} onClear={() => void choose(null)} />}
         />
       </>
     )
@@ -159,24 +157,39 @@ export function Import() {
       {header}
 
       <form className="gear-panel stack gear-tight" onSubmit={submit}>
-        <div className="gear-pair">
-          <SelectField
-            label="Materialtyp"
-            placeholder={types ? 'Bitte wählen' : 'Lädt …'}
-            options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
-            value={typeId}
-            onChange={setTypeId}
-            required
+        {types?.length === 0 ? (
+          // A Scannable export brings its own types; a CSV file needs one.
+          <EmptyState
+            icon="category"
+            title="Für eine CSV-Datei erst einen Materialtyp anlegen"
+            action={
+              can('admin') && (
+                <Button icon="library-add" href={link(path('/typen'))}>
+                  Zu den Materialtypen
+                </Button>
+              )
+            }
           />
-          <TextField
-            label="Erfassungsdatum"
-            type="date"
-            max={today()}
-            value={recorded}
-            onChange={setRecorded}
-            required
-          />
-        </div>
+        ) : (
+          <div className="gear-pair">
+            <SelectField
+              label="Materialtyp"
+              placeholder={types ? 'Bitte wählen' : 'Lädt …'}
+              options={(types ?? []).map((t) => ({ value: t.id, label: t.name }))}
+              value={typeId}
+              onChange={setTypeId}
+              required
+            />
+            <TextField
+              label="Erfassungsdatum"
+              type="date"
+              max={today()}
+              value={recorded}
+              onChange={setRecorded}
+              required
+            />
+          </div>
+        )}
         {type && <p className="field-note">{intervalLabel(type.check_interval_days)}</p>}
         {(collections?.length ?? 0) > 0 && (
           <SelectField
@@ -191,17 +204,11 @@ export function Import() {
         )}
 
         {file ? (
-          <div className="import-file">
-            <Icon name="description" />
-            <span className="import-file-text">
-              <span className="import-file-name">{file.name}</span>
-              <span className="import-file-meta">
-                {size(file.size)}
-                {preview && ` · ${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}`}
-              </span>
-            </span>
-            <IconButton icon="close" label="Andere Datei wählen" onClick={() => void choose(null)} />
-          </div>
+          <ChosenFile
+            file={file}
+            meta={size(file.size) + (preview ? ` · ${preview.count} ${preview.count === 1 ? 'Zeile' : 'Zeilen'}` : '')}
+            onClear={() => void choose(null)}
+          />
         ) : (
           <label
             className={dragging ? 'import-drop is-over' : 'import-drop'}
@@ -221,6 +228,12 @@ export function Import() {
               onChange={(e) => void choose(e.target.files?.[0] ?? null)}
             />
           </label>
+        )}
+        {!file && (
+          <p className="field-note">
+            Auch ein Inventar-Export aus Scannable: Er wird erkannt und mit Typen, Sammlungen und letzter Prüfung
+            übernommen.
+          </p>
         )}
 
         <details className="disclosure import-format">

@@ -119,7 +119,7 @@ export interface GearListProps {
  * the form for new gear with that tag (the scan FAB uses it for unknown
  * tags), "?ueberfaellig=1" and "?faellig=N" start with that filter.
  *
- * Scanning: a search whose only result has exactly that tag ID opens it
+ * Scanning: a search whose only result has exactly that tag ID or serial number opens it
  * (after Enter, the debounce, a camera or NFC scan). Leaving a piece opened
  * that way brings back an empty, focused search for the next scan; any other
  * visit to a piece keeps the list as it was.
@@ -222,8 +222,8 @@ export function GearList({ selectedId, split = false }: GearListProps) {
         if (cancelled) return
         setResult({ key, ...page })
         setFailed(false)
-        // A scan or a typed tag ID that names exactly one piece opens it;
-        // like the search, whatever the case or the separators.
+        // A scan or a typed tag ID or serial number that names exactly one
+        // piece opens it; like the search, whatever the case or the separators.
         const asked = wanted.current
         const only = page.items.length === 1 ? page.items[0] : null
         if (
@@ -233,7 +233,7 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           asked.toLowerCase() === q.toLowerCase() &&
           typed.current.toLowerCase() === q.toLowerCase() &&
           searchText(q) !== '' &&
-          searchText(only.tag_id) === searchText(q)
+          (searchText(only.tag_id) === searchText(q) || searchText(only.serial_number ?? '') === searchText(q))
         ) {
           wanted.current = null
           openPiece(only.id)

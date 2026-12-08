@@ -1,5 +1,7 @@
 package validation
 
+import "github.com/RackLog/racklog/backend/models"
+
 // LoginRequest defines the shape of the login request body
 type LoginRequest struct {
 	Email    string `json:"email" validate:"required"`
@@ -57,6 +59,32 @@ type AcceptInvitationRequest struct {
 	Token string `json:"token" validate:"required"`
 }
 
+// CreateSignOffRequest prepares a sign-off of the latest inspection of each
+// piece in the range, like the "Geprüft" table of the PDF report.
+type CreateSignOffRequest struct {
+	// Title defaults to "PSA-Prüfbericht".
+	Title string `json:"title" validate:"max=80"`
+	// StartDate and EndDate are days, "2006-01-02"; both are included.
+	StartDate string `json:"start_date" validate:"required"`
+	EndDate   string `json:"end_date" validate:"required"`
+	// TypeIDs and CollectionIDs limit the set; empty for all.
+	TypeIDs       []int `json:"type_ids"`
+	CollectionIDs []int `json:"collection_ids"`
+}
+
+// SignOffSignRequest signs a sign-off, through its link or as a member.
+type SignOffSignRequest struct {
+	// Token is the link's token; only for the public route.
+	Token string `json:"token,omitempty"`
+	// Name is required through the link. A member may leave it empty for
+	// the name of their account.
+	Name          string           `json:"name" validate:"max=100"`
+	Qualification string           `json:"qualification" validate:"max=100"`
+	Company       string           `json:"company" validate:"max=100"`
+	Place         string           `json:"place" validate:"max=100"`
+	Signature     models.Signature `json:"signature"`
+}
+
 // MaterialTypeRequest creates or replaces a material type. Only the name is
 // required; the rest describes the product and is usually copied from the
 // public catalog.
@@ -92,7 +120,9 @@ type MaterialTypePartRequest struct {
 
 type CreateMaterialRequest struct {
 	// TagID is what a scan of the gear's tag returns. Gear may have no tag.
-	TagID              string `json:"tag_id" validate:"omitempty,min=5,max=100"`
+	TagID string `json:"tag_id" validate:"omitempty,min=5,max=100"`
+	// SerialNumber is the manufacturer's serial number, empty if unknown.
+	SerialNumber       string `json:"serial_number" validate:"max=100"`
 	AltName            string `json:"alt_name" validate:"max=100"`
 	MaterialTypeID     int    `json:"material_type_id" validate:"required"`
 	Info               string `json:"info" validate:"max=500"`
@@ -105,7 +135,10 @@ type CreateMaterialRequest struct {
 
 type UpdateMaterialRequest struct {
 	// TagID is left alone when absent, removed when empty and swapped otherwise.
-	TagID          *string `json:"tag_id" validate:"omitempty,max=100"`
+	TagID *string `json:"tag_id" validate:"omitempty,max=100"`
+	// SerialNumber is left alone when absent, so clients that do not know
+	// the field yet keep it, and removed when empty.
+	SerialNumber   *string `json:"serial_number" validate:"omitempty,max=100"`
 	AltName        string  `json:"alt_name" validate:"max=100"`
 	MaterialTypeID int     `json:"material_type_id" validate:"required"`
 	Info           string  `json:"info" validate:"max=500"`

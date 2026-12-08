@@ -28,8 +28,11 @@ function precacheList(): Plugin {
     },
     closeBundle() {
       const skipped = ['sw.js', 'precache.json']
+      // The QR writer's WebAssembly (about 670 KB) is only needed to show a
+      // sign-off link, which needs a connection anyway; it loads on demand.
+      const onDemand = (file: string) => /(^|\/)zxing_writer[^/]*\.wasm$/.test(file)
       const files = filesIn(outDir)
-        .filter((file) => !skipped.includes(file) && !file.endsWith('.map'))
+        .filter((file) => !skipped.includes(file) && !file.endsWith('.map') && !onDemand(file))
         .map((file) => (file === 'index.html' ? '/' : `/${file}`))
         .sort()
       // index.html has no hash in its name, so its content goes into the stamp.

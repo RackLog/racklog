@@ -8,6 +8,7 @@ import { match, navigate, useRoute } from './route'
 import { needsServer, serverUrl, setServerUrl } from './server'
 import { ServerSetup } from './ServerSetup'
 import { ShellLoading } from './shell/AppRoutes'
+import { SignOffPage } from './signoff/SignOffPage'
 import { SnackbarProvider } from './ui'
 
 // The component gallery is for development and review only, so it is not
@@ -26,6 +27,9 @@ export default function App() {
   const platformInvitation = match('/plattform-einladung/:token', route)?.token ?? null
   // A one-time link to set a new password, "#/passwort/…".
   const passwordToken = match('/passwort/:token', route)?.token ?? null
+  // A sign-off link for an external inspector, "#/abnahme/…". It needs no
+  // account, so it shows whether signed in or not.
+  const signOffToken = match('/abnahme/:token', route)?.token ?? null
 
   useEffect(() => {
     setSessionLostHandler(() => setStatus('signedOut'))
@@ -62,6 +66,8 @@ export default function App() {
     )
   } else if (route === '/impressum') {
     content = <Imprint onDone={() => navigate('/')} />
+  } else if (signOffToken) {
+    content = <SignOffPage token={signOffToken} />
   } else if (passwordToken) {
     content = <PasswordReset token={passwordToken} onDone={() => navigate('/', { replace: true })} />
   } else if (status === 'checking') {

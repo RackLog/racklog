@@ -22,6 +22,8 @@ import {
 import { GearLine, LoadFailed, StateWord } from './bits'
 import { joinParts } from './joinParts'
 import { ReportRepairs } from './ReportRepairs'
+import { SignOffDialog } from './SignOffDialog'
+import { SignOffList } from './SignOffList'
 import { formatDateTime } from './util'
 import './gear.css'
 
@@ -163,7 +165,7 @@ const sum = (rows: TypeRow[], key: 'passed' | 'discarded' | 'open'): number =>
  */
 export function Reports() {
   const snackbar = useSnackbar()
-  const { path } = useSession()
+  const { path, can } = useSession()
   const [range, setRange] = useState<Range>(() => presetRange('thirty-days'))
   const [title, setTitle] = useState('PSA-Prüfbericht')
   const [stats, setStats] = useState<{ key: string; data: Statistics } | null>(null)
@@ -171,6 +173,9 @@ export function Reports() {
   const [attempt, setAttempt] = useState(0)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfError, setPdfError] = useState<string | null>(null)
+  const [signOffOpen, setSignOffOpen] = useState(false)
+  // Bumped when the dialog prepared or signed one, so the list reloads.
+  const [signOffs, setSignOffs] = useState(0)
   const [allChecks, setAllChecks] = useState(false)
   const [allOpen, setAllOpen] = useState(false)
   const [chosenTypes, setChosenTypes] = useState<number[]>([])
@@ -420,7 +425,7 @@ export function Reports() {
             />
           ))}
         </div>
-        <form className="gear-field-with-action" onSubmit={pdf}>
+        <form className="gear-field-with-action signoff-report-actions" onSubmit={pdf}>
           <TextField label="Titel des PDF-Berichts" value={title} onChange={setTitle} maxLength={80} />
           <Button
             type="submit"
@@ -430,6 +435,18 @@ export function Reports() {
           >
             PDF
           </Button>
+          {can('inspector') && (
+            <Button
+              variant="tonal"
+              icon="verified"
+              className="signoff-report-button"
+              aria-haspopup="dialog"
+              disabled={!range.start || !range.end || range.start > range.end}
+              onClick={() => setSignOffOpen(true)}
+            >
+              Abnahme
+            </Button>
+          )}
         </form>
         <p className="report-pdf-note">
           Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}
@@ -468,6 +485,23 @@ export function Reports() {
           ))}
         </ul>
       </Modal>
+
+      {signOffOpen && (
+        <SignOffDialog
+          input={{
+            title: title.trim() || 'PSA-Prüfbericht',
+            start_date: range.start,
+            end_date: range.end,
+            type_ids: typeIds,
+            collection_ids: collectionId !== null ? [collectionId] : undefined,
+          }}
+          rangeLabel={rangeLabel}
+          typesLabel={typeIds.length === 0 ? 'Alle Typen' : listing(allRows.filter((r) => typeIds.includes(r.id)).map((r) => r.name))}
+          collectionLabel={collectionName ?? 'Alle Sammlungen'}
+          onClose={() => setSignOffOpen(false)}
+          onChanged={() => setSignOffs((v) => v + 1)}
+        />
+      )}
 
       {failed && <LoadFailed onRetry={() => setAttempt((a) => a + 1)} />}
 
@@ -699,6 +733,8 @@ export function Reports() {
           )}
         </div>
       )}
+
+      <SignOffList version={signOffs} />
     </>
   )
 }
