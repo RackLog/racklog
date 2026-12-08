@@ -43,10 +43,20 @@ The server must be reachable over **HTTPS**. Both platforms refuse plain
 
 ## Build
 
-You need Node.js, and Xcode (iOS) or Android Studio (Android).
+You need Node.js 24 or newer (the current LTS is best), and Xcode 27 or
+newer (iOS) or Android Studio with JDK 21 or newer (Android). The app runs on
+iOS 16 and Android 8 (API 26) and up.
 
 ```bash
 npm install
+```
+
+The project was moved to Capacitor 9 with `npx cap migrate` on a machine
+without Java, so the Gradle wrapper still has its old scripts. Before the
+first Android build, regenerate them once from `android/`:
+
+```bash
+./gradlew wrapper --gradle-version 9.8.2 --distribution-type all
 ```
 
 ```bash

@@ -185,7 +185,9 @@ type AddCheckRequest struct {
 
 // ScanCheckRequest records an inspection for the gear that carries a tag.
 type ScanCheckRequest struct {
-	TagID    string `json:"tag_id" validate:"required,max=100"`
+	// TagID is the scanned code. A manufacturer's code, which finds gear by
+	// the serial number in it, may be longer than a tag ID.
+	TagID    string `json:"tag_id" validate:"required,max=300"`
 	Date     string `json:"date"` // Flexible format
 	Result   string `json:"result" validate:"required,oneof=Passed Discarded"`
 	ClientID string `json:"client_id" validate:"required,uuid"`

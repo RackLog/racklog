@@ -102,8 +102,13 @@ A piece of gear.
   gear without a tag, replaced when the tag is swapped
 - `serial_number` TEXT NOT NULL DEFAULT '', the manufacturer's serial
   number. Not unique. A scanned code that is no tag ID finds the piece whose
-  serial number it is, if exactly one piece has it (`codeMatchSQL` in
-  `handlers/handlers.go`, `namedByCode` in the web app for offline scans)
+  serial number it is, or the serial number in it, if exactly one piece has
+  it (`codeMatchSQL` in `handlers/handlers.go`, `namedByCode` in the web app
+  for offline scans). A tag ID always comes first. The serial number in a
+  manufacturer's code is read by `productcode/` (GS1 element strings and
+  Digital Link, SKYLOTEC codes) and by `src/scanner/productCode.ts` in the
+  web app, both tested with `productcode/testdata/codes.json`; anything else
+  is no code, so only an exact serial number finds the piece
 - `alt_name` TEXT
 - `material_type_id` → `material_type(id)`
 - `created_at` TIMESTAMPTZ
@@ -252,6 +257,9 @@ back, and shows what would happen. The code is in `scannable/`.
   the alternative ID `alt_name`, the date of manufacture `production_date`
   and the day added `created_at`. Batch, first use, expiry date, a status
   other than "Safe" and the Scannable link go into `info`.
+- A serial number that is a whole manufacturer's code (Scannable keeps some
+  GS1 and SKYLOTEC codes so) becomes the serial number in it; its month of
+  manufacture is used when the item has no date of manufacture.
 - The latest inspection becomes a check with `checked_by` NULL and a note
   naming the inspector. "Failed" discards the gear, "Monitoring" counts as
   passed with a note, "No Result" records no check.

@@ -2,6 +2,7 @@
 // server. Without a connection, searches and scans are answered from it.
 
 import { nextCheckDate } from '../format'
+import { productSerial } from '../scanner/productCode'
 import { matchesSearch, searchWords } from '../searchText'
 import type { MaterialDetail, MaterialSummary, MaterialType } from '../types'
 import { GEAR, read, write } from './db'
@@ -44,14 +45,21 @@ export function searchLocally(
   types: MaterialType[] | undefined,
 ): MaterialSummary[] {
   const words = searchWords(search.q ?? '')
-  const code = search.tagId?.trim().toLowerCase()
+  // A manufacturer's code searched for also finds the serial number in it.
+  const serialInQ = productSerial(search.q?.trim() ?? '').toLowerCase()
+  const code = search.tagId?.trim()
   const named = code ? namedByCode(items, code) : null
   const typeById = new Map(types?.map((t) => [t.id, t]))
   const now = Date.now()
 
   const found = items.filter((m) => {
     if (named && !named.has(m)) return false
-    if (!matchesSearch(words, m.tag_id, m.alt_name, m.serial_number ?? '')) return false
+    if (
+      !matchesSearch(words, m.tag_id, m.alt_name, m.serial_number ?? '') &&
+      !(serialInQ && m.serial_number?.toLowerCase() === serialInQ)
+    ) {
+      return false
+    }
     if (search.active !== undefined && m.active !== search.active) return false
     if (search.materialTypeId !== undefined && m.material_type_id !== search.materialTypeId) return false
     if (search.collection === 'none' && m.collection_id != null) return false
@@ -73,13 +81,15 @@ export function searchLocally(
 
 /**
  * The gear a scanned code names, as the server's search finds it: the
- * pieces with this tag, or else the one piece with this serial number.
- * `code` is trimmed and in lower case.
+ * pieces with this tag, or else the one piece whose serial number is the code
+ * or the one in it (a manufacturer's code). `code` is trimmed.
  */
 function namedByCode(items: MaterialSummary[], code: string): Set<MaterialSummary> {
-  const tagged = items.filter((m) => m.tag_id.toLowerCase() === code)
+  const lower = code.toLowerCase()
+  const tagged = items.filter((m) => m.tag_id.toLowerCase() === lower)
   if (tagged.length > 0) return new Set(tagged)
-  const numbered = items.filter((m) => m.serial_number && m.serial_number.toLowerCase() === code)
+  const serials = [lower, productSerial(code).toLowerCase()].filter(Boolean)
+  const numbered = items.filter((m) => m.serial_number && serials.includes(m.serial_number.toLowerCase()))
   return new Set(numbered.length === 1 ? numbered : [])
 }
 

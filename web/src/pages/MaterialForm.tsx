@@ -4,6 +4,7 @@ import { signal } from '../feedback'
 import { useCollections } from '../hooks'
 import { today } from '../format'
 import { TagField } from '../scan/TagField'
+import { parseProductCode } from '../scanner/productCode'
 import { useSession } from '../session'
 import type { MaterialDetail, MaterialSummary, MaterialType } from '../types'
 import { Button, EmptyState, IconButton, Menu, Modal, Notice, SelectField, TextField } from '../ui'
@@ -48,9 +49,11 @@ export function MaterialForm({
   const types = [...givenTypes, ...added.filter((a) => !givenTypes.some((t) => t.id === a.id))]
   const [newType, setNewType] = useState<'catalog' | 'own' | null>(null)
   const formId = useId()
+  // New gear scanned by a manufacturer's code starts with what the code says.
+  const [fromCode] = useState(() => (material || !initialTag ? null : parseProductCode(initialTag.trim())))
   const [start] = useState(() => ({
     tag: material?.tag_id ?? initialTag ?? '',
-    serial: material?.serial_number ?? '',
+    serial: material?.serial_number ?? fromCode?.serial ?? '',
     name: material?.alt_name ?? '',
     typeId:
       material?.material_type_id ??
@@ -61,7 +64,9 @@ export function MaterialForm({
           : null),
     // 0 is no collection.
     collectionId: material ? (material.collection_id ?? 0) : (initialCollectionId ?? 0),
-    production: material?.production_date ?? '',
+    production:
+      material?.production_date ??
+      (fromCode && fromCode.produced <= today().slice(0, 7) ? fromCode.produced : ''),
     info: material?.info ?? '',
     firstCheck: today(),
   }))
@@ -97,8 +102,12 @@ export function MaterialForm({
     if (typeId === null) return
 
     const fields = {
-      // Sent only when it changed, so an edit never undoes a change made meanwhile.
-      serial_number: serial.trim() !== start.serial.trim() ? serial.trim() : undefined,
+      // On an edit sent only when it changed, so it never undoes a change made meanwhile.
+      serial_number: !material
+        ? serial.trim() || undefined
+        : serial.trim() !== start.serial.trim()
+          ? serial.trim()
+          : undefined,
       alt_name: name.trim(),
       material_type_id: typeId,
       production_date: production,
@@ -211,6 +220,7 @@ export function MaterialForm({
           value={serial}
           onChange={setSerial}
           maxLength={100}
+          hint={fromCode?.serial && serial === fromCode.serial ? 'Aus dem Herstellercode gelesen' : undefined}
         />
         <div className="stack gear-tight">
         <div className="gear-field-with-action">

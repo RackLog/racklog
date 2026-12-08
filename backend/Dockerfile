@@ -2,7 +2,7 @@
 # Build context is the repository root:
 #   docker build -f backend/Dockerfile .
 
-FROM node:24-bookworm-slim AS web
+FROM node:26-trixie-slim AS web
 
 WORKDIR /src
 
@@ -12,7 +12,7 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM golang:1.25-bookworm AS api
+FROM golang:1.27-trixie AS api
 
 WORKDIR /src
 
@@ -25,7 +25,7 @@ RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=1 GOOS=linux go build -buildvcs=false -o /out/racklog .
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 WORKDIR /app
 

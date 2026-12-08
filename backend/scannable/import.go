@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/RackLog/racklog/backend/catalog"
+	"github.com/RackLog/racklog/backend/productcode"
 )
 
 // Options control an import.
@@ -68,7 +69,8 @@ const noon = 12 * time.Hour
 
 // Run imports the rows into an organization in one transaction: either all
 // of them arrive or nothing. Items imported before, recognized by their
-// Scannable link in the note of the gear, are skipped.
+// Scannable link in the note of the gear, are skipped. A serial number that
+// is a manufacturer's code is replaced in rows by the one in the code.
 func Run(ctx context.Context, db *sql.DB, rows []Row, opts Options) (*Result, error) {
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("%w: die Datei enthält keine Einträge", ErrNotAnExport)
@@ -128,6 +130,13 @@ func (im *importer) note(r *Row, skipped bool, format string, args ...any) {
 }
 
 func (im *importer) row(r *Row) error {
+	// Scannable keeps some manufacturer's codes whole as the serial number;
+	// the gear gets the serial number in them, which a scan of the code finds.
+	code, _ := productcode.Parse(r.SerialNumber)
+	if code.Serial != "" {
+		r.SerialNumber = code.Serial
+	}
+
 	link := scannableLink(r)
 	if link != "" {
 		var known bool
@@ -201,6 +210,8 @@ func (im *importer) row(r *Row) error {
 		} else {
 			im.note(r, false, "Herstellungsdatum „%s“ nicht lesbar, nicht übernommen.", r.Manufactured)
 		}
+	} else {
+		production = code.Produced
 	}
 
 	createdAt := im.now

@@ -53,6 +53,45 @@ Open `http://localhost:8080` and sign in with `ADMIN_EMAIL` and `ADMIN_PASS`.
 The API is at `/api`. The server refuses to start without a `JWT_SECRET` of at
 least 32 characters.
 
+### Upgrade PostgreSQL
+
+RackLog runs on PostgreSQL 19. Installations set up before December 2026 keep
+their data in PostgreSQL 17, in the volume `postgres_data`. A new major
+version of PostgreSQL cannot read the data of an older one, so the data moves
+over as a dump, into a new volume called `postgresql`. The old volume is left
+as it is until you remove it.
+
+In `deploy/`, still on the old version, take a dump and stop:
+
+```bash
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > before-postgres-19.sql.gz
+```
+
+```bash
+docker compose down
+```
+
+Update to the new version, start only the database, read the dump into it and
+then start the rest:
+
+```bash
+docker compose up -d --wait postgres
+```
+
+```bash
+gunzip -c before-postgres-19.sql.gz | docker compose exec -T postgres sh -c 'psql -q -o /dev/null -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+```bash
+docker compose up -d --build
+```
+
+Sign in and check the gear is there. Then remove the old volume; `docker
+volume ls` shows it as `<project>_postgres_data`, by default
+`deploy_postgres_data`. If the new version was started before the dump, it
+runs on an empty database: stop it, remove the new `postgresql` volume, go
+back to the old version and start from the top.
+
 ## Users and organizations
 
 - **The first user** is created on the first start from `ADMIN_EMAIL` and
@@ -177,7 +216,7 @@ The API tests need a PostgreSQL database. They register users and
 organizations of their own and remove them afterwards. Without `TEST_DATABASE_URL` they are skipped.
 
 ```bash
-docker run -d --name racklog-testdb -e POSTGRES_PASSWORD=test -e POSTGRES_DB=racklog_test -p 127.0.0.1:55432:5432 postgres:17
+docker run -d --name racklog-testdb -e POSTGRES_PASSWORD=test -e POSTGRES_DB=racklog_test -p 127.0.0.1:55432:5432 postgres:19
 ```
 
 ```bash

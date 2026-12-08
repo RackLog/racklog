@@ -87,8 +87,8 @@ func TestJoinInfoKeepsTheLink(t *testing.T) {
 }
 
 func TestLabelHidesControlCharacters(t *testing.T) {
-	r := Row{Item: "Teil", SerialNumber: "0140285451719376210287087\x1d112405009100"}
-	if got := label(&r); got != "Teil · SN 0140285451719376210287087 112405009100" {
+	r := Row{Item: "Teil", SerialNumber: "010401234567890121SN77\x1d112405009100"}
+	if got := label(&r); got != "Teil · SN 010401234567890121SN77 112405009100" {
 		t.Errorf("label = %q", got)
 	}
 }

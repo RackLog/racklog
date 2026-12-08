@@ -1,0 +1,93 @@
+[
+  {
+    "name": "GS1 as the scanner shows it",
+    "code": "(01)04012345678901(21)ABC123(11)240500(10)L7",
+    "want": { "format": "gs1", "serial": "ABC123", "gtin": "04012345678901", "batch": "L7", "part": "", "produced": "2024-05" }
+  },
+  {
+    "name": "GS1 with only a serial number",
+    "code": "(21)XY-9",
+    "want": { "format": "gs1", "serial": "XY-9", "gtin": "", "batch": "", "part": "", "produced": "" }
+  },
+  {
+    "name": "GS1 with three- and four-digit identifiers",
+    "code": "(01)04012345678901(240)88123(3103)000250(21)5512309",
+    "want": { "format": "gs1", "serial": "5512309", "gtin": "04012345678901", "batch": "", "part": "", "produced": "" }
+  },
+  {
+    "name": "GS1 raw with group separators, as Scannable stores it",
+    "code": "010401234567890121ABC123\u001d112405009100\u001d24088123",
+    "want": { "format": "gs1", "serial": "ABC123", "gtin": "04012345678901", "batch": "", "part": "", "produced": "2024-05" }
+  },
+  {
+    "name": "GS1 raw with a leading separator and one at the end",
+    "code": "\u001d010401234567890121S-1\u001d",
+    "want": { "format": "gs1", "serial": "S-1", "gtin": "04012345678901", "batch": "", "part": "", "produced": "" }
+  },
+  {
+    "name": "GS1 raw with the symbology identifier of GS1 DataMatrix",
+    "code": "]d2010401234567890121ABC123",
+    "want": { "format": "gs1", "serial": "ABC123", "gtin": "04012345678901", "batch": "", "part": "", "produced": "" }
+  },
+  {
+    "name": "GS1 Digital Link",
+    "code": "https://id.gs1.org/01/04012345678901/10/L7/21/ABC%2F12?11=240500&linkType=all",
+    "want": { "format": "gs1", "serial": "ABC/12", "gtin": "04012345678901", "batch": "L7", "part": "", "produced": "2024-05" }
+  },
+  {
+    "name": "GS1 Digital Link of a manufacturer with an EAN-13",
+    "code": "https://example.com/p/01/4012345678901/21/S1",
+    "want": { "format": "gs1", "serial": "S1", "gtin": "04012345678901", "batch": "", "part": "", "produced": "" }
+  },
+  {
+    "name": "SKYLOTEC with month and year",
+    "code": "//A-041++123456-001++10/2020++4012345000016",
+    "want": { "format": "skylotec", "serial": "123456-001", "gtin": "04012345000016", "batch": "", "part": "A-041", "produced": "2020-10" }
+  },
+  {
+    "name": "SKYLOTEC with only the year and a comma in the part number",
+    "code": "//L-0008-1,5++12345-002++2016++4012345000023",
+    "want": { "format": "skylotec", "serial": "12345-002", "gtin": "04012345000023", "batch": "", "part": "L-0008-1,5", "produced": "" }
+  },
+  {
+    "name": "SKYLOTEC with a size in the part number",
+    "code": "//G-1113-M/XXL++67890-009++2018++4012345000016",
+    "want": { "format": "skylotec", "serial": "67890-009", "gtin": "04012345000016", "batch": "", "part": "G-1113-M/XXL", "produced": "" }
+  },
+
+  { "name": "a serial number written in brackets", "code": "(412345)017", "want": null },
+  { "name": "five digits in brackets", "code": "(12345)AB", "want": null },
+  { "name": "a name with brackets", "code": "ABC 2 (Gerät mit Rolle und Klemme)", "want": null },
+  { "name": "text after a bracketed name", "code": "(21)A1 B2", "want": null },
+  { "name": "a GTIN with a wrong check digit", "code": "(01)04012345678902(21)A1", "want": null },
+  { "name": "a GTIN that is too short", "code": "(01)0401234567890(21)A1", "want": null },
+  { "name": "a month 13", "code": "(11)241300(21)A1", "want": null },
+  { "name": "an empty serial number", "code": "(21)", "want": null },
+  { "name": "a serial number longer than 20", "code": "(21)ABCDEFGHIJKLMNOPQRSTU", "want": null },
+  { "name": "a serial number twice", "code": "(21)A1(21)B2", "want": null },
+  { "name": "an identifier GS1 does not use", "code": "(05)123", "want": null },
+  { "name": "digits that only look like GS1", "code": "010401234567890121ABC123", "want": null },
+  { "name": "nine digits", "code": "123456789", "want": null },
+  { "name": "fifteen digits", "code": "012345678901234", "want": null },
+  { "name": "28 digits", "code": "3230323220303320303230303035", "want": null },
+  { "name": "31 digits", "code": "0401234500000100000012320230303", "want": null },
+  { "name": "an NFC UID", "code": "04A1B2C3D4E5F6", "want": null },
+  { "name": "an RFID EPC", "code": "E2801160600002090A1B2C3D", "want": null },
+  { "name": "a plain serial number", "code": "19B0012345678", "want": null },
+  { "name": "a serial number with a hyphen", "code": "K123456-2020", "want": null },
+  { "name": "words", "code": "BLAUE MARKIERUNG", "want": null },
+  { "name": "a group separator in text", "code": "ABC\u001dDEF", "want": null },
+  { "name": "an ISO 15434 code", "code": "[)>\u001e06\u001dS123\u001e\u0004", "want": null },
+  { "name": "the symbology identifier of plain DataMatrix", "code": "]d1010401234567890121ABC123", "want": null },
+  { "name": "raw GS1 cut short", "code": "]d2010401234", "want": null },
+  { "name": "SKYLOTEC with a wrong check digit", "code": "//A-041++123456-001++10/2020++4012345000017", "want": null },
+  { "name": "SKYLOTEC without the EAN", "code": "//A-041++123456-001++10/2020", "want": null },
+  { "name": "SKYLOTEC with a month 13", "code": "//A-041++123456-001++13/2020++4012345000016", "want": null },
+  { "name": "SKYLOTEC with something after the EAN", "code": "//A-041++123456-001++10/2020++4012345000016 x", "want": null },
+  { "name": "a Digital Link without a GTIN", "code": "https://example.com/21/ABC", "want": null },
+  { "name": "a Digital Link with a wrong check digit", "code": "https://id.gs1.org/01/04012345678902/21/A1", "want": null },
+  { "name": "a Digital Link with more after the serial number", "code": "https://id.gs1.org/01/04012345678901/21/A1/x", "want": null },
+  { "name": "a Digital Link with the batch after the serial number", "code": "https://id.gs1.org/01/04012345678901/21/A1/10/L7", "want": null },
+  { "name": "some web address", "code": "https://example.com/gear/42", "want": null },
+  { "name": "nothing", "code": "", "want": null }
+]

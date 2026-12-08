@@ -8,6 +8,7 @@ import { link, navigate, useRouteQuery } from '../../route'
 import { searchText } from '../../searchText'
 import { ScanDialog } from '../../scan/ScanDialog'
 import { nfcSupported, watchNfcTags } from '../../scanner'
+import { productSerial } from '../../scanner/productCode'
 import { useSession } from '../../session'
 import type { MaterialSummary, MaterialType } from '../../types'
 import {
@@ -224,8 +225,10 @@ export function GearList({ selectedId, split = false }: GearListProps) {
         setFailed(false)
         // A scan or a typed tag ID or serial number that names exactly one
         // piece opens it; like the search, whatever the case or the separators.
+        // So does a manufacturer's code with the serial number of that piece.
         const asked = wanted.current
         const only = page.items.length === 1 ? page.items[0] : null
+        const serialInCode = productSerial(q).toLowerCase()
         if (
           asked &&
           q &&
@@ -233,7 +236,9 @@ export function GearList({ selectedId, split = false }: GearListProps) {
           asked.toLowerCase() === q.toLowerCase() &&
           typed.current.toLowerCase() === q.toLowerCase() &&
           searchText(q) !== '' &&
-          (searchText(only.tag_id) === searchText(q) || searchText(only.serial_number ?? '') === searchText(q))
+          (searchText(only.tag_id) === searchText(q) ||
+            searchText(only.serial_number ?? '') === searchText(q) ||
+            (serialInCode !== '' && only.serial_number?.toLowerCase() === serialInCode))
         ) {
           wanted.current = null
           openPiece(only.id)

@@ -16,9 +16,10 @@ import {
   type ScanCheckAnswer,
   setMaterialActive,
 } from '../../api'
-import { formatMonth, materialName } from '../../format'
+import { formatMonth, materialName, today } from '../../format'
 import { isOnline } from '../../offline/network'
 import { dropPending, pendingChecks } from '../../offline/outbox'
+import { parseProductCode } from '../../scanner/productCode'
 import type { CheckResult, MaterialSummary, MaterialType } from '../../types'
 import { loadGroupMates, recordChecks, targetOf, type RecordOutcome } from '../gear/groupCheck'
 import { describeOutcome, recorded, type GroupMate } from '../gear/groupText'
@@ -335,11 +336,16 @@ async function create(tag: string, base: Base, ctx: ScanContext): Promise<Proces
   }
   if (found.kind === 'failed' || found.fromDevice) return fail(base, 'Offline', 'Anlegen braucht den Server')
 
+  // A manufacturer's code gives the serial number, and the month unless one is set.
+  const fromCode = parseProductCode(tag)
+  const serial = fromCode?.serial ?? ''
+  const month = createMonth || (fromCode && fromCode.produced <= today().slice(0, 7) ? fromCode.produced : '')
   try {
     const created = await createMaterial({
       tag_id: tag,
+      serial_number: serial || undefined,
       material_type_id: type.id,
-      production_date: createMonth || undefined,
+      production_date: month || undefined,
       initial_check_result: 'Passed',
     })
     invalidateGearList()
@@ -348,7 +354,9 @@ async function create(tag: string, base: Base, ctx: ScanContext): Promise<Proces
         ...base,
         status: 'success',
         title: 'Angelegt',
-        text: [type.name, createMonth && formatMonth(createMonth), 'bestanden'].filter(Boolean).join(' · '),
+        text: [type.name, serial && `SN ${serial}`, month && formatMonth(month), 'bestanden']
+          .filter(Boolean)
+          .join(' · '),
         material: pieceOf(created),
         affected: 1,
       },

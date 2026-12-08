@@ -7,13 +7,16 @@
 
 services:
   postgres:
-    image: postgres:17
+    image: postgres:19
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-racklog}
       POSTGRES_USER: ${POSTGRES_USER:-racklog}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # From PostgreSQL 18 on, the image keeps its data in a folder per major
+      # version below /var/lib/postgresql, so a later major can be upgraded
+      # next to it. Mounting /var/lib/postgresql/data stops it from starting.
+      - postgresql:/var/lib/postgresql
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-racklog} -d ${POSTGRES_DB:-racklog}"]
@@ -69,6 +72,8 @@ services:
     restart: unless-stopped
 
 volumes:
-  postgres_data:
+  # Replaces postgres_data, which held the data of PostgreSQL 17. See
+  # "Upgrade PostgreSQL" in the README for moving the data over.
+  postgresql:
   racklog_export:
   racklog_input:

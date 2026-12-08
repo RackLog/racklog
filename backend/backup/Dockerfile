@@ -1,4 +1,4 @@
-FROM postgres:17-alpine
+FROM postgres:19-alpine
 
 # Install cron
 RUN apk add --no-cache busybox-suid

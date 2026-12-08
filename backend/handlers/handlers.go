@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/RackLog/racklog/backend/models"
+	"github.com/RackLog/racklog/backend/productcode"
 	"github.com/RackLog/racklog/backend/validation"
 	"io"
 	"log"
@@ -63,14 +64,26 @@ func searchTextSQL(column string) string {
 
 // codeMatchSQL is the condition that the gear "m" is the piece a scanned
 // code names: the code is its tag ID, or no piece has that tag and "m" is
-// the only one with the code as its serial number. Case is ignored. arg is
-// the number of the parameter that holds the code, trimmed.
-func codeMatchSQL(arg int) string {
+// the only one whose serial number is one of codeSerials. Case is ignored.
+// code and serials are the numbers of the parameters that hold the code,
+// trimmed, and codeSerials of it.
+func codeMatchSQL(code, serials int) string {
 	return fmt.Sprintf(`(LOWER(m.tag_id) = LOWER($%[1]d) OR (
-	m.serial_number <> '' AND LOWER(m.serial_number) = LOWER($%[1]d)
+	m.serial_number <> '' AND LOWER(m.serial_number) IN (SELECT LOWER(c) FROM unnest($%[2]d::text[]) c)
 	AND NOT EXISTS (SELECT 1 FROM material t WHERE t.organization_id = m.organization_id AND LOWER(t.tag_id) = LOWER($%[1]d))
 	AND NOT EXISTS (SELECT 1 FROM material s WHERE s.organization_id = m.organization_id AND s.id <> m.id
-		AND s.serial_number <> '' AND LOWER(s.serial_number) = LOWER(m.serial_number))))`, arg)
+		AND s.serial_number <> '' AND LOWER(s.serial_number) IN (SELECT LOWER(c) FROM unnest($%[2]d::text[]) c))))`, code, serials)
+}
+
+// codeSerials are the serial numbers a scanned code may stand for: the code
+// itself and, for a manufacturer's code, the serial number in it (package
+// productcode), e.g. "123456-001" of "//A-041++123456-001++10/2020++…".
+func codeSerials(code string) interface{} {
+	list := []string{code}
+	if serial := productcode.Serial(code); serial != "" && !strings.EqualFold(serial, code) {
+		list = append(list, serial)
+	}
+	return pq.Array(list)
 }
 
 func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
@@ -91,11 +104,11 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		argCount++
 
 		// tag_id is a scanned code: it finds the piece with this tag, or else
-		// the one piece with this serial number.
+		// the one piece with this serial number or the one in the code.
 		if tagID := strings.TrimSpace(queryParams.Get("tag_id")); tagID != "" {
-			conditions = append(conditions, codeMatchSQL(argCount))
-			args = append(args, tagID)
-			argCount++
+			conditions = append(conditions, codeMatchSQL(argCount, argCount+1))
+			args = append(args, tagID, codeSerials(tagID))
+			argCount += 2
 		}
 
 		if altName := strings.TrimSpace(queryParams.Get("alt_name")); altName != "" {
@@ -107,11 +120,22 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		// Every word has to occur in the tag ID, the name or the serial
 		// number, in any order and whatever the case or the separators:
 		// "seil12" finds "Seil 12".
+		var wordConditions []string
 		for _, word := range searchWords(queryParams.Get("q")) {
-			conditions = append(conditions, fmt.Sprintf("(strpos(%[1]s, LOWER($%[4]d)) > 0 OR strpos(%[2]s, LOWER($%[4]d)) > 0 OR strpos(%[3]s, LOWER($%[4]d)) > 0)",
+			wordConditions = append(wordConditions, fmt.Sprintf("(strpos(%[1]s, LOWER($%[4]d)) > 0 OR strpos(%[2]s, LOWER($%[4]d)) > 0 OR strpos(%[3]s, LOWER($%[4]d)) > 0)",
 				searchTextSQL("m.tag_id"), searchTextSQL("m.alt_name"), searchTextSQL("m.serial_number"), argCount))
 			args = append(args, word)
 			argCount++
+		}
+		if len(wordConditions) > 0 {
+			match := strings.Join(wordConditions, " AND ")
+			// A manufacturer's code also finds the piece with the serial number in it.
+			if serial := productcode.Serial(strings.TrimSpace(queryParams.Get("q"))); serial != "" {
+				match = fmt.Sprintf("%s OR (m.serial_number <> '' AND LOWER(m.serial_number) = LOWER($%d))", match, argCount)
+				args = append(args, serial)
+				argCount++
+			}
+			conditions = append(conditions, "("+match+")")
 		}
 
 		if activeParam := strings.TrimSpace(queryParams.Get("active")); activeParam != "" {
@@ -1035,8 +1059,8 @@ func ScanCheck(getDB func() *sql.DB) http.HandlerFunc {
 
 		var id int
 		err = db.QueryRowContext(r.Context(),
-			`SELECT m.id FROM material m WHERE m.organization_id = $2 AND `+codeMatchSQL(1)+` ORDER BY m.created_at DESC LIMIT 1`,
-			tagID, organizationID).Scan(&id)
+			`SELECT m.id FROM material m WHERE m.organization_id = $2 AND `+codeMatchSQL(1, 3)+` ORDER BY m.created_at DESC LIMIT 1`,
+			tagID, organizationID, codeSerials(tagID)).Scan(&id)
 		if err == sql.ErrNoRows {
 			answer(scanCheckResponse{Status: "missing"})
 			return
