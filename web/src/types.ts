@@ -67,6 +67,17 @@ export interface OrganizationDetail extends UserOrganization {
   stats: OrgStats
   /** The 10 newest inspections, newest first. */
   recent_checks: RecentCheck[]
+  /** The logo of the PDF reports; null when there is none. */
+  logo: OrganizationLogo | null
+}
+
+/** The logo an organization prints in the header of its PDF reports. */
+export interface OrganizationLogo {
+  /** In pixels. */
+  width: number
+  height: number
+  /** ISO timestamp */
+  updated_at: string
 }
 
 /** The signed-in user and where they belong. */

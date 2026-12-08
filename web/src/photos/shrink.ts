@@ -52,3 +52,30 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
     done()
   }
 }
+
+/** The longer side of a stored logo, in pixels: sharp at 35 mm in print. */
+export const LOGO_MAX_SIDE = 600
+
+/**
+ * The logo as a PNG whose longer side is at most LOGO_MAX_SIDE pixels,
+ * transparency kept. Any image the browser can read will do, also WebP or
+ * SVG, which the server does not take as they are. Rejects otherwise.
+ */
+export async function shrinkLogo(file: Blob): Promise<Blob> {
+  const { source, width, height, done } = await decode(file)
+  try {
+    if (!width || !height) throw new Error('the image is empty')
+    const scale = Math.min(1, LOGO_MAX_SIDE / Math.max(width, height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(width * scale))
+    canvas.height = Math.max(1, Math.round(height * scale))
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('no canvas')
+    context.drawImage(source, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) throw new Error('the image could not be encoded')
+    return blob
+  } finally {
+    done()
+  }
+}

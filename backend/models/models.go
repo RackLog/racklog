@@ -56,6 +56,17 @@ type OrganizationDetail struct {
 	Role         string        `json:"role"`
 	Stats        OrgStats      `json:"stats"`
 	RecentChecks []RecentCheck `json:"recent_checks"`
+	// Logo is the logo of the PDF reports, nil when there is none.
+	Logo *OrganizationLogo `json:"logo"`
+}
+
+// OrganizationLogo describes the logo an organization prints in the header
+// of its PDF reports; GET /organization/logo has the image itself, a PNG.
+type OrganizationLogo struct {
+	// Width and Height are in pixels.
+	Width     int       `json:"width"`
+	Height    int       `json:"height"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // RecentCheck is an inspection as listed on the organization dashboard.

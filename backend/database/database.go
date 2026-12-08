@@ -529,6 +529,19 @@ func Migrate(db *sql.DB) error {
 		// matches no tag finds the one piece with this serial number.
 		`ALTER TABLE material ADD COLUMN IF NOT EXISTS serial_number TEXT NOT NULL DEFAULT '';`,
 		`CREATE INDEX IF NOT EXISTS material_serial_lookup_idx ON material (organization_id, LOWER(serial_number)) WHERE serial_number <> '';`,
+
+		// The logo an organization prints in the header of its PDF reports,
+		// as a PNG of 8 bits per channel, which the PDF library can read. Kept
+		// in the database so that the backup, which only dumps the database,
+		// has it.
+		`CREATE TABLE IF NOT EXISTS organization_logos (
+			organization_id INTEGER PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+			data BYTEA NOT NULL,
+			width INTEGER NOT NULL,
+			height INTEGER NOT NULL,
+			updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		);`,
 	}
 
 	// Execute each migration step individually for better error handling

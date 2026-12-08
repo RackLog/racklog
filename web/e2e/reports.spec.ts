@@ -44,7 +44,7 @@ test('open gear by type, a choice of types and parts, and the PDF for it', async
     expect(table).toBeLessThanOrEqual(0)
     // The PDF button sits level with the title field beside it.
     const field = (await page.getByLabel('Titel des PDF-Berichts').boundingBox())!
-    const button = (await page.getByRole('button', { name: 'PDF' }).boundingBox())!
+    const button = (await page.getByRole('button', { name: 'PDF', exact: true }).boundingBox())!
     expect(Math.abs(field.y - button.y)).toBeLessThanOrEqual(1)
     expect(Math.abs(field.height - button.height)).toBeLessThanOrEqual(1)
     await page.screenshot({ path: testInfo.outputPath('auswertung-all.png'), fullPage: true })
@@ -71,7 +71,7 @@ test('open gear by type, a choice of types and parts, and the PDF for it', async
   await test.step('the PDF follows the choice', async () => {
     const asked = page.waitForRequest((r) => r.url().includes('/api/export/pdf'))
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'PDF' }).click()
+    await page.getByRole('button', { name: 'PDF', exact: true }).click()
     const url = new URL((await asked).url())
     expect(url.searchParams.get('types')).toBe(String(slingType))
     expect(url.searchParams.get('sections')).toBe('checked,open,repairs')

@@ -14,7 +14,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"regexp"
 	"slices"
 	"strconv"
@@ -1228,7 +1227,7 @@ func ExportPDF(getDB func() *sql.DB) http.HandlerFunc {
 		// The end date is a whole day: include inspections made during it.
 		endDate = endDate.Add(24*time.Hour - time.Nanosecond)
 
-		pdfBytes, err := generatePDFBytes(db, startDate, endDate, title, organizationID, parseReportOptions(r))
+		pdfBytes, err := generatePDFBytes(r.Context(), db, startDate, endDate, title, organizationID, parseReportOptions(r))
 		if err != nil {
 			serverError(w, r, err)
 			return
@@ -1335,6 +1334,22 @@ type reportOptions struct {
 	// collections limits the report to the gear in these collections;
 	// empty means all gear, in a collection or not.
 	collections map[int]bool
+	// columns are the columns of the tables, from reportColumns; nil means
+	// defaultReportColumns.
+	columns []string
+	// noNotes leaves out the notes and replaced parts below the inspections.
+	noNotes bool
+	// noSignature leaves out the signature: the sign-offs of the inspections
+	// as well as the empty fields.
+	noSignature bool
+}
+
+// hasColumn reports whether the tables show the column, one of reportColumns.
+func (o reportOptions) hasColumn(key string) bool {
+	if o.columns == nil {
+		return slices.Contains(defaultReportColumns, key)
+	}
+	return slices.Contains(o.columns, key)
 }
 
 func (o reportOptions) wants(materialTypeID int) bool {
@@ -1358,11 +1373,30 @@ func collectionOf(id sql.NullInt32) *int {
 	return &v
 }
 
-// parseReportOptions reads "types" (comma-separated material type IDs) and
-// "sections" (comma-separated: "checked", "open", "repairs") from the query. Without
-// "sections" the report shows the inspected gear.
+// parseReportOptions reads from the query:
+//   - "types" and "collections": comma-separated IDs the report is limited to
+//   - "sections": comma-separated "checked", "open", "repairs"; without it
+//     the report shows the inspected gear
+//   - "columns": comma-separated reportColumns; without it, or with none
+//     known, defaultReportColumns
+//   - "notes=off" and "signature=off" leave out the notes of the
+//     inspections and the signature
 func parseReportOptions(r *http.Request) reportOptions {
 	var opts reportOptions
+	if columns := r.URL.Query().Get("columns"); columns != "" {
+		chosen := strings.Split(columns, ",")
+		for i := range chosen {
+			chosen[i] = strings.TrimSpace(chosen[i])
+		}
+		// In the order of the table, each once.
+		for _, key := range reportColumns {
+			if slices.Contains(chosen, key) {
+				opts.columns = append(opts.columns, key)
+			}
+		}
+	}
+	opts.noNotes = r.URL.Query().Get("notes") == "off"
+	opts.noSignature = r.URL.Query().Get("signature") == "off"
 	for _, part := range strings.Split(r.URL.Query().Get("types"), ",") {
 		if id, err := strconv.Atoi(strings.TrimSpace(part)); err == nil {
 			if opts.types == nil {
@@ -2335,16 +2369,19 @@ func clip(text string, n int) string {
 
 // generatePDFBytes renders the inspection report. It returns nil when the
 // chosen sections have no rows.
-func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, organizationID int, opts reportOptions) ([]byte, error) {
+func generatePDFBytes(ctx context.Context, db *sql.DB, startDate, endDate time.Time, title string, organizationID int, opts reportOptions) ([]byte, error) {
 	var data [][]string
 	// notes[i] is printed below data[i]; empty for an inspection without one.
 	var notes []string
+	// checkIDs[i] is the inspection of data[i].
+	var checkIDs []int
 	if !opts.noChecked {
 		query := `
-    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair, m.collection_id, c.id
+    SELECT COALESCE(m.tag_id, ''), COALESCE(m.alt_name, ''), mt.id, mt.name AS material_type, c.date as last_check_date, c.result as last_check_result, c.note, c.repair, m.collection_id, c.id, COALESCE(u.name, '')
     FROM material m
     JOIN material_type mt ON m.material_type_id = mt.id
     JOIN checks c ON c.id_material = m.id
+    LEFT JOIN users u ON u.id = c.checked_by
     WHERE c.date BETWEEN $1 AND $2 AND m.organization_id = $3 AND mt.organization_id = $4 AND c.organization_id = $5
       AND c.date = (
           SELECT MAX(c2.date)
@@ -2354,7 +2391,7 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
       )
     ORDER BY c.result DESC, mt.name, m.tag_id, m.alt_name
     `
-		rows, err := db.Query(query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
+		rows, err := db.QueryContext(ctx, query, startDate, endDate, organizationID, organizationID, organizationID, organizationID, startDate, endDate)
 		if err != nil {
 			return nil, fmt.Errorf("querying checks for PDF export failed: %w", err)
 		}
@@ -2363,12 +2400,12 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		// The repairs among the rows, for the parts they replaced.
 		repairRows := make(map[int]int) // check ID -> index in data
 		for rows.Next() {
-			var tagID, altName, materialType, result, note string
+			var tagID, altName, materialType, result, note, inspector string
 			var materialTypeID, checkID int
 			var repair bool
 			var checkDate sql.NullTime
 			var collectionID sql.NullInt32
-			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair, &collectionID, &checkID); err != nil {
+			if err := rows.Scan(&tagID, &altName, &materialTypeID, &materialType, &checkDate, &result, &note, &repair, &collectionID, &checkID, &inspector); err != nil {
 				return nil, fmt.Errorf("scanning row for PDF export failed: %w", err)
 			}
 			if !opts.wants(materialTypeID) || !opts.wantsCollection(collectionOf(collectionID)) {
@@ -2378,7 +2415,8 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 			if repair {
 				repairRows[checkID] = len(data)
 			}
-			data = append(data, checkedRow(tagID, altName, materialType, checkDate.Time, result, repair))
+			data = append(data, append(checkedRow(tagID, altName, materialType, checkDate.Time, result, repair), clip(inspector, 30)))
+			checkIDs = append(checkIDs, checkID)
 			if note = strings.Join(strings.Fields(note), " "); note != "" {
 				if repair {
 					note = "Instandsetzung: " + note
@@ -2393,22 +2431,26 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		}
 		rows.Close()
 
-		// A repair names the replaced parts first, before its note.
-		repairIDs := make([]int, 0, len(repairRows))
-		for checkID := range repairRows {
-			repairIDs = append(repairIDs, checkID)
-		}
-		parts, err := partsOfChecks(context.Background(), db, organizationID, repairIDs)
-		if err != nil {
-			return nil, fmt.Errorf("querying replaced parts for PDF export failed: %w", err)
-		}
-		for checkID, names := range parts {
-			n := repairRows[checkID]
-			line := "Getauscht: " + strings.Join(names, ", ")
-			if notes[n] != "" {
-				line += " · " + notes[n]
+		if opts.noNotes {
+			notes = nil
+		} else {
+			// A repair names the replaced parts first, before its note.
+			repairIDs := make([]int, 0, len(repairRows))
+			for checkID := range repairRows {
+				repairIDs = append(repairIDs, checkID)
 			}
-			notes[n] = line
+			parts, err := partsOfChecks(ctx, db, organizationID, repairIDs)
+			if err != nil {
+				return nil, fmt.Errorf("querying replaced parts for PDF export failed: %w", err)
+			}
+			for checkID, names := range parts {
+				n := repairRows[checkID]
+				line := "Getauscht: " + strings.Join(names, ", ")
+				if notes[n] != "" {
+					line += " · " + notes[n]
+				}
+				notes[n] = line
+			}
 		}
 	}
 
@@ -2444,7 +2486,31 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		return nil, nil
 	}
 
-	pdf, tr := newReportPDF(title)
+	// The sign-offs of the inspections take the place of the empty fields
+	// to sign.
+	var signOffs []reportSignOff
+	var covering []int
+	if !opts.noSignature && len(checkIDs) > 0 {
+		var err error
+		signOffs, covering, err = reportSignOffs(ctx, db, organizationID, checkIDs)
+		if err != nil {
+			return nil, fmt.Errorf("querying the sign-offs for PDF export failed: %w", err)
+		}
+	}
+	checked := reportTable{keys: checkedColumns, headers: checkedReportHeaders, rows: data}
+	if cells := signOffCells(covering, len(signOffs)); cells != nil {
+		checked.keys = append(slices.Clone(checked.keys), columnSignOff)
+		checked.headers = append(slices.Clone(checked.headers), "Abnahme")
+		for i := range checked.rows {
+			checked.rows[i] = append(checked.rows[i], cells[i])
+		}
+	}
+
+	logo, err := readReportLogo(ctx, db, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	pdf, tr := newReportPDF(title, logo)
 
 	// The headings tell the tables apart; the report with the inspected gear
 	// alone needs none.
@@ -2454,48 +2520,32 @@ func generatePDFBytes(db *sql.DB, startDate, endDate time.Time, title string, or
 		if opts.open || len(repairData) > 0 {
 			heading = fmt.Sprintf("Geprüft, %s: %d", period, len(data))
 		}
-		drawReportTable(pdf, tr, []string{heading}, checkedHeaders, data, notes)
+		headers, rows := checked.pick(opts)
+		drawReportTable(pdf, tr, []string{heading}, headers, rows, notes)
 	}
 	if len(openData) > 0 {
-		drawReportTable(pdf, tr, []string{fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData))},
-			[]string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"}, openData, nil)
+		headers, rows := reportTable{
+			keys:    []string{columnTag, columnName, columnType, columnLastCheck},
+			headers: []string{"Tag-ID", "Name", "Material Variante", "Letzte Prüfung"},
+			rows:    openData,
+		}.pick(opts)
+		drawReportTable(pdf, tr, []string{fmt.Sprintf("Nicht geprüft, %s: %d", period, len(openData))}, headers, rows, nil)
 	}
 	if len(repairData) > 0 {
-		drawReportTable(pdf, tr, []string{fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData))},
-			[]string{"Tag-ID", "Name", "Material Variante", "Anzahl", "Zuletzt"}, repairData, repairNotes)
+		headers, rows := reportTable{
+			keys:    []string{columnTag, columnName, columnType, columnCount, columnLastRepair},
+			headers: []string{"Tag-ID", "Name", "Material Variante", "Anzahl", "Zuletzt"},
+			rows:    repairData,
+		}.pick(opts)
+		drawReportTable(pdf, tr, []string{fmt.Sprintf("Instandsetzungen, %s: %d", period, len(repairData))}, headers, rows, repairNotes)
 	}
 
-	// Add signature section
-	pdf.Ln(30)
-
-	// Check if we need a new page for signature section
-	sigGap := 30.0
-	sigLineHeight := 6.0
-	sigTextHeight := 3.0
-	requiredHeight := sigGap + sigLineHeight + sigTextHeight
-
-	if pdf.GetY()+requiredHeight > 282 { // 297 - 15 (footer margin)
-		pdf.AddPage()
-		pdf.Ln(30)
-	} else {
-		pdf.Ln(sigGap)
-	}
-
-	// Draw three signature boxes
-	gap := 5.0
-	leftMargin, _, rightMargin, _ := pdf.GetMargins()
-	pageWidth := 210.0 - leftMargin - rightMargin
-	sigWidth := (pageWidth - 2*gap) / 3.0
-	sigX := leftMargin
-	currentY := pdf.GetY()
-	labels := []string{tr("Materialprüfer/in"), tr("Ort, Datum"), tr("Unterschrift")}
-
-	for i := 0; i < 3; i++ {
-		x := sigX + float64(i)*(sigWidth+gap)
-		pdf.SetXY(x, currentY)
-		pdf.CellFormat(sigWidth, sigLineHeight, "", "T", 0, "C", false, 0, "")
-		pdf.SetXY(x, currentY+sigLineHeight)
-		pdf.CellFormat(sigWidth, sigTextHeight, labels[i], "", 0, "C", false, 0, "")
+	if !opts.noSignature {
+		uncovered := len(data)
+		if covering != nil {
+			uncovered = len(slices.DeleteFunc(slices.Clone(covering), func(n int) bool { return n > 0 }))
+		}
+		drawReportSignatures(pdf, tr, signOffs, uncovered)
 	}
 
 	return reportPDFBytes(pdf)
@@ -2524,38 +2574,47 @@ func checkedRow(tagID, altName, materialType string, date time.Time, result stri
 }
 
 // newReportPDF starts an A4 PDF with the header and footer of the reports:
-// the logo, if there is one, the title and the page numbers. tr turns text
-// into the encoding of the PDF fonts.
-func newReportPDF(title string) (*gofpdf.Fpdf, func(string) string) {
-	// Resolve logo path if available
-	logoPath := ""
-	candidateLogos := []string{
-		"/app/frontend/media/logo-transparent.png",
-		"./frontend/media/logo-transparent.png",
-		"frontend/media/logo-transparent.png",
-		"./media/logo-transparent.png",
-		"/app/frontend/media/logo-192.png",
-		"./frontend/media/logo-192.png",
-		"frontend/media/logo-192.png",
-	}
-	for _, p := range candidateLogos {
-		if _, err := os.Stat(p); err == nil {
-			logoPath = p
-			break
+// the organization's logo, if there is one, the title and the page numbers.
+// tr turns text into the encoding of the PDF fonts.
+func newReportPDF(title string, logo *reportLogo) (*gofpdf.Fpdf, func(string) string) {
+	pdf := gofpdf.New("P", "mm", "A4", "")
+	tr := pdf.UnicodeTranslatorFromDescriptor("cp1252")
+
+	logoWidth, logoHeight := 0.0, 0.0
+	if logo != nil {
+		pdf.RegisterImageOptionsReader(reportLogoName, reportLogoOptions, bytes.NewReader(logo.data))
+		if err := pdf.Error(); err != nil {
+			// The upload checked it; a logo that still fails leaves the
+			// report without one rather than without the report.
+			log.Printf("leaving out the logo of the report: %v", err)
+			pdf.ClearError()
+		} else {
+			logoWidth, logoHeight = fitLogo(logo.width, logo.height)
 		}
 	}
 
-	pdf := gofpdf.New("P", "mm", "A4", "")
-	tr := pdf.UnicodeTranslatorFromDescriptor("cp1252")
 	pdf.SetHeaderFunc(func() {
-		// Optional logo on the left
-		if logoPath != "" {
-			opts := gofpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}
-			pdf.ImageOptions(logoPath, 15, 8, 16, 0, false, opts, 0, "")
+		// The logo sits on the left, its middle level with the title's.
+		if logoWidth > 0 {
+			pdf.ImageOptions(reportLogoName, 15, 15-logoHeight/2, logoWidth, logoHeight, false, reportLogoOptions, 0, "")
+		}
+		// The title stays in the middle of the page, clear of the logo; a
+		// long one gets a smaller font.
+		inset := 0.0
+		if logoWidth > 0 {
+			inset = logoWidth + 5
+		}
+		width := 180 - 2*inset
+		text := tr(title)
+		size := 16.0
+		pdf.SetFont("Arial", "B", size)
+		for size > 10 && pdf.GetStringWidth(text) > width-2 {
+			size--
+			pdf.SetFont("Arial", "B", size)
 		}
 		pdf.SetY(10)
-		pdf.SetFont("Arial", "B", 16)
-		pdf.CellFormat(0, 10, tr(title), "", 0, "C", false, 0, "")
+		pdf.SetX(15 + inset)
+		pdf.CellFormat(width, 10, fitCell(pdf, text, width-2), "", 0, "C", false, 0, "")
 		pdf.Ln(12)
 	})
 	pdf.SetFooterFunc(func() {
@@ -2598,13 +2657,18 @@ func drawReportTable(pdf *gofpdf.Fpdf, tr func(string) string, heading []string,
 		colWidths = append(colWidths, maxWidth)
 	}
 
+	// Many or long columns are narrowed to fit the page; their text is cut.
+	colWidths = fitColumnWidths(colWidths, maxTableWidth)
 	tableWidth := 0.0
 	for _, w := range colWidths {
 		tableWidth += w
 	}
-	// A table of short cells would leave a note only a narrow column.
+	// A table of short cells would leave a note only a narrow column; the
+	// columns share the room it needs by their widths.
 	if hasNote := slices.ContainsFunc(notes, func(n string) bool { return n != "" }); hasNote && tableWidth < 150 {
-		colWidths[len(colWidths)-1] += 150 - tableWidth
+		for i := range colWidths {
+			colWidths[i] *= 150 / tableWidth
+		}
 		tableWidth = 150
 	}
 	tableX := (210 - tableWidth) / 2 // Center on A4 width (210mm)
@@ -2632,7 +2696,7 @@ func drawReportTable(pdf *gofpdf.Fpdf, tr func(string) string, heading []string,
 		pdf.SetFont("Arial", "B", tableFontSize)
 		pdf.SetX(tableX)
 		for i, header := range headers {
-			pdf.CellFormat(colWidths[i], rowHeight, tr(header), "1", 0, "C", false, 0, "")
+			pdf.CellFormat(colWidths[i], rowHeight, fitCell(pdf, tr(header), colWidths[i]-extraMargin), "1", 0, "C", false, 0, "")
 		}
 		pdf.Ln(rowHeight)
 		pdf.SetFont("Arial", "", tableFontSize)
@@ -2643,7 +2707,7 @@ func drawReportTable(pdf *gofpdf.Fpdf, tr func(string) string, heading []string,
 	for n, row := range rows {
 		pdf.SetX(tableX)
 		for i, datum := range row {
-			pdf.CellFormat(colWidths[i], rowHeight, tr(datum), "1", 0, "", false, 0, "")
+			pdf.CellFormat(colWidths[i], rowHeight, fitCell(pdf, tr(datum), colWidths[i]-extraMargin), "1", 0, "", false, 0, "")
 		}
 		pdf.Ln(rowHeight)
 		if n < len(notes) && notes[n] != "" {

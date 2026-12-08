@@ -430,6 +430,34 @@ a.orgs-row-status:hover {
   gap: 4px;
 }
 
+.settings-logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+/* The box of the logo in the PDF, 35 × 16 mm, which it fills as there. */
+.settings-logo-image,
+.settings-logo-empty {
+  width: 140px;
+  height: 64px;
+}
+
+.settings-logo-image {
+  object-fit: contain;
+  object-position: left center;
+}
+
+.settings-logo-empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--md-outline-variant);
+  border-radius: var(--md-shape-sm);
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
 /* One row for leaving or deleting; the consequences are in the dialog. */
 .danger-row {
   display: flex;

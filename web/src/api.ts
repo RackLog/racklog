@@ -35,6 +35,7 @@ import type {
   MaterialTypeInput,
   MaterialUpdateInput,
   OrganizationDetail,
+  OrganizationLogo,
   OrganizationOverview,
   RegisterInput,
   Role,
@@ -740,6 +741,15 @@ export async function getStatistics(startDate: string, endDate: string): Promise
   }
 }
 
+/**
+ * A column of the PDF report. Tag, name and type are in all its tables;
+ * date, result and inspector only in the table of inspections.
+ */
+export type ReportColumn = 'tag' | 'name' | 'type' | 'date' | 'result' | 'inspector'
+
+/** The columns of the PDF report as it always was. */
+export const DEFAULT_REPORT_COLUMNS: ReportColumn[] = ['tag', 'name', 'type', 'date', 'result']
+
 /** What the PDF report contains. */
 export interface PdfOptions {
   /** Only these material types; empty for all. */
@@ -752,6 +762,15 @@ export interface PdfOptions {
   open: boolean
   /** The gear repaired in the range, with how often and which parts. */
   repairs?: boolean
+  /** The columns; absent for DEFAULT_REPORT_COLUMNS. */
+  columns?: ReportColumn[]
+  /** The notes and replaced parts below the inspections; on when absent. */
+  notes?: boolean
+  /**
+   * The signature at the end: the sign-offs of the inspections, else empty
+   * fields to sign by hand. On when absent.
+   */
+  signature?: boolean
 }
 
 /** Downloads the inspection report for the date range as a PDF. */
@@ -761,6 +780,9 @@ export async function exportPdf(startDate: string, endDate: string, title: strin
   if (options.collectionIds?.length) params.set('collections', options.collectionIds.join(','))
   const sections = [options.checked && 'checked', options.open && 'open', options.repairs && 'repairs'].filter(Boolean)
   params.set('sections', sections.join(',') || 'checked')
+  if (options.columns?.length) params.set('columns', options.columns.join(','))
+  if (options.notes === false) params.set('notes', 'off')
+  if (options.signature === false) params.set('signature', 'off')
   return (await request(`/export/pdf?${params}`)).blob()
 }
 
@@ -817,6 +839,29 @@ export const getOrganization = (): Promise<OrganizationDetail> =>
 /** Changes name and theme color of the current organization. `color: ""` resets it. */
 export const updateOrganization = (input: { name: string; color: string }): Promise<void> =>
   api<void>('/organization', json('PATCH', input))
+
+/** The logo of the current organization as a PNG; null when it has none. */
+export async function getOrganizationLogo(): Promise<Blob | null> {
+  try {
+    return await (await request('/organization/logo')).blob()
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  }
+}
+
+/**
+ * Sets the logo the PDF reports print. Rejects with an ApiError 415 for
+ * files that are no PNG, JPEG or GIF, 413 above 2 MB. Admins.
+ */
+export async function uploadOrganizationLogo(logo: Blob): Promise<OrganizationLogo> {
+  const body = new FormData()
+  body.append('logo', logo, 'logo.png')
+  return (await (await request('/organization/logo', { method: 'PUT', body })).json()) as OrganizationLogo
+}
+
+/** Removes the logo of the PDF reports. Admins. */
+export const deleteOrganizationLogo = (): Promise<void> => api<void>('/organization/logo', { method: 'DELETE' })
 
 export const renameOrganization = (name: string): Promise<void> =>
   api<void>('/organization', json('PATCH', { name }))

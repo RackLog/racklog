@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ApiError, exportPdf, getStatistics } from '../../api'
+import { ApiError, DEFAULT_REPORT_COLUMNS, exportPdf, getStatistics, type ReportColumn } from '../../api'
 import { checkResultLabel, formatDate, REPAIR_LABEL, today } from '../../format'
 import { useCollections, useDebounced } from '../../hooks'
 import type { Statistics } from '../../types'
@@ -147,6 +147,60 @@ const shownLabels: { key: keyof Shown; label: string }[] = [
   { key: 'checks', label: 'Prüfungen' },
 ]
 
+/** How the PDF shows what it contains. */
+interface PdfChoice {
+  /** At least one, in the order of the table. */
+  columns: ReportColumn[]
+  /** The notes and replaced parts below the inspections. */
+  notes: boolean
+  /** The sign-offs of the inspections, else empty fields to sign by hand. */
+  signature: boolean
+}
+
+const PDF_KEY = 'racklog.report.pdf'
+const pdfDefault: PdfChoice = { columns: DEFAULT_REPORT_COLUMNS, notes: true, signature: true }
+
+const pdfColumns: { key: ReportColumn; label: string }[] = [
+  { key: 'tag', label: 'Tag-ID' },
+  { key: 'name', label: 'Name' },
+  { key: 'type', label: 'Typ' },
+  { key: 'date', label: 'Datum' },
+  { key: 'result', label: 'Ergebnis' },
+  { key: 'inspector', label: 'Prüfer/in' },
+]
+
+const sameColumns = (a: ReportColumn[], b: ReportColumn[]): boolean =>
+  a.length === b.length && a.every((key, i) => key === b[i])
+
+// Remembered on this device, like the parts of the page.
+function storedPdf(): PdfChoice {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PDF_KEY) ?? 'null') as Partial<PdfChoice> | null
+    if (!stored) return pdfDefault
+    const chosen = Array.isArray(stored.columns) ? stored.columns : []
+    const columns = pdfColumns.map((c) => c.key).filter((key) => chosen.includes(key))
+    return {
+      columns: columns.length > 0 ? columns : pdfDefault.columns,
+      notes: stored.notes !== false,
+      signature: stored.signature !== false,
+    }
+  } catch {
+    return pdfDefault
+  }
+}
+
+/** What the PDF does other than by default, as the end of a sentence; '' for nothing. */
+function pdfChanges(choice: PdfChoice): string {
+  const changes: string[] = []
+  if (!sameColumns(choice.columns, pdfDefault.columns)) {
+    changes.push(`Spalten: ${listing(pdfColumns.filter((c) => choice.columns.includes(c.key)).map((c) => c.label))}`)
+  }
+  if (!choice.notes) changes.push('ohne Notizen')
+  if (!choice.signature) changes.push('ohne Unterschrift')
+  const text = changes.join(', ')
+  return text && `${text[0].toUpperCase()}${text.slice(1)}.`
+}
+
 interface TypeRow {
   id: number
   name: string
@@ -181,6 +235,8 @@ export function Reports() {
   const [chosenTypes, setChosenTypes] = useState<number[]>([])
   const [typeDialog, setTypeDialog] = useState(false)
   const [shown, setShown] = useState<Shown>(storedShown)
+  const [pdfChoice, setPdfChoice] = useState<PdfChoice>(storedPdf)
+  const [pdfDialog, setPdfDialog] = useState(false)
   const collections = useCollections()
   // The collection the PDF is limited to; null for all gear.
   const [collectionId, setCollectionId] = useState<number | null>(null)
@@ -212,6 +268,16 @@ export function Reports() {
       cancelled = true
     }
   }, [settled.start, settled.end, key, valid, attempt])
+
+  function choosePdf(change: Partial<PdfChoice>) {
+    const next = { ...pdfChoice, ...change }
+    setPdfChoice(next)
+    try {
+      localStorage.setItem(PDF_KEY, JSON.stringify(next))
+    } catch {
+      // Storage is unavailable; the choice lasts until the page is left.
+    }
+  }
 
   function toggleShown(part: keyof Shown) {
     const next = { ...shown, [part]: !shown[part] }
@@ -304,6 +370,9 @@ export function Reports() {
         checked: pdfChecked,
         open: pdfOpen,
         repairs: pdfRepairs,
+        columns: sameColumns(pdfChoice.columns, pdfDefault.columns) ? undefined : pdfChoice.columns,
+        notes: pdfChoice.notes,
+        signature: pdfChoice.signature,
       })
       download(blob, `${name.replaceAll(/\s+/g, '-')}.pdf`)
       snackbar.show('PDF-Bericht heruntergeladen.')
@@ -448,10 +517,15 @@ export function Reports() {
             </Button>
           )}
         </form>
-        <p className="report-pdf-note">
-          Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}
-          {collectionName && `, nur Sammlung „${collectionName}“`}.
-        </p>
+        <div className="report-pdf-line">
+          <p className="report-pdf-note">
+            Im PDF: {pdfContent}, {typeIds.length === 0 ? 'alle Typen' : typeLabel}
+            {collectionName && `, nur Sammlung „${collectionName}“`}.{pdfChanges(pdfChoice) && ` ${pdfChanges(pdfChoice)}`}
+          </p>
+          <Button variant="text" size="sm" icon="tune" aria-haspopup="dialog" onClick={() => setPdfDialog(true)}>
+            PDF-Optionen
+          </Button>
+        </div>
         {pdfError && <Notice variant="error">{pdfError}</Notice>}
       </div>
 
@@ -484,6 +558,68 @@ export function Reports() {
             </li>
           ))}
         </ul>
+      </Modal>
+
+      <Modal
+        open={pdfDialog}
+        title="PDF-Optionen"
+        onClose={() => setPdfDialog(false)}
+        footer={
+          <>
+            <Button
+              variant="text"
+              disabled={
+                sameColumns(pdfChoice.columns, pdfDefault.columns) && pdfChoice.notes && pdfChoice.signature
+              }
+              onClick={() => choosePdf(pdfDefault)}
+            >
+              Standard
+            </Button>
+            <Button onClick={() => setPdfDialog(false)}>Fertig</Button>
+          </>
+        }
+      >
+        <div className="stack">
+          <fieldset className="report-pdf-columns">
+            <legend className="field-label">Spalten der Prüfungen</legend>
+            {pdfColumns.map((column) => {
+              const checked = pdfChoice.columns.includes(column.key)
+              return (
+                <Checkbox
+                  key={column.key}
+                  label={column.label}
+                  checked={checked}
+                  // The table keeps at least one column.
+                  disabled={checked && pdfChoice.columns.length === 1}
+                  onChange={(on) =>
+                    choosePdf({
+                      columns: pdfColumns
+                        .map((c) => c.key)
+                        .filter((key) => (key === column.key ? on : pdfChoice.columns.includes(key))),
+                    })
+                  }
+                />
+              )
+            })}
+          </fieldset>
+          <p className="field-note">Tag-ID, Name und Typ gelten auch für offene Teile und Instandsetzungen.</p>
+          <Checkbox
+            label="Notizen der Prüfungen"
+            checked={pdfChoice.notes}
+            onChange={(notes) => choosePdf({ notes })}
+          />
+          <div>
+            <Checkbox
+              label="Unterschrift"
+              checked={pdfChoice.signature}
+              onChange={(signature) => choosePdf({ signature })}
+            />
+            <p className="field-note">
+              Sind die Prüfungen abgenommen, stehen Name, Qualifikation, Datum und Unterschrift der Abnahme im PDF,
+              sonst leere Felder zum Unterschreiben.
+            </p>
+          </div>
+        </div>
       </Modal>
 
       {signOffOpen && (

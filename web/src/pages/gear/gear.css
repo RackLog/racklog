@@ -1438,6 +1438,33 @@ body:has(.app-phone .gear-pick-bar) {
   color: var(--md-warning);
 }
 
+/* The note says what the PDF holds; its options sit at the end of the line. */
+.report-pdf-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.report-pdf-line > .report-pdf-note {
+  flex: 1 1 14rem;
+}
+
+.report-pdf-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-pdf-columns > legend {
+  margin-block-end: 4px;
+  padding: 0;
+}
+
 .report-pdf-note,
 .report-done {
   margin: 0;

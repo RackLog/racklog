@@ -118,6 +118,12 @@ func GetOrganization(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		org.Stats = *stats[org.ID]
 
+		org.Logo, err = organizationLogoInfo(r.Context(), db, org.ID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
 		rows, err := db.QueryContext(r.Context(),
 			`SELECT c.id, c.date, c.result, m.id, COALESCE(NULLIF(m.alt_name, ''), m.tag_id, mt.name, ''), COALESCE(m.tag_id, ''), COALESCE(u.name, ''), c.repair
 			 FROM checks c

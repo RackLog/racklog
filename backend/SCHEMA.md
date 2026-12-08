@@ -37,6 +37,18 @@ Deleting an organization (owners only, `DELETE /organization`) removes it with
 all its gear, inspections, groups, types, invitations and memberships in one
 transaction.
 
+### `organization_logos`
+The logo an organization prints in the header of its PDF reports and
+sign-offs, at most 35 × 16 mm. At most one per organization. Kept in the
+database, like the photos, so that the backup has it.
+
+- `organization_id` INTEGER PRIMARY KEY → `organizations(id)` ON DELETE CASCADE
+- `data` BYTEA, always a PNG of 8 bits per channel: the API reads PNG, JPEG
+  and GIF up to 2 MB and 2000 pixels a side and writes them anew, because the
+  PDF library reads neither 16-bit nor interlaced PNGs
+- `width`, `height` INTEGER, in pixels
+- `updated_by` → `users(id)` ON DELETE SET NULL, `updated_at` TIMESTAMPTZ
+
 ### `memberships`
 Gives a user a role in an organization. A user can be in several.
 
@@ -212,6 +224,12 @@ still reads after gear or inspections were deleted.
 - `tag_id`, `alt_name`, `material_type`, `check_date`, `result`, `repair`,
   `checked_by_name`: copied from the inspection and its gear
 - `position` INTEGER, by type name, then tag, then name
+
+The PDF report prints, for its "Geprüft" table, the signed sign-offs whose
+items point at exactly the inspections in that table (`check_id`), for each
+inspection the newest. A sign-off never stands for an inspection it does not
+cover: a newer inspection of the same piece needs a sign-off of its own, and
+until it has one the report keeps empty fields to sign for it.
 
 ## Upgrading from older versions
 

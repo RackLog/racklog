@@ -200,6 +200,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 
 			// Every member, including viewers: read everything.
 			r.Get("/organization", handlers.GetOrganization(getDB))
+			r.Get("/organization/logo", handlers.GetOrganizationLogo(getDB))
 			r.Get("/material-types", handlers.GetMaterialTypes(getDB))
 			r.Get("/catalog", handlers.GetCatalog())
 			r.Get("/materials", handlers.SearchMaterials(getDB))
@@ -261,6 +262,8 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 				r.Post("/import/scannable", handlers.ImportScannable(getDB))
 
 				r.Patch("/organization", handlers.UpdateOrganization(getDB))
+				r.Put("/organization/logo", handlers.PutOrganizationLogo(getDB))
+				r.Delete("/organization/logo", handlers.DeleteOrganizationLogo(getDB))
 				r.Get("/members", handlers.ListMembers(getDB))
 				r.Patch("/members/{userID}", handlers.UpdateMember(getDB))
 				r.Get("/invitations", handlers.ListInvitations(getDB))

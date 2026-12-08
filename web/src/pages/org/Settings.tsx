@@ -1,17 +1,22 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   ApiError,
   deleteOrganization,
+  deleteOrganizationLogo,
   getOrganization,
+  getOrganizationLogo,
   listMembers,
   updateOrganization,
+  uploadOrganizationLogo,
 } from '../../api'
+import { shrinkLogo } from '../../photos/shrink'
 import { navigate } from '../../route'
 import { useSession } from '../../session'
 import type { Member, OrgStats } from '../../types'
 import {
   applyTheme,
   Button,
+  buttonClass,
   Card,
   ColorPicker,
   Icon,
@@ -28,7 +33,8 @@ import './org.css'
 
 /**
  * Organization settings for admins: name and theme color with a live
- * preview, and for owners the deletion of the whole organization.
+ * preview, the logo of the PDF reports, and for owners the deletion of the
+ * whole organization.
  */
 export function Settings() {
   const { can } = useSession()
@@ -37,8 +43,105 @@ export function Settings() {
     <>
       <PageHeader title="Einstellungen" />
       <GeneralSettings />
+      <LogoSettings />
       {can('owner') ? <DangerZone /> : <OwnersOnly />}
     </>
+  )
+}
+
+/** The logo as an object URL, null when there is none. */
+async function loadLogo(): Promise<string | null> {
+  const logo = await getOrganizationLogo()
+  return logo ? URL.createObjectURL(logo) : null
+}
+
+/**
+ * The logo in the header of the PDF reports. A picked image is scaled down
+ * on the device and saved at once.
+ */
+function LogoSettings() {
+  const snackbar = useSnackbar()
+  const { data: loaded, failed, retry } = useLoad(loadLogo)
+  // What was saved here since; undefined until then.
+  const [saved, setSaved] = useState<string | null | undefined>(undefined)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // The object URLs are not revoked: a logo is small, and few are picked.
+  const url = saved !== undefined ? saved : loaded
+
+  async function pick(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // The same file again is a change too.
+    event.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try {
+      let logo: Blob
+      try {
+        logo = await shrinkLogo(file)
+      } catch {
+        setError('Das Bild konnte nicht gelesen werden.')
+        return
+      }
+      await uploadOrganizationLogo(logo)
+      setSaved(URL.createObjectURL(logo))
+      snackbar.show('Logo gespeichert.')
+    } catch (err) {
+      setError(
+        err instanceof ApiError && (err.status === 413 || err.status === 415 || err.status === 400)
+          ? 'Dieses Bild passt nicht als Logo. Versuche ein PNG oder JPEG.'
+          : 'Das Logo konnte nicht gespeichert werden.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove() {
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteOrganizationLogo()
+      setSaved(null)
+      snackbar.show('Logo entfernt.')
+    } catch {
+      setError('Das Logo konnte nicht entfernt werden.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card title="Logo" subtitle="Steht oben links auf den PDF-Berichten und Abnahmen.">
+      <div className="settings-logo">
+        {url === undefined && !failed ? (
+          <Skeleton shape="rect" width={140} height={64} />
+        ) : url ? (
+          <img className="settings-logo-image" src={url} alt="Logo der Organisation" />
+        ) : (
+          <span className="settings-logo-empty">{failed ? 'Logo nicht geladen' : 'Kein Logo'}</span>
+        )}
+        <div className="actions">
+          <label className={`${buttonClass('tonal', 'md')}${busy ? ' is-busy' : ''}`}>
+            {busy ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="image" size={20} />}
+            <span className="btn-label">{url ? 'Anderes Logo' : 'Logo wählen'}</span>
+            <input className="visually-hidden" type="file" accept="image/*" onChange={pick} disabled={busy} />
+          </label>
+          {url && (
+            <Button variant="text" icon="delete" onClick={remove} disabled={busy}>
+              Entfernen
+            </Button>
+          )}
+          {failed && saved === undefined && (
+            <Button variant="text" icon="refresh" onClick={retry}>
+              Erneut laden
+            </Button>
+          )}
+        </div>
+      </div>
+      {error && <Notice variant="error">{error}</Notice>}
+    </Card>
   )
 }
 
