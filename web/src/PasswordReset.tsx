@@ -57,11 +57,12 @@ export function PasswordReset({ token, onDone }: { token: string; onDone: () => 
 
   return (
     <main className="login password-reset">
-      <section className="login-hero" aria-hidden="true">
+      <section className="login-hero login-hero-alone" aria-hidden="true">
         <span className="login-mark">
           <Icon name="racklog" size={44} />
         </span>
         <p className="login-brand">RackLog</p>
+        <p className="login-tagline">PSA erfassen, prüfen und dokumentieren</p>
       </section>
 
       <section className="login-panel">

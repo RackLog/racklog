@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { getImprint } from '../api'
+import { link } from '../route'
 import { Icon, type IconName } from '../ui'
 import './landing.css'
 
@@ -43,6 +46,15 @@ function GitHubMark() {
  * login form on wide screens and below it on phones.
  */
 export function LandingInfo() {
+  const [hasImprint, setHasImprint] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    getImprint().then((text) => !cancelled && setHasImprint(!!text))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   return (
     <section className="landing-info" aria-labelledby="landing-info-title">
       <h2 id="landing-info-title" className="landing-title">
@@ -105,6 +117,12 @@ export function LandingInfo() {
           Lizenz
           <Icon name="open-in-new" size={16} />
         </a>
+        {hasImprint && (
+          <a className="landing-link" href={link('/impressum')}>
+            <Icon name="info" size={20} />
+            Impressum
+          </a>
+        )}
       </nav>
     </section>
   )

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { forgetSession, logout, restoreSession, setSessionLostHandler } from './api'
 import { Home } from './Home'
+import { Imprint } from './landing/Imprint'
 import { Login } from './Login'
 import { PasswordReset } from './PasswordReset'
 import { match, navigate, useRoute } from './route'
@@ -59,6 +60,8 @@ export default function App() {
         onCancel={needsServer() ? undefined : () => setStatus('signedOut')}
       />
     )
+  } else if (route === '/impressum') {
+    content = <Imprint onDone={() => navigate('/')} />
   } else if (passwordToken) {
     content = <PasswordReset token={passwordToken} onDone={() => navigate('/', { replace: true })} />
   } else if (status === 'checking') {

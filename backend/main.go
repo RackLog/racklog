@@ -125,6 +125,7 @@ func newRouter(getDB func() *sql.DB) *chi.Mux {
 		// Public: no login needed. Each client address gets a limited number
 		// of attempts, see handlers/ratelimit.go.
 		r.Get("/config", handlers.GetConfig())
+		r.With(handlers.RateLimit(60, time.Minute)).Get("/imprint", handlers.GetImprint(getDB))
 		r.Group(func(r chi.Router) {
 			r.Use(handlers.RateLimit(20, time.Minute))
 			r.Post("/login", handlers.Login(getDB))

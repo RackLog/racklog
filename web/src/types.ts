@@ -78,6 +78,8 @@ export interface Me {
   admin_level: AdminLevel
   /** A notice of the instance admins shown to everyone as a banner; '' for none. */
   instance_notice: string
+  /** Whether the installation has an Impressum, see getImprint. */
+  has_imprint: boolean
 }
 
 /** A user as seen by the admins of an organization. */
@@ -499,6 +501,8 @@ export interface InstanceSettings {
   default_can_create_organizations: boolean
   default_max_organizations: number | null
   notice: string
+  /** The Impressum of whoever runs the installation, public; '' for none. */
+  imprint: string
 }
 
 export interface InstanceCounts {

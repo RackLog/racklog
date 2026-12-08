@@ -1,5 +1,5 @@
 import { link } from '../route'
-import { useSession } from '../session'
+import { useAccount, useSession } from '../session'
 import { Icon, Modal } from '../ui'
 import { allowed, DESTINATIONS, MORE_SECTIONS, type Section } from './destinations'
 
@@ -12,6 +12,7 @@ export interface MoreSheetProps {
 /** The destinations that do not fit into the phone's navigation bar. */
 export function MoreSheet({ open, current, onClose }: MoreSheetProps) {
   const { organization, path, can } = useSession()
+  const { me } = useAccount()
   const sections = MORE_SECTIONS.filter((s) => allowed(s, organization.role))
 
   return (
@@ -56,6 +57,13 @@ export function MoreSheet({ open, current, onClose }: MoreSheetProps) {
           <span>Mein Konto</span>
           <Icon name="chevron-right" />
         </a>
+        {me.has_imprint && (
+          <a className="more-link" href={link('/impressum')} onClick={onClose}>
+            <Icon name="info" />
+            <span>Impressum</span>
+            <Icon name="chevron-right" />
+          </a>
+        )}
       </nav>
     </Modal>
   )

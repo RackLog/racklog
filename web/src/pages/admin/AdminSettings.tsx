@@ -42,8 +42,8 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
       setSaved(result)
       setS(result)
       snackbar.show('Einstellungen gespeichert.')
-      // The notice is part of /me and shown as a banner.
-      if (result.notice !== saved.notice) await reload()
+      // The notice and whether there is an Impressum are part of /me.
+      if (result.notice !== saved.notice || !result.imprint !== !saved.imprint) await reload()
     } catch (err) {
       setError(explainAdminError(err, 'Die Einstellungen konnten nicht gespeichert werden.'))
     } finally {
@@ -102,6 +102,22 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
             maxLength={500}
             value={s.notice}
             onChange={(e) => setS({ ...s, notice: e.target.value })}
+          />
+        </div>
+      </Card>
+      <Card title="Impressum">
+        <div className="admin-detail">
+          <label className="admin-muted" htmlFor="admin-imprint">
+            Für alle lesbar, auch ohne Anmeldung, unter #/impressum. Verlinkt auf der Startseite und im
+            Kontomenü. Web- und E-Mail-Adressen werden zu Links. Leer lassen, wenn es kein Impressum gibt.
+          </label>
+          <textarea
+            id="admin-imprint"
+            className="admin-textarea"
+            rows={8}
+            maxLength={5000}
+            value={s.imprint}
+            onChange={(e) => setS({ ...s, imprint: e.target.value })}
           />
         </div>
       </Card>

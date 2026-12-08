@@ -592,6 +592,8 @@ func Me(getDB func() *sql.DB) http.HandlerFunc {
 			"admin_level": adminLevel(user.IsInstanceAdmin, user.IsUserManager),
 			// A banner for everyone, empty for none.
 			"instance_notice": settings.Notice,
+			// Whether the installation has a legal notice (GET /imprint).
+			"has_imprint": settings.Imprint != "",
 		})
 	}
 }

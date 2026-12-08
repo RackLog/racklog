@@ -196,6 +196,19 @@ export async function registrationEnabled(): Promise<boolean> {
   }
 }
 
+/**
+ * The Impressum of the installation, also without signing in. '' when there
+ * is none, null when it could not be loaded.
+ */
+export async function getImprint(): Promise<string | null> {
+  try {
+    const res = await fetch(apiUrl('/imprint'))
+    return res.ok ? ((await res.json()) as { imprint: string }).imprint : null
+  } catch {
+    return null
+  }
+}
+
 /** What an invitation link is for, or null if it is no longer valid. */
 export async function lookupInvitation(token: string): Promise<InvitationInfo | null> {
   const res = await fetch(apiUrl(`/invitations/lookup?token=${encodeURIComponent(token)}`))

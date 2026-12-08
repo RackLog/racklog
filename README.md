@@ -80,8 +80,9 @@ are two levels:
 - **Instance admins** (`is_instance_admin`) can also hand out both admin
   rights, delete users and organizations, appoint owners and change the
   settings: open registration, who may create organizations (everyone, users
-  with the right, admins only), the defaults for new users and a notice shown
-  to everyone.
+  with the right, admins only), the defaults for new users, a notice shown
+  to everyone and the Impressum. The Impressum is public at `#/impressum`
+  and linked from the landing page and the account menu once it is set.
 
 Admins see key numbers of organizations only, never gear or inspections, and
 do not join organizations on their own. The last instance admin cannot lose

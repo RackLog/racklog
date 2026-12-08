@@ -84,3 +84,37 @@ test('a password link sets a new password', async ({ page }) => {
   await page.getByRole('button', { name: 'Passwort speichern' }).click()
   await expect(page.getByRole('heading', { name: 'Passwort gespeichert' })).toBeVisible()
 })
+
+test('the Impressum is linked from the landing page and readable without signing in', async ({ page }) => {
+  // The text comes from the admin area; answered here so the test does not
+  // change the settings of the installation.
+  const text = 'Kletterverein Test e. V.\nMusterweg 1, 12345 Musterstadt\nkontakt@example.test\nhttps://example.test'
+  await page.route('**/api/imprint', (route) => route.fulfill({ json: { imprint: text } }))
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Impressum' }).click()
+  await expect(page.getByRole('heading', { name: 'Impressum' })).toBeVisible()
+  await expect(page.getByText('Musterweg 1, 12345 Musterstadt')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'kontakt@example.test' })).toHaveAttribute('href', 'mailto:kontakt@example.test')
+  await expect(page.getByRole('link', { name: 'https://example.test' })).toHaveAttribute('target', '_blank')
+  // Below it, the same on every installation: who develops RackLog.
+  const about = page.getByRole('region', { name: 'Über RackLog' })
+  await expect(about).toContainText('Mark Nilges (NitroTech)')
+  await expect(about.getByRole('link', { name: 'Quellcode auf GitHub' })).toHaveAttribute('href', 'https://github.com/RackLog/racklog')
+  await page.getByRole('button', { name: 'Zurück zu RackLog' }).click()
+  await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+})
+
+test('an Impressum that cannot be loaded is not passed off as missing', async ({ page }) => {
+  await page.route('**/api/imprint', (route) => route.fulfill({ status: 429, body: 'too many requests' }))
+  await page.goto('/#/impressum')
+  await expect(page.getByText('Das Impressum konnte nicht geladen werden.', { exact: false })).toBeVisible()
+  await expect(page.getByText('kein Impressum hinterlegt', { exact: false })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Über RackLog' })).toBeVisible()
+})
+
+test('without an Impressum there is no link', async ({ page }) => {
+  await page.route('**/api/imprint', (route) => route.fulfill({ json: { imprint: '' } }))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Impressum' })).toHaveCount(0)
+})

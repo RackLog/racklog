@@ -46,6 +46,9 @@ export function AccountMenu() {
               },
             ]
           : []),
+        ...(me.has_imprint
+          ? [{ key: 'imprint', label: 'Impressum', icon: 'info' as const, href: link('/impressum') }]
+          : []),
         'divider',
         { key: 'logout', label: 'Abmelden', icon: 'logout', onSelect: signOut },
       ]}

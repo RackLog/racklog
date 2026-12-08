@@ -45,4 +45,5 @@ type UpdateInstanceSettingsRequest struct {
 	DefaultCanCreateOrganizations bool   `json:"default_can_create_organizations"`
 	DefaultMaxOrganizations       *int   `json:"default_max_organizations" validate:"omitempty,min=0,max=10000"`
 	Notice                        string `json:"notice" validate:"max=500"`
+	Imprint                       string `json:"imprint" validate:"max=5000"`
 }

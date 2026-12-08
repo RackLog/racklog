@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"sync/atomic"
@@ -55,9 +56,9 @@ func loadSettings(ctx context.Context, q queryer) (models.InstanceSettings, erro
 	var s models.InstanceSettings
 	var max sql.NullInt64
 	err := q.QueryRowContext(ctx,
-		`SELECT registration_open, organization_creation, default_can_create_organizations, default_max_organizations, notice
+		`SELECT registration_open, organization_creation, default_can_create_organizations, default_max_organizations, notice, imprint
 		 FROM instance_settings WHERE id = 1`,
-	).Scan(&s.RegistrationOpen, &s.OrganizationCreation, &s.DefaultCanCreateOrganizations, &max, &s.Notice)
+	).Scan(&s.RegistrationOpen, &s.OrganizationCreation, &s.DefaultCanCreateOrganizations, &max, &s.Notice, &s.Imprint)
 	if err != nil {
 		return s, err
 	}
@@ -190,9 +191,10 @@ func AdminUpdateSettings(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		if _, err := tx.ExecContext(r.Context(),
 			`UPDATE instance_settings SET registration_open = $1, organization_creation = $2,
-			        default_can_create_organizations = $3, default_max_organizations = $4, notice = $5, updated_at = NOW()
+			        default_can_create_organizations = $3, default_max_organizations = $4, notice = $5, imprint = $6, updated_at = NOW()
 			 WHERE id = 1`,
-			open, req.OrganizationCreation, req.DefaultCanCreateOrganizations, req.DefaultMaxOrganizations, strings.TrimSpace(req.Notice),
+			open, req.OrganizationCreation, req.DefaultCanCreateOrganizations, req.DefaultMaxOrganizations,
+			strings.TrimSpace(req.Notice), strings.TrimSpace(req.Imprint),
 		); err != nil {
 			serverError(w, r, err)
 			return
@@ -212,5 +214,19 @@ func AdminUpdateSettings(getDB func() *sql.DB) http.HandlerFunc {
 			return
 		}
 		writeJSON(w, http.StatusOK, after)
+	}
+}
+
+// GetImprint returns the legal notice (Impressum) of the installation. It is
+// public: visitors who are not signed in must be able to read it.
+func GetImprint(getDB func() *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var imprint string
+		err := getDB().QueryRowContext(r.Context(), `SELECT imprint FROM instance_settings WHERE id = 1`).Scan(&imprint)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			serverError(w, r, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"imprint": imprint})
 	}
 }

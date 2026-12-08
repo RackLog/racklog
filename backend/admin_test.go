@@ -27,6 +27,7 @@ type meResponse struct {
 	CanCreateOrganization bool                      `json:"can_create_organization"`
 	AdminLevel            string                    `json:"admin_level"`
 	InstanceNotice        string                    `json:"instance_notice"`
+	HasImprint            bool                      `json:"has_imprint"`
 }
 
 func meOf(t *testing.T, token string) meResponse {
@@ -64,19 +65,19 @@ func newAdmin(t *testing.T, prefix string) (token string, userID int) {
 func keepSettings(t *testing.T) {
 	t.Helper()
 	var open, defaultCan bool
-	var creation, notice string
+	var creation, notice, imprint string
 	var max sql.NullInt64
 	// Make sure the row exists.
 	send(http.MethodGet, "/config", "", 0, nil)
 	testDB.Exec(`INSERT INTO instance_settings (id, registration_open, organization_creation) VALUES (1, TRUE, 'everyone') ON CONFLICT DO NOTHING`)
-	err := testDB.QueryRow(`SELECT registration_open, organization_creation, default_can_create_organizations, default_max_organizations, notice FROM instance_settings WHERE id = 1`).
-		Scan(&open, &creation, &defaultCan, &max, &notice)
+	err := testDB.QueryRow(`SELECT registration_open, organization_creation, default_can_create_organizations, default_max_organizations, notice, imprint FROM instance_settings WHERE id = 1`).
+		Scan(&open, &creation, &defaultCan, &max, &notice, &imprint)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
 		testDB.Exec(`UPDATE instance_settings SET registration_open = $1, organization_creation = $2, default_can_create_organizations = $3,
-			default_max_organizations = $4, notice = $5 WHERE id = 1`, open, creation, defaultCan, max, notice)
+			default_max_organizations = $4, notice = $5, imprint = $6 WHERE id = 1`, open, creation, defaultCan, max, notice, imprint)
 	})
 }
 
@@ -590,6 +591,41 @@ func TestInstanceSettings(t *testing.T) {
 	if len(events) != 1 || events[0].Action != models.AdminActionSettingsUpdate {
 		t.Errorf("settings change in the log: %+v", events)
 	}
+}
+
+// The Impressum is set in the admin area and readable without signing in.
+func TestImprint(t *testing.T) {
+	keepSettings(t)
+	adminToken, _ := newAdmin(t, "imprint-admin")
+	userToken, _, _, _ := newUser(t, "imprint-user")
+	settings := map[string]any{"organization_creation": "permitted", "imprint": ""}
+
+	var public map[string]string
+	wantStatus(t, "save without imprint", http.StatusOK, callAs(t, adminToken, 0, http.MethodPut, "/admin/settings", settings, nil))
+	wantStatus(t, "empty imprint", http.StatusOK, callAs(t, "", 0, http.MethodGet, "/imprint", nil, &public))
+	if public["imprint"] != "" || meOf(t, userToken).HasImprint {
+		t.Errorf("imprint without text: %v, has_imprint %v", public, meOf(t, userToken).HasImprint)
+	}
+
+	settings["imprint"] = "  Alpenverein Sektion Test\nMusterweg 1\n12345 Musterstadt  "
+	var got models.InstanceSettings
+	wantStatus(t, "save imprint", http.StatusOK, callAs(t, adminToken, 0, http.MethodPut, "/admin/settings", settings, &got))
+	want := "Alpenverein Sektion Test\nMusterweg 1\n12345 Musterstadt"
+	if got.Imprint != want {
+		t.Errorf("saved imprint: %q", got.Imprint)
+	}
+	wantStatus(t, "public imprint", http.StatusOK, callAs(t, "", 0, http.MethodGet, "/imprint", nil, &public))
+	if public["imprint"] != want {
+		t.Errorf("public imprint: %q", public["imprint"])
+	}
+	if !meOf(t, userToken).HasImprint {
+		t.Error("/me does not report the imprint")
+	}
+
+	// Only full instance admins change it.
+	wantStatus(t, "imprint by a user", http.StatusForbidden, send(http.MethodPut, "/admin/settings", userToken, 0, settings).Code)
+	settings["imprint"] = strings.Repeat("x", 5001)
+	wantStatus(t, "imprint too long", http.StatusBadRequest, send(http.MethodPut, "/admin/settings", adminToken, 0, settings).Code)
 }
 
 func TestAdminOverviewAndOrganizationDelete(t *testing.T) {

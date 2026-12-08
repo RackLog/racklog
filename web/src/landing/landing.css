@@ -126,3 +126,37 @@
     background: color-mix(in srgb, var(--md-on-primary-container) 8%, transparent);
   }
 }
+
+/* The Impressum page (Imprint.tsx): the operator's text with its line breaks. */
+.imprint-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font: var(--md-body-large);
+}
+
+.imprint-text a,
+.imprint-about a {
+  color: var(--md-primary);
+}
+
+/* Who develops RackLog: the same on every installation, set apart from the
+   operator's Impressum above it. */
+.imprint-about {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--md-outline-variant);
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.imprint-about h2 {
+  font: var(--md-title-small);
+  color: var(--md-on-surface);
+}
+
+.imprint-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}

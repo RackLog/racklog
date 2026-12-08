@@ -403,6 +403,9 @@ func Migrate(db *sql.DB) error {
 			notice TEXT NOT NULL DEFAULT '',
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);`,
+		// The legal notice (Impressum) of whoever runs the installation,
+		// shown to everyone, also without signing in. Empty for none.
+		`ALTER TABLE instance_settings ADD COLUMN IF NOT EXISTS imprint TEXT NOT NULL DEFAULT '';`,
 
 		// A link that lets exactly one person register on the installation,
 		// without joining an organization. Only a hash of the token is stored.

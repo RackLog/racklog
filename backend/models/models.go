@@ -384,6 +384,9 @@ type InstanceSettings struct {
 	DefaultMaxOrganizations       *int   `json:"default_max_organizations"`
 	// Notice is shown to every signed-in user as a banner. Empty for none.
 	Notice string `json:"notice"`
+	// Imprint is the legal notice (Impressum) of whoever runs the
+	// installation. Public, also without signing in. Empty for none.
+	Imprint string `json:"imprint"`
 }
 
 // InstanceCounts are totals across the installation.
