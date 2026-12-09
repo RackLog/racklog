@@ -62,6 +62,9 @@ export function gearLifespan(
 export const lifespanWarns = (end: Date | null): end is Date =>
   end !== null && daysFromToday(end) < LIFESPAN_WARN_DAYS
 
+/** Whether text is a month "YYYY-MM", as the API takes it. */
+export const isMonth = (text: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(text)
+
 /** "März 2030". */
 const monthYear = (date: Date): string => date.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
 

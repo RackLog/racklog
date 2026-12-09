@@ -12,6 +12,7 @@ import { Button, buttonClass, Chip, Icon, IconButton, Modal, Notice, Skeleton, T
 import { loadGroupMates, recordChecks, targetOf } from './groupCheck'
 import { complete, describeOutcome, recorded, type GroupMate, type RecordOutcome, type RecordTarget } from './groupText'
 import { GroupDialog } from './GroupDialog'
+import { isMonth } from './lifespan'
 import { pieces } from './util'
 import './checkParts.css'
 
@@ -104,6 +105,8 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
   const [picked, setPicked] = useState<number[]>([])
   // Production months of the new parts, by part ID; optional.
   const [partDates, setPartDates] = useState<Record<number, string>>({})
+  // Set by a save stopped by a month that is no month.
+  const [badMonths, setBadMonths] = useState(false)
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const [date, setDate] = useState(today())
   const [editDate, setEditDate] = useState(false)
@@ -155,6 +158,13 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
     if (!result) {
       setMissingChoice(true)
       choiceRefs.current[0]?.focus()
+      return
+    }
+    // Where the browser has no month picker, a month is typed as text.
+    const typedWrong = replaced.find((p) => partDates[p.id] && !isMonth(partDates[p.id]))
+    if (typedWrong) {
+      setBadMonths(true)
+      document.getElementById(`${formId}-month-${typedWrong.id}`)?.focus()
       return
     }
     if (repair && !note.trim() && replaced.length === 0) {
@@ -423,11 +433,21 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
             {replaced.map((part) => (
               <TextField
                 key={part.id}
+                id={`${formId}-month-${part.id}`}
                 label={part.name}
                 type="month"
+                placeholder="JJJJ-MM"
                 max={date.slice(0, 7)}
                 value={partDates[part.id] ?? ''}
-                onChange={(month) => setPartDates((now) => ({ ...now, [part.id]: month }))}
+                onChange={(month) => {
+                  setPartDates((now) => ({ ...now, [part.id]: month }))
+                  setBadMonths(false)
+                }}
+                error={
+                  badMonths && partDates[part.id] && !isMonth(partDates[part.id])
+                    ? 'Monat als JJJJ-MM, z. B. 2025-03'
+                    : undefined
+                }
               />
             ))}
           </fieldset>

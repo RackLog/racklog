@@ -10,6 +10,8 @@ interface PartsSummaryProps {
   checks: Check[]
   /** The gear's production month, which a part never replaced shares. */
   productionDate: string
+  /** False when only waiting inspections are known: then no lifespans, as any part could have been replaced. */
+  historyKnown: boolean
 }
 
 /**
@@ -17,10 +19,10 @@ interface PartsSummaryProps {
  * how often, its lifespan if it has one, and the number of repairs. Nothing
  * when neither the type nor the history names a part.
  */
-export function PartsSummary({ type, checks, productionDate }: PartsSummaryProps) {
+export function PartsSummary({ type, checks, productionDate, historyKnown }: PartsSummaryProps) {
   const records = partRecords(type, checks)
   if (records.length === 0) return null
-  const lifespans = new Map(partLifespans(records, productionDate).map((l) => [l.record, l]))
+  const lifespans = new Map(historyKnown ? partLifespans(records, productionDate).map((l) => [l.record, l]) : [])
   const repairs = checks.filter((c) => c.repair).length
   return (
     <section className="gear-section" aria-labelledby="gear-parts-title">

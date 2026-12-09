@@ -243,3 +243,64 @@ test('a type counts its lifespan from the first use, and gear records it', async
     `Erstbenutzung${shown}`,
   )
 })
+
+test('a month typed as text must be a month before the repair is saved', async ({ page, request }) => {
+  const account = await createAccount(request)
+  const type = await api<TypeWithParts>(request, account, 'POST', '/material-types', {
+    name: unique('Sicherungsgerät'),
+    check_interval_days: 365,
+    parts: [{ name: 'Seil' }],
+  })
+  const gear = await createGear(request, account, type.id)
+  await signIn(page, account)
+  await page.goto(gearPage(account, gear))
+  await page.getByRole('button', { name: 'Prüfung erfassen' }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Prüfung erfassen' })
+  await dialog.getByRole('radio', { name: 'Instand gesetzt' }).click()
+  await dialog.getByRole('group', { name: 'Was wurde getauscht?' }).getByRole('button', { name: 'Seil' }).click()
+
+  // As in browsers without a month picker, which show a plain text field.
+  await dialog.getByLabel('Seil').evaluate((input: HTMLInputElement) => {
+    input.type = 'text'
+  })
+  await dialog.getByLabel('Seil').fill('03/2025')
+  await dialog.getByRole('button', { name: 'Instandsetzung speichern' }).click()
+  await expect(dialog.getByText('Monat als JJJJ-MM, z. B. 2025-03')).toBeVisible()
+  await expect(dialog.getByLabel('Seil')).toBeFocused()
+  expect((await getGear(request, account, gear.id)).checks).toHaveLength(1)
+
+  await dialog.getByLabel('Seil').fill('2025-03')
+  await expect(dialog.getByText('Monat als JJJJ-MM, z. B. 2025-03')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Instandsetzung speichern' }).click()
+  await expect(page.getByText('Instandsetzung gespeichert')).toBeVisible()
+  expect(await latestReplaced(request, account, gear)).toEqual([
+    { part_id: partId(type, 'Seil'), name: 'Seil', production_date: '2025-03' },
+  ])
+})
+
+test('without its history offline, the gear page claims nothing about its parts', async ({ page, context, request }) => {
+  const account = await createAccount(request)
+  const type = await api<TypeWithParts>(request, account, 'POST', '/material-types', {
+    name: unique('Sicherungsgerät'),
+    check_interval_days: 365,
+    parts: [{ name: 'Seil', lifespan_years: 3 }],
+  })
+  // The original rope ran out long ago, but it was replaced last month.
+  const gear = await createGear(request, account, type.id)
+  await api(request, account, 'PUT', `/materials/${gear.id}`, { material_type_id: type.id, production_date: monthFromNow(-48) })
+  await api(request, account, 'POST', `/materials/${gear.id}/checks`, {
+    result: 'Passed',
+    repair: true,
+    parts: [partId(type, 'Seil')],
+    part_production_dates: [monthFromNow(-1)],
+  })
+
+  await signIn(page, account)
+  await page.goto(`/#/o/${account.organization}/material`)
+  await waitUntilReadyForOffline(page, account, 1)
+  await goOffline(context, page)
+  // Never opened with a connection: only the list row is on the device.
+  await page.goto(gearPage(account, gear))
+  await expect(page.getByText('Ohne Verbindung ist von diesem Material nur der Listeneintrag')).toBeVisible()
+  await expect(page.locator('.gear-status-warning')).toHaveCount(0)
+})

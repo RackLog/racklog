@@ -517,6 +517,9 @@ export function newClientId(): string {
 /** How long a new inspection waits for the server before it is kept for later. */
 const CHECK_TIMEOUT_MS = 8000
 
+/** A production month as the server takes it, "YYYY-MM". */
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+
 export interface CheckContext {
   /** Shown in the list of inspections that wait for a connection. */
   materialName: string
@@ -555,8 +558,9 @@ export async function addCheck(
     // Parts only go with a repair; the server turns them down otherwise.
     ...(input.repair && input.parts?.length
       ? {
+          // A month the server would turn down would keep the repair from ever arriving.
           parts: input.parts.map(({ id, name, production_date }) =>
-            production_date ? { id, name, production_date } : { id, name },
+            production_date && MONTH.test(production_date) ? { id, name, production_date } : { id, name },
           ),
         }
       : {}),

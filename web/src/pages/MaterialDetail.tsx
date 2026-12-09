@@ -268,7 +268,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   const checks = newestFirst(material.checks ?? [])
   const latest = checks[0] as Check | undefined
   const lifespan = gearLifespan(material, type)
-  const partLives = partLifespans(partRecords(type, checks), material.production_date)
+  // Without the history every part would look like the original one.
+  const partLives = material.history_missing ? [] : partLifespans(partRecords(type, checks), material.production_date)
   const status = gearStatus(material, type, latest?.result)
   const linked = material.linked_materials ?? []
   const groupId = material.group_id ?? linked[0]?.group_id
@@ -400,7 +401,12 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
       </section>
 
       {(!material.history_missing || checks.length > 0) && (
-        <PartsSummary type={type} checks={checks} productionDate={material.production_date} />
+        <PartsSummary
+          type={type}
+          checks={checks}
+          productionDate={material.production_date}
+          historyKnown={!material.history_missing}
+        />
       )}
 
       {linked.length > 0 && (
