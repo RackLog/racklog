@@ -21,6 +21,7 @@ import {
 } from '../../ui'
 import { GearLine, LoadFailed, StateWord } from './bits'
 import { joinParts } from './joinParts'
+import { replacedLine } from './lifespan'
 import { ReportRepairs } from './ReportRepairs'
 import { SignOffDialog } from './SignOffDialog'
 import { SignOffList } from './SignOffList'
@@ -846,7 +847,7 @@ export function Reports() {
                               </span>
                             ) : null,
                           )}
-                          note={[check.repair && check.parts?.length ? `Getauscht: ${check.parts.join(', ')}` : '', check.note]
+                          note={[replacedLine(check), check.note]
                             .filter(Boolean)
                             .join('\n')}
                         />

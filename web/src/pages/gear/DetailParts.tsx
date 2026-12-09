@@ -11,6 +11,7 @@ import type { Check, CheckPhoto, MaterialType } from '../../types'
 import { Button, ConfirmDialog, Icon, useSnackbar } from '../../ui'
 import { ExternalLink, GearLine, StateWord } from './bits'
 import { joinParts } from './joinParts'
+import { replacedLine } from './lifespan'
 import { intervalLabel } from './status'
 import { formatDateTime, splitStandards } from './util'
 import './signOffs.css'
@@ -40,7 +41,11 @@ export function ProductFacts({ type }: { type: MaterialType }) {
         </Fact>
       )}
       <Fact label="Intervall">{intervalLabel(type.check_interval_days)}</Fact>
-      {Boolean(type.lifespan_years) && <Fact label="Lebensdauer">{type.lifespan_years} Jahre ab Herstellung</Fact>}
+      {Boolean(type.lifespan_years) && (
+        <Fact label="Lebensdauer">
+          {type.lifespan_years} Jahre ab {type.lifespan_from === 'first_use' ? 'Erstbenutzung' : 'Herstellung'}
+        </Fact>
+      )}
       {type.category && <Fact label="Kategorie">{categoryLabel[type.category]}</Fact>}
       {type.material && <Fact label="Material">{gearMaterialLabel[type.material]}</Fact>}
       {type.weight_g !== undefined && type.weight_g > 0 && <Fact label="Gewicht">{number.format(type.weight_g)} g</Fact>}
@@ -198,7 +203,7 @@ export function CheckHistory({ checks }: { checks: Check[] }) {
                   </span>
                 ),
               )}
-              note={[check.repair && check.parts?.length ? `Getauscht: ${check.parts.join(', ')}` : '', check.note]
+              note={[replacedLine(check), check.note]
                 .filter(Boolean)
                 .join('\n')}
               action={

@@ -17,6 +17,13 @@ export function formatDate(iso: string | undefined): string {
   return Number.isNaN(date.getTime()) ? '–' : dateFormat.format(date)
 }
 
+/** A day "2024-04-15" becomes "15.04.2024", read as a local day, not as UTC midnight. */
+export function formatDay(day: string | undefined): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? '')
+  if (!match) return day || '–'
+  return dateFormat.format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+}
+
 /** "2024-03" becomes "März 2024". */
 export function formatMonth(yearMonth: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(yearMonth)

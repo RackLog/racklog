@@ -89,20 +89,23 @@ type SignOffSignRequest struct {
 // required; the rest describes the product and is usually copied from the
 // public catalog.
 type MaterialTypeRequest struct {
-	Name              string   `json:"name" validate:"required,min=2,max=100"`
-	CheckIntervalDays *int     `json:"check_interval_days" validate:"omitempty,min=1"`
-	Manufacturer      string   `json:"manufacturer" validate:"max=100"`
-	Model             string   `json:"model" validate:"max=100"`
-	PartNumber        string   `json:"part_number" validate:"max=100"`
-	Category          string   `json:"category" validate:"omitempty,oneof=harness helmet lanyard fall_arrester rope sling connector descender ascender belay_device auto_belay pulley anchor rescue via_ferrata other"`
-	Standards         string   `json:"standards" validate:"max=300"`
-	Material          string   `json:"material" validate:"omitempty,oneof=textile metal mixed"`
-	LifespanYears     *int     `json:"lifespan_years" validate:"omitempty,min=1,max=100"`
-	WeightG           *float64 `json:"weight_g" validate:"omitempty,gt=0"`
-	StrengthKN        *float64 `json:"strength_kn" validate:"omitempty,gt=0"`
-	MaxLoadKG         *float64 `json:"max_load_kg" validate:"omitempty,gt=0"`
-	ManualURL         string   `json:"manual_url" validate:"omitempty,url,max=500"`
-	ProductURL        string   `json:"product_url" validate:"omitempty,url,max=500"`
+	Name              string `json:"name" validate:"required,min=2,max=100"`
+	CheckIntervalDays *int   `json:"check_interval_days" validate:"omitempty,min=1"`
+	Manufacturer      string `json:"manufacturer" validate:"max=100"`
+	Model             string `json:"model" validate:"max=100"`
+	PartNumber        string `json:"part_number" validate:"max=100"`
+	Category          string `json:"category" validate:"omitempty,oneof=harness helmet lanyard fall_arrester rope sling connector descender ascender belay_device auto_belay pulley anchor rescue via_ferrata other"`
+	Standards         string `json:"standards" validate:"max=300"`
+	Material          string `json:"material" validate:"omitempty,oneof=textile metal mixed"`
+	LifespanYears     *int   `json:"lifespan_years" validate:"omitempty,min=1,max=100"`
+	// LifespanFrom is "production" or "first_use". Absent or empty: a new
+	// type counts from production, an edited one keeps what it has.
+	LifespanFrom *string  `json:"lifespan_from" validate:"omitempty,oneof=production first_use"`
+	WeightG      *float64 `json:"weight_g" validate:"omitempty,gt=0"`
+	StrengthKN   *float64 `json:"strength_kn" validate:"omitempty,gt=0"`
+	MaxLoadKG    *float64 `json:"max_load_kg" validate:"omitempty,gt=0"`
+	ManualURL    string   `json:"manual_url" validate:"omitempty,url,max=500"`
+	ProductURL   string   `json:"product_url" validate:"omitempty,url,max=500"`
 	// CatalogKey names the catalog entry this type was copied from.
 	CatalogKey string `json:"catalog_key" validate:"max=200"`
 	// Parts replaces the spare parts of the type. Absent (nil): the parts
@@ -116,17 +119,23 @@ type MaterialTypePartRequest struct {
 	// ID of a part the type already has, to keep or rename it; 0 for a new one.
 	ID   int    `json:"id" validate:"min=0"`
 	Name string `json:"name" validate:"required,max=100"`
+	// LifespanYears of the part, counted from its production month. 0 for
+	// none. Absent: none for a new part, and a part with an ID keeps its own.
+	LifespanYears *int `json:"lifespan_years" validate:"omitempty,min=0,max=100"`
 }
 
 type CreateMaterialRequest struct {
 	// TagID is what a scan of the gear's tag returns. Gear may have no tag.
 	TagID string `json:"tag_id" validate:"omitempty,min=5,max=100"`
 	// SerialNumber is the manufacturer's serial number, empty if unknown.
-	SerialNumber       string `json:"serial_number" validate:"max=100"`
-	AltName            string `json:"alt_name" validate:"max=100"`
-	MaterialTypeID     int    `json:"material_type_id" validate:"required"`
-	Info               string `json:"info" validate:"max=500"`
-	ProductionDate     string `json:"production_date" validate:"omitempty,len=7"`
+	SerialNumber   string `json:"serial_number" validate:"max=100"`
+	AltName        string `json:"alt_name" validate:"max=100"`
+	MaterialTypeID int    `json:"material_type_id" validate:"required"`
+	Info           string `json:"info" validate:"max=500"`
+	ProductionDate string `json:"production_date" validate:"omitempty,len=7"`
+	// FirstUseDate is the day the gear was first used, "2006-01-02", empty
+	// if unknown. Checked by the handler.
+	FirstUseDate       string `json:"first_use_date"`
 	InitialCheckDate   string `json:"initial_check_date"` // Flexible format
 	InitialCheckResult string `json:"initial_check_result" validate:"omitempty,oneof=Passed Discarded"`
 	// CollectionID puts the gear into a collection of the organization; 0 for none.
@@ -143,6 +152,9 @@ type UpdateMaterialRequest struct {
 	MaterialTypeID int     `json:"material_type_id" validate:"required"`
 	Info           string  `json:"info" validate:"max=500"`
 	ProductionDate string  `json:"production_date" validate:"omitempty,len=7"`
+	// FirstUseDate is left alone when absent, so clients that do not know
+	// the field yet keep it, and removed when empty. Checked by the handler.
+	FirstUseDate *string `json:"first_use_date"`
 	// CollectionID is left alone when absent, 0 takes the gear out of its
 	// collection, anything else moves it into that collection.
 	CollectionID *int `json:"collection_id" validate:"omitempty,min=0"`
@@ -175,6 +187,10 @@ type AddCheckRequest struct {
 	// device, is then kept by its name. Optional; without it such a part is
 	// refused as before.
 	PartNames []string `json:"part_names"`
+	// PartProductionDates are the production months of the new parts,
+	// "2006-01", index by index with Parts; empty for one not recorded.
+	// Optional.
+	PartProductionDates []string `json:"part_production_dates"`
 	// ClientID makes the request safe to repeat: a second request with the
 	// same ID answers with the inspection the first one created.
 	ClientID string `json:"client_id" validate:"omitempty,uuid"`

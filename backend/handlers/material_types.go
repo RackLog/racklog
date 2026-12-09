@@ -19,7 +19,7 @@ import (
 
 const materialTypeColumns = `id, name, check_interval_days, organization_id,
 	manufacturer, model, part_number, category, standards, material,
-	lifespan_years, weight_g, strength_kn, max_load_kg, manual_url, product_url, catalog_key`
+	lifespan_years, weight_g, strength_kn, max_load_kg, manual_url, product_url, catalog_key, lifespan_from`
 
 type rowScanner interface {
 	Scan(dest ...any) error
@@ -27,11 +27,12 @@ type rowScanner interface {
 
 func scanMaterialType(row rowScanner) (models.MaterialType, error) {
 	var mt models.MaterialType
-	var interval, lifespan sql.NullInt32
+	var interval sql.NullInt32
+	var lifespan sql.NullInt64
 	var weight, strength, maxLoad sql.NullFloat64
 	err := row.Scan(&mt.ID, &mt.Name, &interval, &mt.OrganizationID,
 		&mt.Manufacturer, &mt.Model, &mt.PartNumber, &mt.Category, &mt.Standards, &mt.Material,
-		&lifespan, &weight, &strength, &maxLoad, &mt.ManualURL, &mt.ProductURL, &mt.CatalogKey)
+		&lifespan, &weight, &strength, &maxLoad, &mt.ManualURL, &mt.ProductURL, &mt.CatalogKey, &mt.LifespanFrom)
 	if err != nil {
 		return mt, err
 	}
@@ -39,10 +40,7 @@ func scanMaterialType(row rowScanner) (models.MaterialType, error) {
 		v := int(interval.Int32)
 		mt.CheckIntervalDays = &v
 	}
-	if lifespan.Valid {
-		v := int(lifespan.Int32)
-		mt.LifespanYears = &v
-	}
+	mt.LifespanYears = nullIntPtr(lifespan)
 	if weight.Valid {
 		mt.WeightG = &weight.Float64
 	}
@@ -63,6 +61,15 @@ func materialTypeArgs(req validation.MaterialTypeRequest) []any {
 		req.Manufacturer, req.Model, req.PartNumber, req.Category, req.Standards, req.Material,
 		req.LifespanYears, req.WeightG, req.StrengthKN, req.MaxLoadKG, req.ManualURL, req.ProductURL, req.CatalogKey,
 	}
+}
+
+// lifespanFromArg is the request's lifespan_from as a query argument: nil
+// when it is absent or empty, for the column's default or its current value.
+func lifespanFromArg(req validation.MaterialTypeRequest) any {
+	if req.LifespanFrom == nil || *req.LifespanFrom == "" {
+		return nil
+	}
+	return *req.LifespanFrom
 }
 
 // decodeMaterialType reads and checks the body. It answers the request itself
@@ -116,7 +123,7 @@ func normalizeParts(parts []validation.MaterialTypePartRequest) string {
 // partsOfTypes returns the spare parts of all types of the organization by
 // type, each in the order of its list.
 func partsOfTypes(ctx context.Context, db *sql.DB, organizationID int) (map[int][]models.MaterialTypePart, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, material_type_id, name FROM material_type_parts
+	rows, err := db.QueryContext(ctx, `SELECT id, material_type_id, name, lifespan_years FROM material_type_parts
 		WHERE organization_id = $1 ORDER BY material_type_id, position, id`, organizationID)
 	if err != nil {
 		return nil, err
@@ -126,9 +133,11 @@ func partsOfTypes(ctx context.Context, db *sql.DB, organizationID int) (map[int]
 	for rows.Next() {
 		var part models.MaterialTypePart
 		var typeID int
-		if err := rows.Scan(&part.ID, &typeID, &part.Name); err != nil {
+		var lifespan sql.NullInt64
+		if err := rows.Scan(&part.ID, &typeID, &part.Name, &lifespan); err != nil {
 			return nil, err
 		}
+		part.LifespanYears = nullIntPtr(lifespan)
 		parts[typeID] = append(parts[typeID], part)
 	}
 	return parts, rows.Err()
@@ -140,8 +149,10 @@ var errForeignPart = errors.New("unknown part")
 
 // replacePartsTx makes parts the spare parts of the type: listed IDs are
 // renamed and moved, parts that are not listed any more are deleted, and
-// entries without an ID are added. The type must belong to the organization.
-// Inspections keep the names of deleted parts. It returns the parts as stored.
+// entries without an ID are added. A listed part without a lifespan keeps
+// its own, so a client that does not know lifespans does not remove them.
+// The type must belong to the organization. Inspections keep the names of
+// deleted parts. It returns the parts as stored.
 func replacePartsTx(ctx context.Context, tx *sql.Tx, typeID, organizationID int, parts []validation.MaterialTypePartRequest) ([]models.MaterialTypePart, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT id FROM material_type_parts
 		WHERE material_type_id = $1 AND organization_id = $2 FOR UPDATE`, typeID, organizationID)
@@ -181,17 +192,26 @@ func replacePartsTx(ctx context.Context, tx *sql.Tx, typeID, organizationID int,
 	stored := make([]models.MaterialTypePart, 0, len(parts))
 	for position, part := range parts {
 		id := part.ID
-		if id == 0 {
-			err = tx.QueryRowContext(ctx, `INSERT INTO material_type_parts (organization_id, material_type_id, name, position)
-				VALUES ($1, $2, $3, $4) RETURNING id`, organizationID, typeID, part.Name, position).Scan(&id)
-		} else {
-			_, err = tx.ExecContext(ctx, `UPDATE material_type_parts SET name = $1, position = $2
-				WHERE id = $3 AND material_type_id = $4 AND organization_id = $5`, part.Name, position, id, typeID, organizationID)
+		// 0 is no lifespan, like an absent one on a new part.
+		var lifespan sql.NullInt64
+		switch {
+		case id == 0:
+			err = tx.QueryRowContext(ctx, `INSERT INTO material_type_parts (organization_id, material_type_id, name, position, lifespan_years)
+				VALUES ($1, $2, $3, $4, NULLIF($5, 0)) RETURNING id, lifespan_years`,
+				organizationID, typeID, part.Name, position, ptrOr(part.LifespanYears, 0)).Scan(&id, &lifespan)
+		case part.LifespanYears == nil:
+			err = tx.QueryRowContext(ctx, `UPDATE material_type_parts SET name = $1, position = $2
+				WHERE id = $3 AND material_type_id = $4 AND organization_id = $5 RETURNING lifespan_years`,
+				part.Name, position, id, typeID, organizationID).Scan(&lifespan)
+		default:
+			err = tx.QueryRowContext(ctx, `UPDATE material_type_parts SET name = $1, position = $2, lifespan_years = NULLIF($6, 0)
+				WHERE id = $3 AND material_type_id = $4 AND organization_id = $5 RETURNING lifespan_years`,
+				part.Name, position, id, typeID, organizationID, *part.LifespanYears).Scan(&lifespan)
 		}
 		if err != nil {
 			return nil, err
 		}
-		stored = append(stored, models.MaterialTypePart{ID: id, Name: part.Name})
+		stored = append(stored, models.MaterialTypePart{ID: id, Name: part.Name, LifespanYears: nullIntPtr(lifespan)})
 	}
 	return stored, nil
 }
@@ -283,10 +303,10 @@ func CreateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 		mt, err := scanMaterialType(tx.QueryRowContext(r.Context(), `
 			INSERT INTO material_type (organization_id, name, check_interval_days,
 				manufacturer, model, part_number, category, standards, material,
-				lifespan_years, weight_g, strength_kn, max_load_kg, manual_url, product_url, catalog_key)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+				lifespan_years, weight_g, strength_kn, max_load_kg, manual_url, product_url, catalog_key, lifespan_from)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, COALESCE($17, 'production'))
 			RETURNING `+materialTypeColumns,
-			append([]any{organizationID}, materialTypeArgs(req)...)...))
+			append(append([]any{organizationID}, materialTypeArgs(req)...), lifespanFromArg(req))...))
 		if err != nil {
 			serverError(w, r, err)
 			return
@@ -330,9 +350,10 @@ func UpdateMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 			UPDATE material_type SET name = $3, check_interval_days = $4,
 				manufacturer = $5, model = $6, part_number = $7, category = $8, standards = $9, material = $10,
 				lifespan_years = $11, weight_g = $12, strength_kn = $13, max_load_kg = $14,
-				manual_url = $15, product_url = $16, catalog_key = $17
+				manual_url = $15, product_url = $16, catalog_key = $17,
+				lifespan_from = COALESCE($18, lifespan_from)
 			WHERE id = $1 AND organization_id = $2`,
-			append([]any{id, organizationID}, materialTypeArgs(req)...)...)
+			append(append([]any{id, organizationID}, materialTypeArgs(req)...), lifespanFromArg(req))...)
 		if err != nil {
 			serverError(w, r, err)
 			return
@@ -380,4 +401,12 @@ func DeleteMaterialType(getDB func() *sql.DB) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusOK)
 	}
+}
+
+// ptrOr is the value p points to, or fallback when p is nil.
+func ptrOr[T any](p *T, fallback T) T {
+	if p == nil {
+		return fallback
+	}
+	return *p
 }

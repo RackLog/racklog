@@ -223,7 +223,7 @@ func SearchMaterials(getDB func() *sql.DB) http.HandlerFunc {
 		query := `
 SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name,
        last_checks.last_check_date,
-       m.info, m.production_date, mt.check_interval_days,
+       m.info, m.production_date, COALESCE(to_char(m.first_use_date, 'YYYY-MM-DD'), ''), mt.check_interval_days,
        EXISTS(
            SELECT 1 FROM material_group_members mgm2
            WHERE mgm2.material_id = m.id AND mgm2.organization_id = m.organization_id
@@ -239,7 +239,7 @@ LEFT JOIN material_group_members mgm ON m.id = mgm.material_id AND mgm.organizat
 			query += " WHERE " + strings.Join(conditions, " AND ")
 		}
 		query += fmt.Sprintf(`
-GROUP BY m.id, m.uuid, m.tag_id, m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, mt.check_interval_days, m.collection_id, col.name
+GROUP BY m.id, m.uuid, m.tag_id, m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, last_checks.last_check_date, m.info, m.production_date, m.first_use_date, mt.check_interval_days, m.collection_id, col.name
 ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 
 		args = append(args, limit, offset)
@@ -262,7 +262,7 @@ ORDER BY m.created_at DESC LIMIT $%d OFFSET $%d`, argCount, argCount+1)
 			var checkIntervalDays sql.NullInt32
 			var groupID sql.NullInt32
 			var collectionID sql.NullInt32
-			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &summary.SerialNumber, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &checkIntervalDays, &summary.HasLinks, &groupID, &collectionID, &summary.CollectionName); err != nil {
+			if err := rows.Scan(&summary.ID, &summary.UUID, &summary.TagID, &summary.SerialNumber, &altName, &summary.MaterialTypeID, &createdAt, &summary.Active, &summary.MaterialTypeName, &lastCheckDateStr, &info, &productionDate, &summary.FirstUseDate, &checkIntervalDays, &summary.HasLinks, &groupID, &collectionID, &summary.CollectionName); err != nil {
 				serverError(w, r, err)
 				return
 			}
@@ -367,6 +367,11 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "serial_number must be at most 100 characters", http.StatusBadRequest)
 			return
 		}
+		firstUse, ok := firstUseArg(req.FirstUseDate)
+		if !ok {
+			http.Error(w, `first_use_date must be a day "2006-01-02"`, http.StatusBadRequest)
+			return
+		}
 		if !requireMaterialType(w, r, db, req.MaterialTypeID, organizationID) {
 			return
 		}
@@ -399,8 +404,8 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 
 		var materialID int
 		err = tx.QueryRowContext(r.Context(),
-			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id, serial_number) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID, nullableCollection(req.CollectionID), req.SerialNumber,
+			`INSERT INTO material (tag_id, alt_name, material_type_id, created_at, active, info, production_date, organization_id, collection_id, serial_number, first_use_date) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+			nullableTag(req.TagID), req.AltName, req.MaterialTypeID, time.Now(), true, req.Info, req.ProductionDate, organizationID, nullableCollection(req.CollectionID), req.SerialNumber, firstUse,
 		).Scan(&materialID)
 		if err != nil {
 			if isUniqueConstraint(err) {
@@ -441,6 +446,21 @@ func CreateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(detail)
 	}
+}
+
+// firstUseArg is a first use date of a request as a query argument: nil for
+// an empty one. It reports false for one that is not a day "2006-01-02"
+// from the year 1900 on.
+func firstUseArg(text string) (any, bool) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil, true
+	}
+	day, err := time.Parse("2006-01-02", text)
+	if err != nil || day.Year() < 1900 {
+		return nil, false
+	}
+	return text, true
 }
 
 func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
@@ -500,6 +520,16 @@ func UpdateMaterial(getDB func() *sql.DB) http.HandlerFunc {
 		if req.SerialNumber != nil {
 			query = strings.Replace(query, " WHERE id", fmt.Sprintf(", serial_number = $%d WHERE id", len(args)+1), 1)
 			args = append(args, strings.TrimSpace(*req.SerialNumber))
+		}
+		// And an absent first_use_date.
+		if req.FirstUseDate != nil {
+			firstUse, ok := firstUseArg(*req.FirstUseDate)
+			if !ok {
+				http.Error(w, `first_use_date must be a day "2006-01-02"`, http.StatusBadRequest)
+				return
+			}
+			query = strings.Replace(query, " WHERE id", fmt.Sprintf(", first_use_date = $%d WHERE id", len(args)+1), 1)
+			args = append(args, firstUse)
 		}
 
 		res, err := tx.ExecContext(r.Context(), query, args...)
@@ -668,6 +698,11 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			http.Error(w, "part_names must name each of parts", http.StatusBadRequest)
 			return
 		}
+		partDates, ok := productionDatesOfParts(req.Parts, req.PartProductionDates)
+		if !ok {
+			http.Error(w, `part_production_dates must give each of parts a month "2006-01" or ""`, http.StatusBadRequest)
+			return
+		}
 		partIDs, partNames := uniquePartRefs(req.Parts, req.PartNames)
 		if len(partIDs) > 0 && !req.Repair {
 			http.Error(w, "parts are only replaced in a repair", http.StatusBadRequest)
@@ -728,7 +763,7 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 			serverError(w, r, err)
 			return
 		}
-		parts, ok := withPartsByName(known, partIDs, partNames)
+		parts, ok := withPartsByName(known, partIDs, partNames, partDates)
 		if !ok {
 			http.Error(w, "a part does not belong to the type of this gear", http.StatusBadRequest)
 			return
@@ -747,8 +782,8 @@ func AddCheck(getDB func() *sql.DB) http.HandlerFunc {
 		}
 
 		for _, part := range parts {
-			if _, err := tx.ExecContext(r.Context(), `INSERT INTO check_parts (check_id, organization_id, part_id, part_name, position) VALUES ($1, $2, $3, $4, $5)`,
-				checkID, organizationID, part.partID(), part.name, part.position); err != nil {
+			if _, err := tx.ExecContext(r.Context(), `INSERT INTO check_parts (check_id, organization_id, part_id, part_name, position, production_date) VALUES ($1, $2, $3, $4, $5, $6)`,
+				checkID, organizationID, part.partID(), part.name, part.position, part.productionDate); err != nil {
 				serverError(w, r, err)
 				return
 			}
@@ -819,6 +854,41 @@ func uniquePartRefs(ids []int, names []string) ([]int, []string) {
 	return unique, uniqueNames
 }
 
+// productionDatesOfParts returns the production month of each requested
+// part by its ID, from dates given index by index with ids. A part listed
+// twice takes its first month that is not empty. It reports false when
+// dates does not match ids or a month is not "2006-01". The month is not
+// compared with the date of the repair: one recorded offline would be
+// turned down for good if the device's clock was off.
+func productionDatesOfParts(ids []int, dates []string) (map[int]string, bool) {
+	byID := make(map[int]string, len(dates))
+	if len(dates) == 0 {
+		return byID, true
+	}
+	if len(dates) != len(ids) {
+		return nil, false
+	}
+	for i, date := range dates {
+		date = strings.TrimSpace(date)
+		if date == "" {
+			continue
+		}
+		if !isMonth(date) {
+			return nil, false
+		}
+		if byID[ids[i]] == "" {
+			byID[ids[i]] = date
+		}
+	}
+	return byID, true
+}
+
+// isMonth tells whether text is a month "2006-01" from the year 1900 on.
+func isMonth(text string) bool {
+	month, err := time.Parse("2006-01", text)
+	return err == nil && month.Year() >= 1900 && month.Format("2006-01") == text
+}
+
 // maxPartName is the longest name of a part kept by its name, in characters.
 const maxPartName = 100
 
@@ -828,8 +898,9 @@ const maxPartName = 100
 // since, or the gear changed its type. Those come after the known parts, in
 // the order of the request, without a part ID. A name counts once, whatever
 // its case, so check_parts' key holds. It reports false if a part is missing
-// and has no usable name.
-func withPartsByName(known []checkPart, ids []int, names []string) ([]checkPart, bool) {
+// and has no usable name. Each part gets its production month from dates,
+// by the ID it was requested with.
+func withPartsByName(known []checkPart, ids []int, names []string, dates map[int]string) ([]checkPart, bool) {
 	found := make(map[int]bool, len(known))
 	taken := make(map[string]bool, len(ids))
 	next := 0
@@ -840,6 +911,7 @@ func withPartsByName(known []checkPart, ids []int, names []string) ([]checkPart,
 		key := strings.ToLower(p.name)
 		if !taken[key] {
 			taken[key] = true
+			p.productionDate = dates[p.id]
 			parts = append(parts, p)
 		}
 	}
@@ -857,7 +929,7 @@ func withPartsByName(known []checkPart, ids []int, names []string) ([]checkPart,
 		key := strings.ToLower(name)
 		if !taken[key] {
 			taken[key] = true
-			parts = append(parts, checkPart{name: name, position: next})
+			parts = append(parts, checkPart{name: name, position: next, productionDate: dates[id]})
 			next++
 		}
 	}
@@ -870,6 +942,8 @@ type checkPart struct {
 	id       int
 	name     string
 	position int
+	// productionDate is the month the new part was made, or "".
+	productionDate string
 }
 
 // partID is the part's ID for check_parts.part_id, NULL for a part kept by
@@ -912,14 +986,14 @@ func partsOfMaterialTx(ctx context.Context, tx *sql.Tx, materialID, organization
 	return parts, rows.Close()
 }
 
-// partsOfChecks returns the names of the parts replaced in the given
-// inspections of the organization, by inspection.
-func partsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs []int) (map[int][]string, error) {
-	parts := make(map[int][]string)
+// partsOfChecks returns the parts replaced in the given inspections of the
+// organization, by inspection.
+func partsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs []int) (map[int][]models.ReplacedPart, error) {
+	parts := make(map[int][]models.ReplacedPart)
 	if len(checkIDs) == 0 {
 		return parts, nil
 	}
-	rows, err := db.QueryContext(ctx, `SELECT check_id, part_name FROM check_parts
+	rows, err := db.QueryContext(ctx, `SELECT check_id, part_id, part_name, production_date FROM check_parts
 		WHERE organization_id = $1 AND check_id = ANY($2)
 		ORDER BY check_id, position, part_name`, organizationID, pq.Array(checkIDs))
 	if err != nil {
@@ -928,13 +1002,40 @@ func partsOfChecks(ctx context.Context, db *sql.DB, organizationID int, checkIDs
 	defer rows.Close()
 	for rows.Next() {
 		var checkID int
-		var name string
-		if err := rows.Scan(&checkID, &name); err != nil {
+		var partID sql.NullInt64
+		var part models.ReplacedPart
+		if err := rows.Scan(&checkID, &partID, &part.Name, &part.ProductionDate); err != nil {
 			return nil, err
 		}
-		parts[checkID] = append(parts[checkID], name)
+		part.PartID = nullIntPtr(partID)
+		parts[checkID] = append(parts[checkID], part)
 	}
 	return parts, rows.Err()
+}
+
+// partNames are the names of parts, in their order; nil for none.
+func partNames(parts []models.ReplacedPart) []string {
+	if len(parts) == 0 {
+		return nil
+	}
+	names := make([]string, len(parts))
+	for i, part := range parts {
+		names[i] = part.Name
+	}
+	return names
+}
+
+// replacedText lists parts for a line of text: each name, with the
+// production month after it when it is known, e.g. "Nocke (Herst. 03/2025)".
+func replacedText(parts []models.ReplacedPart) string {
+	texts := make([]string, len(parts))
+	for i, part := range parts {
+		texts[i] = part.Name
+		if month, err := time.Parse("2006-01", part.ProductionDate); err == nil {
+			texts[i] += " (Herst. " + month.Format("01/2006") + ")"
+		}
+	}
+	return strings.Join(texts, ", ")
 }
 
 // signOffsOfChecks returns, by inspection, the newest signed sign-off of the
@@ -1746,7 +1847,8 @@ func fetchMaterialDetail(ctx context.Context, db *sql.DB, id int) (models.Materi
 		return models.MaterialDetail{}, fmt.Errorf("organization_id not found in context")
 	}
 	query := `
-SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date, m.organization_id,
+SELECT m.id, m.uuid, COALESCE(m.tag_id, ''), m.serial_number, m.alt_name, m.material_type_id, m.created_at, m.active, mt.name, m.info, m.production_date,
+       COALESCE(to_char(m.first_use_date, 'YYYY-MM-DD'), ''), m.organization_id,
        mgm.group_id, mt.check_interval_days, m.collection_id, COALESCE(col.name, '')
 FROM material m
 LEFT JOIN material_type mt ON m.material_type_id = mt.id
@@ -1765,7 +1867,7 @@ WHERE m.id = $1 AND m.organization_id = $2`
 	var groupID sql.NullInt32
 	var checkIntervalDays sql.NullInt32
 	var collectionID sql.NullInt32
-	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &detail.SerialNumber, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.OrganizationID, &groupID, &checkIntervalDays, &collectionID, &detail.CollectionName); err != nil {
+	if err := row.Scan(&detail.ID, &detail.UUID, &detail.TagID, &detail.SerialNumber, &altName, &detail.MaterialTypeID, &createdAt, &detail.Active, &materialTypeName, &info, &productionDate, &detail.FirstUseDate, &detail.OrganizationID, &groupID, &checkIntervalDays, &collectionID, &detail.CollectionName); err != nil {
 		return detail, err
 	}
 	if collectionID.Valid {
@@ -1830,7 +1932,8 @@ WHERE m.id = $1 AND m.organization_id = $2`
 		return detail, err
 	}
 	for i := range detail.Checks {
-		detail.Checks[i].Parts = parts[detail.Checks[i].ID]
+		detail.Checks[i].ReplacedParts = parts[detail.Checks[i].ID]
+		detail.Checks[i].Parts = partNames(detail.Checks[i].ReplacedParts)
 		detail.Checks[i].SignOff = signOffs[detail.Checks[i].ID]
 	}
 
@@ -2191,6 +2294,8 @@ type detailedCheck struct {
 	Repair bool   `json:"repair,omitempty"`
 	// Parts are the names of the parts replaced in the inspection.
 	Parts []string `json:"parts,omitempty"`
+	// ReplacedParts are the same parts as in models.Check.
+	ReplacedParts []models.ReplacedPart `json:"replaced_parts,omitempty"`
 }
 
 // openMaterial is a piece of gear in use that was not inspected in a range.
@@ -2306,7 +2411,8 @@ func getDetailedChecks(db *sql.DB, startDate, endDate time.Time, organizationID 
 		return nil, fmt.Errorf("querying parts of detailed checks failed: %w", err)
 	}
 	for i, id := range checkIDs {
-		checks[i].Parts = parts[id]
+		checks[i].ReplacedParts = parts[id]
+		checks[i].Parts = partNames(parts[id])
 	}
 
 	return checks, nil
@@ -2443,9 +2549,9 @@ func generatePDFBytes(ctx context.Context, db *sql.DB, startDate, endDate time.T
 			if err != nil {
 				return nil, fmt.Errorf("querying replaced parts for PDF export failed: %w", err)
 			}
-			for checkID, names := range parts {
+			for checkID, replaced := range parts {
 				n := repairRows[checkID]
-				line := "Getauscht: " + strings.Join(names, ", ")
+				line := "Getauscht: " + replacedText(replaced)
 				if notes[n] != "" {
 					line += " · " + notes[n]
 				}

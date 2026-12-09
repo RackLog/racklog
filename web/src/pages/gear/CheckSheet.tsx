@@ -102,6 +102,8 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
   const [missingNote, setMissingNote] = useState(false)
   // IDs of the replaced parts. Kept when the choice changes, but only sent with a repair.
   const [picked, setPicked] = useState<number[]>([])
+  // Production months of the new parts, by part ID; optional.
+  const [partDates, setPartDates] = useState<Record<number, string>>({})
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const [date, setDate] = useState(today())
   const [editDate, setEditDate] = useState(false)
@@ -219,7 +221,12 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
         inspector: { id: me.user.id, name: me.user.name },
         note: note.trim() || undefined,
         repair,
-        parts: replaced.length > 0 ? replaced : undefined,
+        parts:
+          replaced.length > 0
+            ? replaced.map(({ id, name: partName }) =>
+                partDates[id] ? { id, name: partName, production_date: partDates[id] } : { id, name: partName },
+              )
+            : undefined,
         onProgress: wholeGroup
           ? (done, all) => setProgress(`Speichere ${Math.min(done + 1, all)} von ${all} …`)
           : undefined,
@@ -409,6 +416,21 @@ export function CheckSheet({ material, repairOnly = false, onClose, onSaved, onP
               ))}
             </div>
           </div>
+        )}
+        {replaced.length > 0 && (
+          <fieldset className="check-part-dates" disabled={locked}>
+            <legend className="field-label">Herstellung der neuen Teile (optional)</legend>
+            {replaced.map((part) => (
+              <TextField
+                key={part.id}
+                label={part.name}
+                type="month"
+                max={date.slice(0, 7)}
+                value={partDates[part.id] ?? ''}
+                onChange={(month) => setPartDates((now) => ({ ...now, [part.id]: month }))}
+              />
+            ))}
+          </fieldset>
         )}
         {/* Only once a result is chosen: a field that is there when the sheet
             opens would take the focus and bring up the keyboard. */}

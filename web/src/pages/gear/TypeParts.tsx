@@ -22,6 +22,8 @@ export interface TypePartsProps {
 export function TypeParts({ rows, onChange, problems, attempt, editing, disabled }: TypePartsProps) {
   const [open, setOpen] = useState(rows.length > 0)
   const [hadParts] = useState(() => rows.some((r) => r.id !== undefined))
+  // Lifespans of single parts are rare, so they stay out of the way until asked for.
+  const [lifespans, setLifespans] = useState(() => rows.some((r) => r.lifespan.trim() !== ''))
   const inputs = useRef(new Map<number, HTMLInputElement>())
   // The line to focus once it is rendered, e.g. one just added. A new object
   // each time, so the same line can be asked for twice.
@@ -53,6 +55,8 @@ export function TypeParts({ rows, onChange, problems, attempt, editing, disabled
   }
 
   const rename = (key: number, name: string) => onChange(rows.map((r) => (r.key === key ? { ...r, name } : r)))
+  const setLifespan = (key: number, lifespan: string) =>
+    onChange(rows.map((r) => (r.key === key ? { ...r, lifespan } : r)))
 
   function move(index: number, by: -1 | 1) {
     const next = [...rows]
@@ -76,7 +80,8 @@ export function TypeParts({ rows, onChange, problems, attempt, editing, disabled
     else if (rows[index].name.trim() !== '') add(index + 1)
   }
 
-  const count = rows.filter((r) => r.name.trim() !== '').length
+  const named = rows.filter((r) => r.name.trim() !== '')
+  const count = named.length
 
   return (
     <details className="disclosure" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -145,6 +150,41 @@ export function TypeParts({ rows, onChange, problems, attempt, editing, disabled
           </Button>
         </div>
         {full && <p className="type-parts-note">Mehr als {MAX_PARTS} Ersatzteile gehen nicht.</p>}
+        {count > 0 &&
+          (lifespans ? (
+            <fieldset className="type-parts-lifespans" disabled={disabled}>
+              <legend className="field-label">Lebensdauer einzelner Teile</legend>
+              <p className="type-parts-note">
+                In Jahren ab Herstellung des Teils. Leer lassen, wenn das Teil keine eigene hat.
+              </p>
+              <ul className="type-parts-lifespan-list">
+                {named.map((row) => (
+                  <li key={row.key} className="type-parts-lifespan">
+                    <span className="type-parts-lifespan-name">{row.name.trim()}</span>
+                    <TextField
+                      label={`Lebensdauer ${row.name.trim()} in Jahren`}
+                      hideLabel
+                      placeholder="Jahre"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={100}
+                      step={1}
+                      value={row.lifespan}
+                      onChange={(lifespan) => setLifespan(row.key, lifespan)}
+                      className="type-parts-lifespan-field"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          ) : (
+            <div>
+              <Button variant="text" icon="schedule" onClick={() => setLifespans(true)} disabled={disabled}>
+                Lebensdauer einzelner Teile
+              </Button>
+            </div>
+          ))}
         {editing && hadParts && (
           <p className="type-parts-note">Entfernte Teile bleiben in früheren Prüfungen erhalten.</p>
         )}

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useId, useState, type FormEvent } from 'react'
 import { createMaterialType, updateMaterialType } from '../../api'
 import { categoryLabel, gearMaterialLabel } from '../../format'
-import type { CatalogEntry, GearCategory, GearMaterial, MaterialType, MaterialTypeInput } from '../../types'
+import type { CatalogEntry, GearCategory, GearMaterial, LifespanFrom, MaterialType, MaterialTypeInput } from '../../types'
 import {
   Button,
   Chip,
@@ -33,6 +33,11 @@ const materialOptions: SelectOption<GearMaterial | ''>[] = [
     value: m,
     label: gearMaterialLabel[m],
   })),
+]
+
+const lifespanFromOptions: SelectOption<LifespanFrom>[] = [
+  { value: 'production', label: 'Herstellung' },
+  { value: 'first_use', label: 'Erstbenutzung' },
 ]
 
 /** Common intervals as one tap; anything else is typed. */
@@ -72,6 +77,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
   const [standards, setStandards] = useState(start?.standards ?? '')
   const [material, setMaterial] = useState<GearMaterial | ''>(start?.material ?? '')
   const [lifespan, setLifespan] = useState(start?.lifespan_years?.toString() ?? '')
+  const [lifespanFrom, setLifespanFrom] = useState<LifespanFrom>(start?.lifespan_from ?? 'production')
   const [weight, setWeight] = useState(start?.weight_g?.toString() ?? '')
   const [strength, setStrength] = useState(start?.strength_kn?.toString() ?? '')
   const [maxLoad, setMaxLoad] = useState(start?.max_load_kg?.toString() ?? '')
@@ -85,7 +91,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, weight, strength, maxLoad, manualUrl, productUrl, catalogKey, partsSnapshot(parts)]
+  const values = [name, days, manufacturer, model, partNumber, category, standards, material, lifespan, lifespanFrom, weight, strength, maxLoad, manualUrl, productUrl, catalogKey, partsSnapshot(parts)]
   const [initial] = useState(() => JSON.stringify(values))
   const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(!busy && JSON.stringify(values) !== initial, onClose)
 
@@ -106,6 +112,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
       standards: standards.trim(),
       material,
       lifespan_years: optionalNumber(lifespan),
+      lifespan_from: lifespanFrom,
       weight_g: optionalNumber(weight),
       strength_kn: optionalNumber(strength),
       max_load_kg: optionalNumber(maxLoad),
@@ -145,6 +152,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
     setStandards(data.standards ?? '')
     setMaterial(data.material ?? '')
     setLifespan(data.lifespan_years?.toString() ?? '')
+    setLifespanFrom(data.lifespan_from ?? 'production')
     setWeight(data.weight_g?.toString() ?? '')
     setStrength(data.strength_kn?.toString() ?? '')
     setMaxLoad(data.max_load_kg?.toString() ?? '')
@@ -193,7 +201,7 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
             />
             <TextField
               label="Lebensdauer (J.)"
-              placeholder="ab Herstellung"
+              placeholder="leer = keine"
               type="number"
               inputMode="numeric"
               min={1}
@@ -215,6 +223,14 @@ export function TypeForm({ type, preset, onClose, onBack, onSaved }: TypeFormPro
             ))}
           </div>
         </div>
+        {lifespan.trim() !== '' && (
+          <SelectField
+            label="Lebensdauer ab"
+            options={lifespanFromOptions}
+            value={lifespanFrom}
+            onChange={setLifespanFrom}
+          />
+        )}
 
         {type && (
           <div className="gear-catalog-link">

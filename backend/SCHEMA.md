@@ -94,7 +94,10 @@ query filters by it. That column is what keeps organizations apart.
 - `category` TEXT, one of the categories in `catalog/catalog.go`, or empty
 - `standards` TEXT, separated by commas
 - `material` TEXT: `textile`, `metal`, `mixed` or empty
-- `lifespan_years` INTEGER, from the date of manufacture, NULL for no limit
+- `lifespan_years` INTEGER, NULL for no limit
+- `lifespan_from` TEXT NOT NULL DEFAULT 'production': `production` when the
+  lifespan counts from the gear's `production_date`, `first_use` when from
+  its `first_use_date`. A request without it keeps what an edited type has.
 - `weight_g`, `strength_kn`, `max_load_kg` DOUBLE PRECISION
 - `manual_url`, `product_url` TEXT
 - `catalog_key` TEXT, the public catalog entry the type was copied from
@@ -127,6 +130,8 @@ A piece of gear.
 - `active` BOOLEAN, FALSE once discarded or deactivated
 - `info` TEXT
 - `production_date` VARCHAR(7), `YYYY-MM`
+- `first_use_date` DATE, the day the gear was first used, NULL if unknown.
+  A request to change the gear without it keeps it.
 - UNIQUE `(tag_id, organization_id)`
 
 ### `checks`
@@ -165,6 +170,10 @@ be replaced. Saved together with the type: `PUT /material-types/{id}` with a
 - `material_type_id` → `material_type(id)` ON DELETE CASCADE
 - `name` TEXT NOT NULL, unique per type with case ignored (checked by the API)
 - `position` INTEGER, the order of the list
+- `lifespan_years` INTEGER, counted from the production month of the part,
+  NULL for none of its own. A listed part without `lifespan_years` keeps its
+  own, so a client that does not know the field does not remove it; 0
+  removes it.
 
 ### `check_parts`
 The spare parts replaced in a repair (`checks.repair`). A repair that names at
@@ -175,10 +184,21 @@ least one part needs no note.
 - `part_name` TEXT NOT NULL, copied, so the history still reads after the
   part was renamed or removed
 - `position` INTEGER, the order of the type's list
+- `production_date` TEXT NOT NULL DEFAULT '', the production month `YYYY-MM`
+  of the new part, or empty when it was not recorded. The request sends the
+  months index by index with the part IDs (`part_production_dates`); the
+  API keeps each with its ID.
 - PRIMARY KEY `(check_id, part_name)`
 
 Both tables also have `organization_id` → `organizations(id)` ON DELETE
 CASCADE.
+
+Lifespans are worked out by the web app (`src/pages/gear/lifespan.ts`), not
+stored. A part's lifespan counts from the production month recorded with
+the newest repair that replaced it, matched by `part_id` and, when that is
+not one of the type's parts, by name. A part never replaced counts from the
+gear's `production_date`. Gear whose type counts from the first use but
+has no `first_use_date` counts from its `production_date`. Both only warn.
 
 ## Sign-offs
 
@@ -272,9 +292,10 @@ back, and shows what would happen. The code is in `scannable/`.
   the entry's data and interval, otherwise `check_interval_days`.
 - The first label becomes the collection, found by name or created.
 - The first NFC alias becomes `tag_id`, the serial number `serial_number`,
-  the alternative ID `alt_name`, the date of manufacture `production_date`
-  and the day added `created_at`. Batch, first use, expiry date, a status
-  other than "Safe" and the Scannable link go into `info`.
+  the alternative ID `alt_name`, the date of manufacture `production_date`,
+  the day of first use `first_use_date` and the day added `created_at`.
+  Batch, a first use that is no day, expiry date, a status other than "Safe"
+  and the Scannable link go into `info`.
 - A serial number that is a whole manufacturer's code (Scannable keeps some
   GS1 and SKYLOTEC codes so) becomes the serial number in it; its month of
   manufacture is used when the item has no date of manufacture.

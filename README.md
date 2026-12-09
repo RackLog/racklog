@@ -16,7 +16,7 @@ the inspection history of every item.
 
 - Register gear by tag ID (NFC, QR code, Data Matrix) with type, serial number, production date and notes; a scanned serial number also finds the piece
 - Record inspections (passed / discarded) and track inspection intervals per gear type
-- List the spare parts of a gear type; a repair records which parts were replaced, and the statistics show which items needed the most repairs
+- List the spare parts of a gear type; a repair records which parts were replaced and when the new ones were made, the gear's page warns when a part or the gear reaches the end of its lifespan (counted from production or from the first use), and the statistics show which items needed the most repairs
 - Group and link items that belong together
 - Import gear lists from CSV or from a Scannable export, export inspection reports as PDF with a choice of columns, with or without notes, and the organization's logo in the header
 - Several organizations in one installation, each with its own gear and members

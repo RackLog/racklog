@@ -161,8 +161,14 @@ export interface ProductData {
   /** Standards the product is certified to, separated by commas. */
   standards: string
   material: GearMaterial | ''
-  /** Counted from the date of manufacture. Missing means no limit. */
+  /** Counted from `lifespan_from`. Missing means no limit. */
   lifespan_years?: number
+  /**
+   * Whether the lifespan counts from the production month or from the first
+   * use of the gear. Missing in types stored by older versions, and in
+   * input from them: then production, and an edit keeps what the type has.
+   */
+  lifespan_from?: LifespanFrom
   weight_g?: number
   /** Minimum breaking strength. */
   strength_kn?: number
@@ -173,6 +179,8 @@ export interface ProductData {
   /** The public catalog entry this type was copied from, or empty. */
   catalog_key: string
 }
+
+export type LifespanFrom = 'production' | 'first_use'
 
 export interface MaterialType extends ProductData {
   id: number
@@ -191,6 +199,26 @@ export interface MaterialType extends ProductData {
 export interface MaterialTypePart {
   id: number
   name: string
+  /** Counted from the production month of the part. Missing means none of its own. */
+  lifespan_years?: number
+}
+
+/** A spare part replaced in a repair, as the repair recorded it. */
+export interface ReplacedPart {
+  /** The type's part. Missing when it was removed from its type, or the repair kept it by name. */
+  part_id?: number
+  /** What the part was called when the repair was recorded. */
+  name: string
+  /** Production month of the new part, YYYY-MM. Missing when not recorded. */
+  production_date?: string
+}
+
+/** A spare part picked in a repair, with the production month of the new one. */
+export interface RepairPart {
+  id: number
+  name: string
+  /** YYYY-MM, or missing when not known. */
+  production_date?: string
 }
 
 export interface MaterialTypeInput extends Partial<ProductData> {
@@ -200,8 +228,10 @@ export interface MaterialTypeInput extends Partial<ProductData> {
    * Replaces the type's spare parts, in this order: `id` keeps or renames a
    * part the type has, a part without `id` is new, a part left out is
    * removed. Leave the whole list out to keep the parts as they are.
+   * `lifespan_years` 0 removes a part's lifespan; a part with `id` and
+   * without it keeps its own.
    */
-  parts?: { id?: number; name: string }[]
+  parts?: { id?: number; name: string; lifespan_years?: number }[]
 }
 
 /** A product in the public catalog, as described by its manufacturer. */
@@ -244,6 +274,8 @@ export interface Check {
   client_id?: string
   /** Names of the spare parts replaced in a repair, as they were called then. */
   parts?: string[]
+  /** The same parts with their IDs and production months. Missing in details stored by older versions. */
+  replaced_parts?: ReplacedPart[]
   /** The newest signed sign-off that covers this inspection. Missing when none does, and in details stored before sign-offs existed. */
   sign_off?: CheckSignOff
 }
@@ -367,7 +399,7 @@ export interface CheckInput {
   /** Records a repair: a passed inspection that also puts the gear back into use. */
   repair?: boolean
   /** Spare parts of the gear's type replaced in this repair. Only with `repair`. */
-  parts?: MaterialTypePart[]
+  parts?: RepairPart[]
   /** A UUID that makes the request safe to repeat, see addCheck in api.ts. */
   client_id?: string
 }
@@ -395,6 +427,8 @@ export interface MaterialSummary {
   info: string
   /** Format YYYY-MM, or empty. */
   production_date: string
+  /** The day of first use, YYYY-MM-DD, or empty. Absent in gear stored by older versions. */
+  first_use_date?: string
   organization_id: number
   has_links: boolean
   group_id?: number
@@ -436,6 +470,8 @@ export interface MaterialCreateInput {
   material_type_id: number
   info?: string
   production_date?: string
+  /** YYYY-MM-DD; left out or empty when unknown. */
+  first_use_date?: string
   initial_check_date?: string
   initial_check_result?: CheckResult
   /** 0 or left out for no collection. */
@@ -451,6 +487,8 @@ export interface MaterialUpdateInput {
   material_type_id: number
   info?: string
   production_date?: string
+  /** Left out keeps the day of first use, "" removes it. */
+  first_use_date?: string
   /** Left out keeps the collection, 0 takes the gear out, anything else moves it. */
   collection_id?: number
 }
@@ -484,6 +522,8 @@ export interface Statistics {
     repair?: boolean
     /** The parts replaced in this inspection; only for a repair. */
     parts?: string[]
+    /** The same parts with their production months. */
+    replaced_parts?: ReplacedPart[]
   }[]
   /** Gear in use without an inspection in the range: what is still to do. */
   open: {

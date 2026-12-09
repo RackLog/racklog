@@ -196,7 +196,7 @@ export function MaterialTypes() {
             {editor.type.catalog_key && <Fact label="Quelle">Katalog</Fact>}
             {(editor.type.parts?.length ?? 0) > 0 && (
               <Fact label="Ersatzteile" wide>
-                {editor.type.parts?.map((p) => p.name).join(', ')}
+                {editor.type.parts?.map((p) => (p.lifespan_years ? `${p.name} (${p.lifespan_years} J.)` : p.name)).join(', ')}
               </Fact>
             )}
           </dl>

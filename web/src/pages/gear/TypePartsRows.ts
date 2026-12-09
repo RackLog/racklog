@@ -10,16 +10,30 @@ export interface PartRow {
   key: number
   id?: number
   name: string
+  /** Lifespan in years as typed, "" for none. */
+  lifespan: string
 }
 
 let lastKey = 0
-export const newRow = (part?: MaterialTypePart): PartRow => ({ key: ++lastKey, id: part?.id, name: part?.name ?? '' })
+export const newRow = (part?: MaterialTypePart): PartRow => ({
+  key: ++lastKey,
+  id: part?.id,
+  name: part?.name ?? '',
+  lifespan: part?.lifespan_years?.toString() ?? '',
+})
 
 /** The lines for a type's parts. Copies stored by older versions have none. */
 export const partRows = (parts: MaterialTypePart[] | undefined): PartRow[] => (parts ?? []).map(newRow)
 
 /** What changes in the lines, to tell whether the form has unsaved input. */
-export const partsSnapshot = (rows: PartRow[]): [number | undefined, string][] => rows.map((r) => [r.id, r.name])
+export const partsSnapshot = (rows: PartRow[]): [number | undefined, string, string][] =>
+  rows.map((r) => [r.id, r.name, r.lifespan.trim()])
+
+/** The lifespan typed into a line, 0 for none. The field itself refuses what is not 1 to 100. */
+const lifespanOf = (row: PartRow): number => {
+  const years = Number(row.lifespan.trim())
+  return Number.isInteger(years) && years > 0 ? years : 0
+}
 
 /**
  * What is wrong with the lines, by key. A new line left empty is not a
@@ -41,9 +55,15 @@ export function partProblems(rows: PartRow[]): Map<number, string> {
   return problems
 }
 
-/** The parts as the API takes them: trimmed, in order, empty new lines left out. */
+/**
+ * The parts as the API takes them: trimmed, in order, empty new lines left
+ * out. Each with its lifespan, 0 for none, so removing one sticks.
+ */
 export const partsInput = (rows: PartRow[]): NonNullable<MaterialTypeInput['parts']> =>
   rows
-    .map((r) => ({ id: r.id, name: r.name.trim() }))
-    .filter((p) => p.id !== undefined || p.name !== '')
-    .map((p) => (p.id === undefined ? { name: p.name } : p))
+    .filter((r) => r.id !== undefined || r.name.trim() !== '')
+    .map((r) => ({
+      ...(r.id === undefined ? {} : { id: r.id }),
+      name: r.name.trim(),
+      lifespan_years: lifespanOf(r),
+    }))

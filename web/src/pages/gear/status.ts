@@ -89,16 +89,6 @@ export function shortDays(days: number): string {
   return days > 0 ? `in ${days} T.` : `${-days} T. drüber`
 }
 
-/**
- * The end of the manufacturer's lifespan, counted from the production month,
- * or null when either is unknown.
- */
-export function lifespanEnd(productionDate: string, years: number | undefined): Date | null {
-  const found = /^(\d{4})-(\d{2})$/.exec(productionDate)
-  if (!found || !years) return null
-  return new Date(Number(found[1]) + years, Number(found[2]) - 1, 1)
-}
-
 /** "alle 365 Tage" reads worse than "jährlich" for the common intervals. */
 export function intervalLabel(days: number | undefined): string {
   if (!days) return 'Kein Prüfintervall'

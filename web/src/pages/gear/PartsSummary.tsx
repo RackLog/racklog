@@ -2,51 +2,25 @@ import { formatDate } from '../../format'
 import type { Check, MaterialType } from '../../types'
 import { Icon } from '../../ui'
 import { GearLine } from './bits'
+import { lifespanWarns, partLifespans, partLifespanText, partRecords } from './lifespan'
 import './partsSummary.css'
 
-interface PartRow {
-  name: string
-  /** Named only by the history: renamed or removed from the type's list. */
-  unlisted: boolean
-  count: number
-  /** Date of the newest repair that replaced it. */
-  last?: string
-}
-
-/**
- * The type's spare parts in their order, then names only the history knows,
- * each with how often and when last a repair replaced it.
- */
-function partRows(type: MaterialType | undefined, checks: Check[]): PartRow[] {
-  const rows = new Map<string, PartRow>()
-  for (const part of type?.parts ?? []) {
-    if (!rows.has(part.name)) rows.set(part.name, { name: part.name, unlisted: false, count: 0 })
-  }
-  // Without the type's list (still loading, or an old stored copy) nothing counts as removed.
-  const listKnown = type?.parts !== undefined
-  for (const check of checks) {
-    if (!check.repair) continue
-    for (const name of new Set(check.parts ?? [])) {
-      let row = rows.get(name)
-      if (!row) {
-        row = { name, unlisted: listKnown, count: 0 }
-        rows.set(name, row)
-      }
-      row.count++
-      if (!row.last || check.date > row.last) row.last = check.date
-    }
-  }
-  return [...rows.values()]
+interface PartsSummaryProps {
+  type: MaterialType | undefined
+  checks: Check[]
+  /** The gear's production month, which a part never replaced shares. */
+  productionDate: string
 }
 
 /**
  * The spare parts of a piece of gear: per part when it was last replaced and
- * how often, and the number of repairs. Nothing when neither the type nor
- * the history names a part.
+ * how often, its lifespan if it has one, and the number of repairs. Nothing
+ * when neither the type nor the history names a part.
  */
-export function PartsSummary({ type, checks }: { type: MaterialType | undefined; checks: Check[] }) {
-  const rows = partRows(type, checks)
-  if (rows.length === 0) return null
+export function PartsSummary({ type, checks, productionDate }: PartsSummaryProps) {
+  const records = partRecords(type, checks)
+  if (records.length === 0) return null
+  const lifespans = new Map(partLifespans(records, productionDate).map((l) => [l.record, l]))
   const repairs = checks.filter((c) => c.repair).length
   return (
     <section className="gear-section" aria-labelledby="gear-parts-title">
@@ -57,34 +31,41 @@ export function PartsSummary({ type, checks }: { type: MaterialType | undefined;
         </span>
       </h2>
       <ul className="gear-lines parts-summary" aria-label="Ersatzteile">
-        {rows.map((row) => (
-          <GearLine
-            key={row.name}
-            mark={
-              <Icon
-                name="build"
-                size={20}
-                filled={row.count > 0}
-                className="gear-mark gear-ink-neutral"
-              />
-            }
-            title={
-              <>
-                {row.name}
-                {row.unlisted && <span className="gear-flag">nicht mehr in der Liste</span>}
-              </>
-            }
-            sub={
-              row.last ? (
+        {records.map((row) => {
+          const lifespan = lifespans.get(row)
+          const warns = lifespan !== undefined && lifespanWarns(lifespan.end)
+          return (
+            <GearLine
+              key={row.name}
+              mark={
+                warns ? (
+                  <Icon name="warning" size={20} filled className="gear-mark gear-ink-warning" />
+                ) : (
+                  <Icon name="build" size={20} filled={row.count > 0} className="gear-mark gear-ink-neutral" />
+                )
+              }
+              title={
                 <>
-                  zuletzt getauscht am <time dateTime={row.last}>{formatDate(row.last)}</time>, {row.count}-mal
+                  {row.name}
+                  {row.unlisted && <span className="gear-flag">nicht mehr in der Liste</span>}
                 </>
-              ) : (
-                'noch nie getauscht'
-              )
-            }
-          />
-        ))}
+              }
+              sub={
+                <>
+                  {row.last ? (
+                    <>
+                      zuletzt getauscht am <time dateTime={row.last.date}>{formatDate(row.last.date)}</time>,{' '}
+                      {row.count}-mal
+                    </>
+                  ) : (
+                    'noch nie getauscht'
+                  )}
+                  {lifespan && <span className="parts-summary-lifespan">{partLifespanText(lifespan)}</span>}
+                </>
+              }
+            />
+          )
+        })}
       </ul>
     </section>
   )

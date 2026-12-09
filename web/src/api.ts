@@ -554,7 +554,11 @@ export async function addCheck(
     ...(input.repair ? { repair: true } : {}),
     // Parts only go with a repair; the server turns them down otherwise.
     ...(input.repair && input.parts?.length
-      ? { parts: input.parts.map(({ id, name }) => ({ id, name })) }
+      ? {
+          parts: input.parts.map(({ id, name, production_date }) =>
+            production_date ? { id, name, production_date } : { id, name },
+          ),
+        }
       : {}),
     // The moment of the inspection, not the moment it reaches the server.
     date: input.date ?? new Date().toISOString(),
@@ -657,6 +661,7 @@ export async function sendCheck(check: PendingCheck, signal?: AbortSignal): Prom
     parts: check.parts?.map((p) => p.id),
     // The names keep a part the type no longer has while this waited.
     part_names: check.parts?.map((p) => p.name),
+    part_production_dates: check.parts?.map((p) => p.production_date ?? ''),
     date: check.date,
     client_id: check.client_id,
     sent_at: new Date().toISOString(),

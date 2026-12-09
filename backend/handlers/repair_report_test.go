@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/RackLog/racklog/backend/models"
 )
 
 func TestRepairReportRows(t *testing.T) {
@@ -68,7 +71,7 @@ func TestWithPartsByName(t *testing.T) {
 		{"longest name", nil, []int{99}, []string{strings.Repeat("ß", 100)}, true, strings.Repeat("ß", 100) + "@0"},
 	}
 	for _, c := range cases {
-		parts, ok := withPartsByName(c.known, c.ids, c.names)
+		parts, ok := withPartsByName(c.known, c.ids, c.names, nil)
 		if ok != c.ok || (ok && names(parts) != c.want) {
 			t.Errorf("%s: want %v %q, got %v %q", c.what, c.ok, c.want, ok, names(parts))
 		}
@@ -79,11 +82,65 @@ func TestWithPartsByName(t *testing.T) {
 		}
 	}
 
+	// Production months follow the IDs through the reordering, and parts kept
+	// by name get theirs too.
+	dates := map[int]string{12: "2025-03", 99: "2024-11"}
+	parts, ok := withPartsByName(known, []int{12, 10, 99}, []string{"Feder", "Seil", "Öse"}, dates)
+	got := []string{}
+	for _, p := range parts {
+		got = append(got, p.name+"="+p.productionDate)
+	}
+	if !ok || !slices.Equal(got, []string{"Seil=", "Feder=2025-03", "Öse=2024-11"}) {
+		t.Errorf("production months: got %v %v", ok, got)
+	}
+
 	ids, partNames := uniquePartRefs([]int{3, 1, 3, 2}, []string{"a", "b", "c", "d"})
 	if !slices.Equal(ids, []int{3, 1, 2}) || !slices.Equal(partNames, []string{"a", "b", "d"}) {
 		t.Errorf("uniquePartRefs: got %v %v", ids, partNames)
 	}
 	if _, partNames := uniquePartRefs([]int{3, 3}, nil); partNames != nil {
 		t.Errorf("uniquePartRefs without names: got %v", partNames)
+	}
+}
+
+func TestProductionDatesOfParts(t *testing.T) {
+	cases := []struct {
+		what  string
+		ids   []int
+		dates []string
+		ok    bool
+		want  map[int]string
+	}{
+		{"none", []int{1, 2}, nil, true, map[int]string{}},
+		{"index by index", []int{1, 2, 3}, []string{"2025-03", "", " 2019-12 "}, true, map[int]string{1: "2025-03", 3: "2019-12"}},
+		{"twice, first month wins", []int{1, 1, 1}, []string{"", "2025-03", "2024-01"}, true, map[int]string{1: "2025-03"}},
+		{"fewer months than parts", []int{1, 2}, []string{"2025-03"}, false, nil},
+		{"month 13", []int{1}, []string{"2025-13"}, false, nil},
+		{"one digit month", []int{1}, []string{"2025-3"}, false, nil},
+		{"a day", []int{1}, []string{"2025-03-01"}, false, nil},
+		{"before 1900", []int{1}, []string{"1899-12"}, false, nil},
+	}
+	for _, c := range cases {
+		got, ok := productionDatesOfParts(c.ids, c.dates)
+		if ok != c.ok || (ok && !maps.Equal(got, c.want)) {
+			t.Errorf("%s: want %v %v, got %v %v", c.what, c.ok, c.want, ok, got)
+		}
+	}
+}
+
+func TestReplacedText(t *testing.T) {
+	id := 4
+	parts := []models.ReplacedPart{
+		{PartID: &id, Name: "Nocke", ProductionDate: "2025-03"},
+		{Name: "Feder"},
+	}
+	if got := replacedText(parts); got != "Nocke (Herst. 03/2025), Feder" {
+		t.Errorf("got %q", got)
+	}
+	if got := partNames(parts); !slices.Equal(got, []string{"Nocke", "Feder"}) {
+		t.Errorf("names: got %q", got)
+	}
+	if partNames(nil) != nil {
+		t.Error("names of no parts should be nil")
 	}
 }

@@ -14,6 +14,8 @@ export function fromCatalog(entry: CatalogEntry): MaterialTypeInput {
     standards: entry.standards.join(', '),
     material: entry.material,
     lifespan_years: entry.lifespan_years ?? undefined,
+    // The catalog's lifespans count from the date of manufacture.
+    lifespan_from: 'production',
     weight_g: entry.weight_g ?? undefined,
     strength_kn: entry.strength_kn ?? undefined,
     max_load_kg: entry.max_load_kg ?? undefined,

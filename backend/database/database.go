@@ -542,6 +542,17 @@ func Migrate(db *sql.DB) error {
 			updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);`,
+
+		// Lifespans of spare parts, and lifespans counted from the first use.
+		// A type's lifespan counts from the production month of the gear, or
+		// from its first use. A part's lifespan counts from the production
+		// month of the part, as recorded with the repair that put it in;
+		// empty when it was not recorded.
+		`ALTER TABLE material_type ADD COLUMN IF NOT EXISTS lifespan_from TEXT NOT NULL DEFAULT 'production'
+			CHECK (lifespan_from IN ('production', 'first_use'));`,
+		`ALTER TABLE material_type_parts ADD COLUMN IF NOT EXISTS lifespan_years INTEGER;`,
+		`ALTER TABLE check_parts ADD COLUMN IF NOT EXISTS production_date TEXT NOT NULL DEFAULT '';`,
+		`ALTER TABLE material ADD COLUMN IF NOT EXISTS first_use_date DATE;`,
 	}
 
 	// Execute each migration step individually for better error handling

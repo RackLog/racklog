@@ -2,3 +2,13 @@
 .parts-summary .gear-line-title {
   white-space: normal;
 }
+
+/* The lifespan of a part goes on a line of its own below the repairs, and
+   wraps rather than being cut off. */
+.parts-summary .gear-line-sub {
+  white-space: normal;
+}
+
+.parts-summary-lifespan {
+  display: block;
+}

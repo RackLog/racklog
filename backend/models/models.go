@@ -120,9 +120,12 @@ type MaterialType struct {
 	Standards string `json:"standards"`
 	// Material is textile, metal, mixed or empty.
 	Material string `json:"material"`
-	// LifespanYears counts from the date of manufacture. Nil for no limit.
-	LifespanYears *int     `json:"lifespan_years,omitempty"`
-	WeightG       *float64 `json:"weight_g,omitempty"`
+	// LifespanYears counts from LifespanFrom. Nil for no limit.
+	LifespanYears *int `json:"lifespan_years,omitempty"`
+	// LifespanFrom is "production" when the lifespan counts from the
+	// production month of the gear, "first_use" when from its first use.
+	LifespanFrom string   `json:"lifespan_from"`
+	WeightG      *float64 `json:"weight_g,omitempty"`
 	// StrengthKN is the minimum breaking strength.
 	StrengthKN *float64 `json:"strength_kn,omitempty"`
 	// MaxLoadKG is the highest rated user weight or working load.
@@ -140,6 +143,9 @@ type MaterialType struct {
 type MaterialTypePart struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
+	// LifespanYears counts from the production month of the part. Nil for
+	// no limit of its own.
+	LifespanYears *int `json:"lifespan_years,omitempty"`
 }
 
 type Material struct {
@@ -173,9 +179,23 @@ type Check struct {
 	// Parts names the spare parts replaced in a repair, as they were called
 	// when it was recorded, in the order of the type's list. Empty otherwise.
 	Parts []string `json:"parts,omitempty"`
+	// ReplacedParts are the same parts with their IDs and production months.
+	ReplacedParts []ReplacedPart `json:"replaced_parts,omitempty"`
 	// SignOff is the newest signed sign-off that covers this inspection;
 	// nil when none does. Unsigned sign-offs are not shown here.
 	SignOff *CheckSignOff `json:"sign_off,omitempty"`
+}
+
+// ReplacedPart is a spare part replaced in a repair.
+type ReplacedPart struct {
+	// PartID is the part of the type; nil when the part was removed from
+	// its type since, or the repair kept it by its name only.
+	PartID *int `json:"part_id,omitempty"`
+	// Name is what the part was called when the repair was recorded.
+	Name string `json:"name"`
+	// ProductionDate is the production month of the new part, "2006-01",
+	// or empty when it was not recorded.
+	ProductionDate string `json:"production_date,omitempty"`
 }
 
 // CheckSignOff tells who signed off an inspection, and when.
@@ -285,9 +305,12 @@ type MaterialSummary struct {
 	IsOverdue        bool       `json:"is_overdue"`
 	Info             string     `json:"info"`
 	ProductionDate   string     `json:"production_date"`
-	OrganizationID   int        `json:"organization_id"`
-	HasLinks         bool       `json:"has_links"`
-	GroupID          *int       `json:"group_id,omitempty"`
+	// FirstUseDate is the day the gear was first used, "2006-01-02", or
+	// empty when unknown.
+	FirstUseDate   string `json:"first_use_date"`
+	OrganizationID int    `json:"organization_id"`
+	HasLinks       bool   `json:"has_links"`
+	GroupID        *int   `json:"group_id,omitempty"`
 	// CollectionID is the collection the gear is in, nil for none.
 	CollectionID   *int   `json:"collection_id,omitempty"`
 	CollectionName string `json:"collection_name,omitempty"`

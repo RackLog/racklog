@@ -114,9 +114,9 @@ func TestImportScannable(t *testing.T) {
 	}
 	file := scannableFile(
 		known(map[string]string{"Serial Number": "SN-1001", "Status": "Safe", "Alternative ID": "HMS 1", "ID": "imp0001",
-			"Labels": "Seilgarten", "Date of Manufacture": "2021-05-01", "Batch Number": "0219",
+			"Labels": "Seilgarten", "Date of Manufacture": "2021-05-01", "Date of First Use": "2021-09-14", "Batch Number": "0219",
 			"Latest Inspection Result": "Passed", "Latest Inspection Date": "2025-07-05"}),
-		known(map[string]string{"Serial Number": "SN-1002", "Status": "Monitoring", "ID": "imp0002",
+		known(map[string]string{"Serial Number": "SN-1002", "Status": "Monitoring", "ID": "imp0002", "Date of First Use": "2022-03",
 			"NFC Aliases": "04:a1:b2:c3:d4:e5:f6", "Labels": "Seilgarten",
 			"Latest Inspection Result": "Monitoring", "Latest Inspection Date": "2025-12-20"}),
 		other(map[string]string{"Serial Number": "X-77", "Status": "Failed", "ID": "imp0003", "Labels": "Lager",
@@ -188,7 +188,8 @@ func TestImportScannable(t *testing.T) {
 		}
 	}
 	first := getMaterial0(t, token, org, bySerial["SN-1001"].ID)
-	if first.AltName != "HMS 1" || first.ProductionDate != "2021-05" || first.CollectionName != "Seilgarten" ||
+	if first.AltName != "HMS 1" || first.ProductionDate != "2021-05" || first.FirstUseDate != "2021-09-14" ||
+		strings.Contains(first.Info, "Erster Einsatz") || first.CollectionName != "Seilgarten" ||
 		first.CreatedAt.Format("2006-01-02") != "2025-07-05" ||
 		!strings.Contains(first.Info, "Charge 0219") || !strings.Contains(first.Info, "https://app.scannable.io/imp0001") {
 		t.Errorf("first piece imported wrong: %+v", first.MaterialSummary)
@@ -200,6 +201,10 @@ func TestImportScannable(t *testing.T) {
 	}
 	if tagged := bySerial["SN-1002"]; tagged.TagID != "04A1B2C3D4E5F6" {
 		t.Errorf("want the NFC alias as tag, got %q", tagged.TagID)
+	}
+	// A month is not a day of first use; it stays in the note.
+	if monthly := bySerial["SN-1002"]; monthly.FirstUseDate != "" || !strings.Contains(monthly.Info, "Erster Einsatz 2022-03") {
+		t.Errorf("want the month of first use in the note, got %q and %q", monthly.FirstUseDate, monthly.Info)
 	}
 	if failed := bySerial["X-77"]; failed.Active || failed.MaterialTypeID != existing.ID {
 		t.Errorf("want the failed piece inactive and of the existing type, got %+v", failed)

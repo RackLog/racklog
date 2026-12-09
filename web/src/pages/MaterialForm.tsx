@@ -67,6 +67,7 @@ export function MaterialForm({
     production:
       material?.production_date ??
       (fromCode && fromCode.produced <= today().slice(0, 7) ? fromCode.produced : ''),
+    firstUse: material?.first_use_date ?? '',
     info: material?.info ?? '',
     firstCheck: today(),
   }))
@@ -76,6 +77,7 @@ export function MaterialForm({
   const [typeId, setTypeId] = useState<number | null>(start.typeId)
   const [collectionId, setCollectionId] = useState(start.collectionId)
   const [production, setProduction] = useState(start.production)
+  const [firstUse, setFirstUse] = useState(start.firstUse)
   const [info, setInfo] = useState(start.info)
   const [firstCheck, setFirstCheck] = useState(start.firstCheck)
   const [busy, setBusy] = useState(false)
@@ -88,6 +90,7 @@ export function MaterialForm({
     typeId !== start.typeId ||
     collectionId !== start.collectionId ||
     production !== start.production ||
+    firstUse !== start.firstUse ||
     info.trim() !== start.info.trim() ||
     firstCheck !== start.firstCheck
   const { requestClose, attach, prompt: discardPrompt } = useDiscardGuard(dirty && !busy, onClose)
@@ -124,11 +127,14 @@ export function MaterialForm({
           await updateMaterial(material.id, {
             ...fields,
             tag_id: tagChanged ? tagId : undefined,
+            // Like the serial number: a copy stored by an older version lacks it.
+            first_use_date: firstUse !== start.firstUse ? firstUse : undefined,
             collection_id: collectionId !== start.collectionId ? collectionId : undefined,
           })
         : await createMaterial({
             ...fields,
             tag_id: tagId || undefined,
+            first_use_date: firstUse || undefined,
             collection_id: collectionId || undefined,
             // Today is left out so the server records the current time.
             initial_check_date: firstCheck === today() ? undefined : firstCheck,
@@ -247,7 +253,9 @@ export function MaterialForm({
         {type && (
           <p className="field-note">
             {intervalLabel(type.check_interval_days)}
-            {type.lifespan_years ? ` · ${type.lifespan_years} J. Lebensdauer` : ''}
+            {type.lifespan_years
+              ? ` · ${type.lifespan_years} J. Lebensdauer${type.lifespan_from === 'first_use' ? ' ab Erstbenutzung' : ''}`
+              : ''}
           </p>
         )}
         </div>
@@ -275,17 +283,25 @@ export function MaterialForm({
             value={production}
             onChange={setProduction}
           />
-          {!material && (
-            <TextField
-              label="Letzte Prüfung"
-              type="date"
-              max={today()}
-              value={firstCheck}
-              onChange={setFirstCheck}
-              required
-            />
-          )}
+          <TextField
+            label="Erstbenutzung"
+            type="date"
+            min={production ? `${production}-01` : undefined}
+            max={today()}
+            value={firstUse}
+            onChange={setFirstUse}
+          />
         </div>
+        {!material && (
+          <TextField
+            label="Letzte Prüfung"
+            type="date"
+            max={today()}
+            value={firstCheck}
+            onChange={setFirstCheck}
+            required
+          />
+        )}
         <TextField label="Notiz" placeholder="z. B. Lagerort" value={info} onChange={setInfo} maxLength={500} />
         {error && <Notice variant="error">{error}</Notice>}
       </form>

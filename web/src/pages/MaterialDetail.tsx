@@ -8,7 +8,7 @@ import {
   setMaterialActive,
 } from '../api'
 import { signal, unlockAudio } from '../feedback'
-import { checkLabel, formatDate, formatMonth, materialName } from '../format'
+import { checkLabel, formatDate, formatDay, formatMonth, materialName } from '../format'
 import { useMaterialTypes } from '../hooks'
 import { onSynced } from '../offline/sync'
 import { link, navigate } from '../route'
@@ -38,7 +38,16 @@ import { PartsSummary } from './gear/PartsSummary'
 import { loadGroupMates, recordChecks, targetOf, type GroupMate, type RecordOutcome, type RecordTarget } from './gear/groupCheck'
 import { complete, describeOutcome, recorded } from './gear/groupText'
 import { invalidateGearList } from './gear/listStore'
-import { daysFromToday, gearStatus, lifespanEnd, relativeDays, stateLook, statusWord, type GearStatus } from './gear/status'
+import {
+  gearLifespan,
+  lifespanText,
+  lifespanWarns,
+  partLifespans,
+  partRecords,
+  type GearLifespan,
+  type PartLifespan,
+} from './gear/lifespan'
+import { gearStatus, relativeDays, stateLook, statusWord, type GearStatus } from './gear/status'
 import { dialogOpen, formatDateTime, SPLIT_QUERY, typingInField, useAudioUnlock, useMedia } from './gear/util'
 import { LinkMaterial } from './LinkMaterial'
 import { MaterialForm } from './MaterialForm'
@@ -258,6 +267,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
   const type = types?.find((t) => t.id === material.material_type_id)
   const checks = newestFirst(material.checks ?? [])
   const latest = checks[0] as Check | undefined
+  const lifespan = gearLifespan(material, type)
+  const partLives = partLifespans(partRecords(type, checks), material.production_date)
   const status = gearStatus(material, type, latest?.result)
   const linked = material.linked_materials ?? []
   const groupId = material.group_id ?? linked[0]?.group_id
@@ -339,7 +350,8 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         status={status}
         type={type}
         latest={latest}
-        productionDate={material.production_date}
+        lifespan={lifespan}
+        parts={partLives}
         active={material.active}
       >
         {canCheck ? (
@@ -387,7 +399,9 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
         {(!material.history_missing || checks.length > 0) && <CheckHistory checks={checks} />}
       </section>
 
-      {(!material.history_missing || checks.length > 0) && <PartsSummary type={type} checks={checks} />}
+      {(!material.history_missing || checks.length > 0) && (
+        <PartsSummary type={type} checks={checks} productionDate={material.production_date} />
+      )}
 
       {linked.length > 0 && (
         <section className="gear-section" aria-labelledby="gear-group-title">
@@ -438,6 +452,9 @@ function GearDetail({ id, split }: { id: number; split: boolean }) {
           <Fact label="Typ">{material.material_type_name}</Fact>
           {material.collection_name && <Fact label="Sammlung">{material.collection_name}</Fact>}
           <Fact label="Hergestellt">{material.production_date ? formatMonth(material.production_date) : '–'}</Fact>
+          {(material.first_use_date || type?.lifespan_from === 'first_use') && (
+            <Fact label="Erstbenutzung">{formatDay(material.first_use_date)}</Fact>
+          )}
           <Fact label="Erfasst">{formatDate(material.created_at)}</Fact>
           {material.info && (
             <Fact label="Notiz" wide>
@@ -574,14 +591,17 @@ interface StatusCardProps {
   status: GearStatus
   type: MaterialType | undefined
   latest: Check | undefined
-  productionDate: string
+  /** The end of the gear's lifespan, if it has one. */
+  lifespan: GearLifespan | null
+  /** The lifespans of its spare parts. */
+  parts: PartLifespan[]
   active: boolean
   /** The actions: pass, the inspection sheet, or reactivation. */
   children: ReactNode
 }
 
 /** The answer to "may I use this, and when is it due?" with the actions, in one tinted card. */
-function StatusCard({ status, type, latest, productionDate, active, children }: StatusCardProps) {
+function StatusCard({ status, type, latest, lifespan, parts, active, children }: StatusCardProps) {
   const look = stateLook[status.state]
   const days = status.days
   const headline: Record<GearStatus['state'], string> = {
@@ -593,9 +613,18 @@ function StatusCard({ status, type, latest, productionDate, active, children }: 
     inactive: 'Nicht im Einsatz',
   }
 
-  const end = active ? lifespanEnd(productionDate, type?.lifespan_years) : null
-  const endDays = end ? daysFromToday(end) : null
-  const monthYear = end?.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+  // Lifespans only warn about gear in use, the gear's own first.
+  const warnings: string[] = []
+  if (active && lifespan && lifespanWarns(lifespan.end)) {
+    warnings.push(
+      lifespanText(lifespan.end) + (lifespan.from === 'production_instead' ? ' (ab Herstellung, Erstbenutzung fehlt)' : ''),
+    )
+  }
+  for (const part of active ? parts : []) {
+    if (lifespanWarns(part.end)) {
+      warnings.push(`${part.name}${part.original ? ' (Originalteil)' : ''}: ${lifespanText(part.end)}`)
+    }
+  }
   const next =
     !active
       ? '–'
@@ -635,14 +664,12 @@ function StatusCard({ status, type, latest, productionDate, active, children }: 
           </span>
         </p>
       )}
-      {end && endDays !== null && endDays < 365 && (
-        <p className="gear-status-warning">
+      {warnings.map((warning) => (
+        <p key={warning} className="gear-status-warning">
           <Icon name="warning" size={18} filled />
-          <span>
-            {endDays < 0 ? `Lebensdauer seit ${monthYear} abgelaufen` : `Lebensdauer endet ${monthYear}`}
-          </span>
+          <span>{warning}</span>
         </p>
-      )}
+      ))}
       {children && <div className="gear-status-actions">{children}</div>}
     </section>
   )

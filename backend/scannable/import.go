@@ -166,8 +166,15 @@ func (im *importer) row(r *Row) error {
 	if r.BatchNumber != "" {
 		info = append(info, "Charge "+r.BatchNumber)
 	}
+	// The day of first use goes into its own field; a month, or a date that
+	// cannot be read, stays in the note.
+	var firstUse any
 	if r.FirstUse != "" {
-		info = append(info, "Erster Einsatz "+germanDate(r.FirstUse))
+		if day, err := time.Parse("2006-01-02", strings.TrimSpace(r.FirstUse)); err == nil && day.Year() >= 1900 {
+			firstUse = day.Format("2006-01-02")
+		} else {
+			info = append(info, "Erster Einsatz "+germanDate(r.FirstUse))
+		}
 	}
 	if r.Expiry != "" {
 		info = append(info, "Ablauf "+germanDate(r.Expiry))
@@ -226,10 +233,10 @@ func (im *importer) row(r *Row) error {
 	var materialID int
 	err = im.tx.QueryRowContext(im.ctx, `
 		INSERT INTO material (tag_id, serial_number, alt_name, material_type_id, created_at, active, info,
-			production_date, organization_id, collection_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+			production_date, organization_id, collection_id, first_use_date)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
 		nullString(tag), serial, cut(r.AlternativeID, 100), typeID, createdAt, !discard,
-		joinInfo(info, link), production, im.opts.OrganizationID, nullID(collectionID),
+		joinInfo(info, link), production, im.opts.OrganizationID, nullID(collectionID), firstUse,
 	).Scan(&materialID)
 	if err != nil {
 		return err
